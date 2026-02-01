@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background tombol "Ajukan Peminjaman" - purple gradient sesuai tema login -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:startColor="#6B21A8"
+        android:endColor="#7C3AED"
+        android:angle="0" />
+    <corners android:radius="10dp" />
+</shape>

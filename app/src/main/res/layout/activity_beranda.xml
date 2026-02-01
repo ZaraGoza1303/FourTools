@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halaman Beranda / Home Screen - SchoolLend App -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layout_utama"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_gradient_biru">
+
+    <!-- Header -->
+    <LinearLayout
+        android:id="@+id/layout_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
+        android:background="@android:color/transparent">
+
+        <!-- Logo Aplikasi -->
+        <ImageView
+            android:id="@+id/img_logo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Logo SchoolLend"
+            android:scaleType="centerCrop"
+            tools:srcCompat="@tools:sample/avatars" />
+
+        <!-- Nama Aplikasi + Label Peran -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:id="@+id/txt_nama_aplikasi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SchoolLend"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/txt_peran_pengguna"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ketua Kelas"
+                android:textSize="12sp"
+                android:textColor="#E0E7FF"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Tombol Peran -->
+        <Button
+            android:id="@+id/btn_peran"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minHeight="48dp"
+            android:text="ketua"
+            android:textSize="13sp"
+            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:background="@drawable/bg_btn_peran"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Tombol Keluar -->
+        <Button
+            android:id="@+id/btn_keluar"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minHeight="48dp"
+            android:text="Keluar"
+            android:textSize="13sp"
+            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:background="@drawable/bg_btn_keluar" />
+    </LinearLayout>
+
+    <!-- ScrollView untuk konten -->
+    <ScrollView
+        android:id="@+id/scroll_konten"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:fillViewport="true">
+
+        <!-- Container utama dengan white card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_margin="20dp"
+            android:background="@drawable/bg_kartu_putih"
+            android:padding="24dp">
+
+            <!-- Teks Sambutan -->
+            <TextView
+                android:id="@+id/txt_salam"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Selamat Datang,\nketua!"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="#1E40AF"
+                android:lineSpacingMultiplier="1.2"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Deskripsi -->
+            <TextView
+                android:id="@+id/txt_deskripsi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kelola peminjaman barang sekolah dengan mudah dan cepat"
+                android:textSize="14sp"
+                android:textColor="#64748B"
+                android:lineSpacingMultiplier="1.4"
+                android:layout_marginBottom="32dp" />
+
+            <!-- Judul Section Barang -->
+            <TextView
+                android:id="@+id/txt_judul_barang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Barang Tersedia"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#1E40AF"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Search Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_search_bar"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:layout_marginBottom="24dp">
+
+                <ImageView
+                    android:id="@+id/img_ikon_cari"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/bg_search_bar"
+                    android:scaleType="centerInside"
+                    android:contentDescription="Ikon Cari"
+                    app:tint="#64748B" />
+
+                <EditText
+                    android:id="@+id/input_pencarian"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:hint="Cari barang..."
+                    android:textColorHint="#94A3B8"
+                    android:textSize="14sp"
+                    android:textColor="#1E40AF"
+                    android:background="@android:color/transparent"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:inputType="text"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <!-- Card Proyektor LCD -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/kartu_proyektor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:elevation="2dp"
+                android:radius="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_kartu_barang">
+
+                    <!-- Gambar Barang dengan Label Kategori -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp">
+
+                        <ImageView
+                            android:id="@+id/img_foto_proyektor"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="Foto Proyektor LCD"
+                            tools:srcCompat="@tools:sample/avatars" />
+
+                        <!-- Label Kategori -->
+                        <TextView
+                            android:id="@+id/txt_kategori_proyektor"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Elektronik"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
+                            android:textStyle="bold"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
+                            android:background="@drawable/bg_label_kategori"
+                            android:layout_gravity="top|end"
+                            android:layout_margin="12dp" />
+                    </FrameLayout>
+
+                    <!-- Info Barang -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/txt_nama_proyektor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Proyektor LCD"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="#1E40AF"
+                            android:layout_marginBottom="4dp" />
+
+                        <TextView
+                            android:id="@+id/txt_stok_proyektor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tersedia: 3/5"
+                            android:textSize="14sp"
+                            android:textColor="#7C3AED"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="16dp" />
+
+                        <Button
+                            android:id="@+id/btn_pinjam_proyektor"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Ajukan Peminjaman"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF"
+                            android:textAllCaps="false"
+                            android:background="@drawable/bg_btn_pinjam"
+                            android:contentDescription="Ajukan peminjaman Proyektor LCD" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card Barang Kedua -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/kartu_barang_kedua"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:elevation="2dp"
+                android:radius="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_kartu_barang">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp">
+
+                        <ImageView
+                            android:id="@+id/img_foto_barang_kedua"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="Foto Barang Kedua"
+                            tools:srcCompat="@tools:sample/avatars" />
+
+                        <TextView
+                            android:id="@+id/txt_kategori_barang_kedua"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Elektronik"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
+                            android:textStyle="bold"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
+                            android:background="@drawable/bg_label_kategori"
+                            android:layout_gravity="top|end"
+                            android:layout_margin="12dp" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/txt_nama_barang_kedua"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Nama Barang Di Sini"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="#1E40AF"
+                            android:layout_marginBottom="4dp" />
+
+                        <TextView
+                            android:id="@+id/txt_stok_barang_kedua"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tersedia: 2/4"
+                            android:textSize="14sp"
+                            android:textColor="#7C3AED"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="16dp" />
+
+                        <Button
+                            android:id="@+id/btn_pinjam_barang_kedua"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Ajukan Peminjaman"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF"
+                            android:textAllCaps="false"
+                            android:background="@drawable/bg_btn_pinjam"
+                            android:contentDescription="Ajukan peminjaman barang kedua" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>
