@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Background Gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#0EA5E9"
+                android:centerColor="#38BDF8"
+                android:endColor="#7DD3FC"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Wave Layer 1 (Bottom) -->
+    <item android:bottom="-200dp">
+        <rotate
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="0">
+            <shape android:shape="oval">
+                <solid android:color="#20FFFFFF" />
+                <size
+                    android:width="800dp"
+                    android:height="800dp" />
+            </shape>
+        </rotate>
+    </item>
+
+    <!-- Wave Layer 2 (Middle) -->
+    <item android:bottom="-250dp" android:left="-100dp">
+        <rotate
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="0">
+            <shape android:shape="oval">
+                <solid android:color="#15FFFFFF" />
+                <size
+                    android:width="900dp"
+                    android:height="900dp" />
+            </shape>
+        </rotate>
+    </item>
+
+    <!-- Wave Layer 3 (Top) -->
+    <item android:bottom="-300dp" android:right="-150dp">
+        <rotate
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="0">
+            <shape android:shape="oval">
+                <solid android:color="#25FFFFFF" />
+                <size
+                    android:width="1000dp"
+                    android:height="1000dp" />
+            </shape>
+        </rotate>
+    </item>
+
+    <!-- Top Wave Decoration -->
+    <item android:top="-150dp" android:left="-100dp">
+        <rotate
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="0">
+            <shape android:shape="oval">
+                <solid android:color="#10FFFFFF" />
+                <size
+                    android:width="600dp"
+                    android:height="600dp" />
+            </shape>
+        </rotate>
+    </item>
+
+</layer-list>

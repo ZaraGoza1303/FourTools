@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simpan di res/drawable/btn_login.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Warna background tombol biru -->
+    <solid android:color="#3B82F6" />
+
+    <!-- Sudut melengkung -->
+    <corners android:radius="12dp" />
+</shape>

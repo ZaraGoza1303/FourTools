@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Colors -->
+    <color name="primary_blue">#3B82F6</color>
+    <color name="primary_blue_dark">#2563EB</color>
+    <color name="primary_blue_darker">#1D4ED8</color>
+    
+    <!-- Sky Blue Gradient -->
+    <color name="sky_blue_light">#7DD3FC</color>
+    <color name="sky_blue">#38BDF8</color>
+    <color name="sky_blue_dark">#0EA5E9</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_tertiary">#94A3B8</color>
+    
+    <!-- Background Colors -->
+    <color name="background_white">#FFFFFF</color>
+    <color name="background_light">#F8FAFC</color>
+    <color name="background_gray">#F1F5F9</color>
+    
+    <!-- Border Colors -->
+    <color name="border_light">#E2E8F0</color>
+    <color name="border_medium">#CBD5E1</color>
+    
+    <!-- Accent Colors -->
+    <color name="accent_navy">#1E3A8A</color>
+    <color name="accent_slate">#334155</color>
+    <color name="accent_gray">#475569</color>
+</resources>
