@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="411dp"
+    android:height="300dp"
+    android:viewportWidth="411"
+    android:viewportHeight="300">
+
+    <!-- Gradient Background -->
+    <path
+        android:pathData="M0,0H411V300H0V0Z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient
+                android:startY="0"
+                android:endY="300"
+                android:startColor="#0066FF"
+                android:endColor="#0052CC"
+                android:type="linear"/>
+        </aapt:attr>
+    </path>
+
+    <!-- Wave Layer 1 (lighter) -->
+    <path
+        android:fillColor="#3385FF"
+        android:fillAlpha="0.3"
+        android:pathData="M0,200Q102.75,170 205.5,200T411,200V300H0V200Z" />
+
+    <!-- Wave Layer 2 (main) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.1"
+        android:pathData="M0,230Q102.75,200 205.5,230T411,230V300H0V230Z" />
+</vector>
