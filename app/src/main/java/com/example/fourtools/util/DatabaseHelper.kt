@@ -13,7 +13,7 @@ class DatabaseHelper(context: Context) :
         private const val DATABASE_VERSION = 1
 
         // Tabel User
-        const val TABLE_USER = "user"
+        const val TABLE_USER = "users"
         const val U_ID = "id"
         const val U_NIS = "nis"
         const val U_PASSWORD = "password"

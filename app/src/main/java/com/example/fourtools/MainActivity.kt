@@ -7,6 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.fourtools.databinding.ActivityMainBinding
 import com.example.fourtools.util.DatabaseHelper
+import android.widget.Toast
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -23,6 +24,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnAllUser.setOnClickListener {
             dbhelper.selectAllUser()
+            Toast.makeText(this, "Data berhasil di simpan", Toast.LENGTH_LONG).show()
         }
     }
 }
