@@ -1,313 +1,662 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Halaman Beranda / Home Screen - SchoolLend App -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/layout_utama"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@drawable/bg_gradient_biru">
+    android:background="#FFFFFF">
 
-    <!-- Header -->
-    <LinearLayout
-        android:id="@+id/layout_header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
-        android:background="@android:color/transparent">
-
-        <!-- Logo Aplikasi -->
-        <ImageView
-            android:id="@+id/img_logo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:contentDescription="Logo SchoolLend"
-            android:scaleType="centerCrop"
-            tools:srcCompat="@tools:sample/avatars" />
-
-        <!-- Nama Aplikasi + Label Peran -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="12dp">
-
-            <TextView
-                android:id="@+id/txt_nama_aplikasi"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SchoolLend"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF" />
-
-            <TextView
-                android:id="@+id/txt_peran_pengguna"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ketua Kelas"
-                android:textSize="12sp"
-                android:textColor="#E0E7FF"
-                android:layout_marginTop="2dp" />
-        </LinearLayout>
-
-        <!-- Tombol Peran -->
-        <Button
-            android:id="@+id/btn_peran"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minHeight="48dp"
-            android:text="ketua"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:textAllCaps="false"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:background="@drawable/bg_btn_peran"
-            android:layout_marginEnd="8dp" />
-
-        <!-- Tombol Keluar -->
-        <Button
-            android:id="@+id/btn_keluar"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minHeight="48dp"
-            android:text="Keluar"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:textAllCaps="false"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:background="@drawable/bg_btn_keluar" />
-    </LinearLayout>
-
-    <!-- ScrollView untuk konten -->
-    <ScrollView
-        android:id="@+id/scroll_konten"
+    <!-- Main Content -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scrollbars="none"
         android:fillViewport="true">
 
-        <!-- Container utama dengan white card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_margin="20dp"
-            android:background="@drawable/bg_kartu_putih"
-            android:padding="24dp">
+            android:orientation="vertical">
 
-            <!-- Teks Sambutan -->
-            <TextView
-                android:id="@+id/txt_salam"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Selamat Datang,\nketua!"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#1E40AF"
-                android:lineSpacingMultiplier="1.2"
-                android:layout_marginBottom="12dp" />
-
-            <!-- Deskripsi -->
-            <TextView
-                android:id="@+id/txt_deskripsi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Kelola peminjaman barang sekolah dengan mudah dan cepat"
-                android:textSize="14sp"
-                android:textColor="#64748B"
-                android:lineSpacingMultiplier="1.4"
-                android:layout_marginBottom="32dp" />
-
-            <!-- Judul Section Barang -->
-            <TextView
-                android:id="@+id/txt_judul_barang"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Barang Tersedia"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#1E40AF"
-                android:layout_marginBottom="16dp" />
-
-            <!-- Search Bar -->
+            <!-- Simple Header -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_search_bar"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:layout_marginBottom="24dp">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:background="#FFFFFF">
 
-                <ImageView
-                    android:id="@+id/img_ikon_cari"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginEnd="12dp"
-                    android:src="@drawable/bg_search_bar"
-                    android:scaleType="centerInside"
-                    android:contentDescription="Ikon Cari"
-                    app:tint="#64748B" />
+                <!-- Profile Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                <EditText
-                    android:id="@+id/input_pencarian"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:hint="Cari barang..."
-                    android:textColorHint="#94A3B8"
-                    android:textSize="14sp"
-                    android:textColor="#1E40AF"
-                    android:background="@android:color/transparent"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:inputType="text"
-                    android:maxLines="1" />
+                    <!-- Avatar -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        app:cardCornerRadius="26dp"
+                        app:cardElevation="4dp"
+                        app:cardBackgroundColor="#3B82F6">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:src="@android:drawable/ic_menu_manage"
+                            app:tint="#FFFFFF" />
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Greeting -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Halo, Ketua Kelas 👋"
+                            android:textSize="14sp"
+                            android:textColor="#64748B" />
+
+                        <TextView
+                            android:id="@+id/tv_class_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="XII RPL 1"
+                            android:textSize="20sp"
+                            android:textColor="#1E293B"
+                            android:textStyle="bold"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <!-- Notification Bell -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/btn_notification"
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        app:cardCornerRadius="23dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#F1F5F9"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:src="@android:drawable/ic_popup_reminder"
+                                app:tint="#64748B" />
+
+                            <!-- Badge -->
+                            <View
+                                android:layout_width="10dp"
+                                android:layout_height="10dp"
+                                android:layout_gravity="end|top"
+                                android:layout_marginTop="10dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="#EF4444" />
+                        </FrameLayout>
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
+
+                <!-- Quick Stats - Horizontal Scroll -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Stat Card 1: Active -->
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="160dp"
+                            android:layout_height="90dp"
+                            android:layout_marginEnd="12dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#DBEAFE">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="Dipinjam"
+                                        android:textSize="13sp"
+                                        android:textColor="#1E40AF" />
+
+                                    <View
+                                        android:layout_width="8dp"
+                                        android:layout_height="8dp"
+                                        android:background="#3B82F6" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_active_count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="3"
+                                    android:textSize="32sp"
+                                    android:textColor="#1E40AF"
+                                    android:textStyle="bold"
+                                    android:layout_marginTop="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Stat Card 2: Pending -->
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="160dp"
+                            android:layout_height="90dp"
+                            android:layout_marginEnd="12dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#FEF3C7">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="Pending"
+                                        android:textSize="13sp"
+                                        android:textColor="#92400E" />
+
+                                    <View
+                                        android:layout_width="8dp"
+                                        android:layout_height="8dp"
+                                        android:background="#F59E0B" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_pending_count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="1"
+                                    android:textSize="32sp"
+                                    android:textColor="#92400E"
+                                    android:textStyle="bold"
+                                    android:layout_marginTop="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Stat Card 3: History -->
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="160dp"
+                            android:layout_height="90dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#D1FAE5">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="Riwayat"
+                                        android:textSize="13sp"
+                                        android:textColor="#065F46" />
+
+                                    <View
+                                        android:layout_width="8dp"
+                                        android:layout_height="8dp"
+                                        android:background="#10B981" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_history_count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="12"
+                                    android:textSize="32sp"
+                                    android:textColor="#065F46"
+                                    android:textStyle="bold"
+                                    android:layout_marginTop="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+                </HorizontalScrollView>
             </LinearLayout>
 
-            <!-- Card Proyektor LCD -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/kartu_proyektor"
+            <!-- Search Section -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                android:elevation="2dp"
-                android:radius="12dp">
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="16dp">
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    app:cardCornerRadius="27dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#F8FAFC">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="20dp"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@android:drawable/ic_menu_search"
+                            app:tint="#94A3B8" />
+
+                        <EditText
+                            android:id="@+id/et_search"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:hint="Cari barang..."
+                            android:textSize="14sp"
+                            android:textColorHint="#94A3B8"
+                            android:textColor="#1E293B"
+                            android:background="@android:color/transparent"
+                            android:inputType="text"
+                            android:maxLines="1" />
+
+                        <ImageView
+                            android:id="@+id/btn_filter"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@android:drawable/ic_menu_sort_by_size"
+                            app:tint="#3B82F6"
+                            android:clickable="true"
+                            android:focusable="true" />
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+            </LinearLayout>
+
+            <!-- Categories Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#F8FAFC"
+                android:paddingTop="20dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:text="Kategori"
+                    android:textSize="18sp"
+                    android:textColor="#1E293B"
+                    android:textStyle="bold" />
+
+                <!-- Categories Horizontal Scroll -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:scrollbars="none"
+                    android:paddingStart="20dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Category: All -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/category_all"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#3B82F6"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="20dp"
+                                android:paddingVertical="12dp"
+                                android:gravity="center_vertical">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@android:drawable/ic_menu_agenda"
+                                    app:tint="#FFFFFF" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Semua"
+                                    android:textSize="14sp"
+                                    android:textColor="#FFFFFF"
+                                    android:textStyle="bold"
+                                    android:layout_marginStart="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Category: Electronics -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/category_electronics"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#FFFFFF"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="20dp"
+                                android:paddingVertical="12dp"
+                                android:gravity="center_vertical">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@android:drawable/ic_menu_myplaces"
+                                    app:tint="#3B82F6" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Elektronik"
+                                    android:textSize="14sp"
+                                    android:textColor="#64748B"
+                                    android:layout_marginStart="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Category: Sports -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/category_sports"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#FFFFFF"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="20dp"
+                                android:paddingVertical="12dp"
+                                android:gravity="center_vertical">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@android:drawable/ic_menu_compass"
+                                    app:tint="#F59E0B" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Olahraga"
+                                    android:textSize="14sp"
+                                    android:textColor="#64748B"
+                                    android:layout_marginStart="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Category: Lab -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/category_lab"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="20dp"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#FFFFFF"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="20dp"
+                                android:paddingVertical="12dp"
+                                android:gravity="center_vertical">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@android:drawable/ic_menu_info_details"
+                                    app:tint="#8B5CF6" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lab"
+                                    android:textSize="14sp"
+                                    android:textColor="#64748B"
+                                    android:layout_marginStart="8dp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <!-- Items List Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:paddingBottom="100dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@drawable/bg_kartu_barang">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                    <!-- Gambar Barang dengan Label Kategori -->
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Barang Tersedia"
+                        android:textSize="18sp"
+                        android:textColor="#1E293B"
+                        android:textStyle="bold" />
 
-                        <ImageView
-                            android:id="@+id/img_foto_proyektor"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:contentDescription="Foto Proyektor LCD"
-                            tools:srcCompat="@tools:sample/avatars" />
+                    <TextView
+                        android:id="@+id/tv_see_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Lihat Semua →"
+                        android:textSize="13sp"
+                        android:textColor="#3B82F6"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
 
-                        <!-- Label Kategori -->
-                        <TextView
-                            android:id="@+id/txt_kategori_proyektor"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Elektronik"
-                            android:textSize="11sp"
-                            android:textColor="#FFFFFF"
-                            android:textStyle="bold"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:paddingTop="6dp"
-                            android:paddingBottom="6dp"
-                            android:background="@drawable/bg_label_kategori"
-                            android:layout_gravity="top|end"
-                            android:layout_margin="12dp" />
-                    </FrameLayout>
+                <!-- Item 1: Proyektor -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/item_projector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
 
-                    <!-- Info Barang -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
 
-                        <TextView
-                            android:id="@+id/txt_nama_proyektor"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Proyektor LCD"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:textColor="#1E40AF"
-                            android:layout_marginBottom="4dp" />
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/txt_stok_proyektor"
+                            <!-- Icon -->
+                            <View
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:background="#EFF6FF" />
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@android:drawable/ic_menu_slideshow"
+                                app:tint="#3B82F6"
+                                android:layout_marginStart="-48dp"
+                                android:layout_marginTop="12dp" />
+
+                            <!-- Info -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:layout_marginStart="16dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Proyektor LCD"
+                                    android:textSize="16sp"
+                                    android:textColor="#1E293B"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Elektronik"
+                                    android:textSize="12sp"
+                                    android:textColor="#94A3B8"
+                                    android:layout_marginTop="4dp" />
+                            </LinearLayout>
+
+                            <!-- Availability Badge -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:cardCornerRadius="12dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#D1FAE5"
+                                android:layout_gravity="center_vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="3/5"
+                                    android:textSize="13sp"
+                                    android:textColor="#065F46"
+                                    android:textStyle="bold"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="6dp" />
+                            </androidx.cardview.widget.CardView>
+                        </LinearLayout>
+
+                        <!-- Borrow Button -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/btn_borrow_projector"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Tersedia: 3/5"
-                            android:textSize="14sp"
-                            android:textColor="#7C3AED"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="16dp" />
+                            android:layout_marginTop="12dp"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#3B82F6"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
 
-                        <Button
-                            android:id="@+id/btn_pinjam_proyektor"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:text="Ajukan Peminjaman"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:textAllCaps="false"
-                            android:background="@drawable/bg_btn_pinjam"
-                            android:contentDescription="Ajukan peminjaman Proyektor LCD" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:text="Pinjam Sekarang"
+                                android:textSize="14sp"
+                                android:textColor="#FFFFFF"
+                                android:textStyle="bold"
+                                android:paddingVertical="12dp" />
+                        </androidx.cardview.widget.CardView>
                     </LinearLayout>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                </androidx.cardview.widget.CardView>
 
-            <!-- Card Barang Kedua -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/kartu_barang_kedua"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                android:elevation="2dp"
-                android:radius="12dp">
-
-                <LinearLayout
+                <!-- Item 2: Laptop -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/item_laptop"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@drawable/bg_kartu_barang">
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp">
-
-                        <ImageView
-                            android:id="@+id/img_foto_barang_kedua"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:contentDescription="Foto Barang Kedua"
-                            tools:srcCompat="@tools:sample/avatars" />
-
-                        <TextView
-                            android:id="@+id/txt_kategori_barang_kedua"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Elektronik"
-                            android:textSize="11sp"
-                            android:textColor="#FFFFFF"
-                            android:textStyle="bold"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:paddingTop="6dp"
-                            android:paddingBottom="6dp"
-                            android:background="@drawable/bg_label_kategori"
-                            android:layout_gravity="top|end"
-                            android:layout_margin="12dp" />
-                    </FrameLayout>
+                    android:layout_marginTop="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -315,42 +664,309 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
-                        <TextView
-                            android:id="@+id/txt_nama_barang_kedua"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Nama Barang Di Sini"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:textColor="#1E40AF"
-                            android:layout_marginBottom="4dp" />
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/txt_stok_barang_kedua"
+                            <!-- Icon -->
+                            <View
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:background="#EFF6FF" />
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@android:drawable/ic_menu_myplaces"
+                                app:tint="#3B82F6"
+                                android:layout_marginStart="-48dp"
+                                android:layout_marginTop="12dp" />
+
+                            <!-- Info -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:layout_marginStart="16dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Laptop Acer"
+                                    android:textSize="16sp"
+                                    android:textColor="#1E293B"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Elektronik"
+                                    android:textSize="12sp"
+                                    android:textColor="#94A3B8"
+                                    android:layout_marginTop="4dp" />
+                            </LinearLayout>
+
+                            <!-- Availability Badge -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:cardCornerRadius="12dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#FEF3C7"
+                                android:layout_gravity="center_vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="2/4"
+                                    android:textSize="13sp"
+                                    android:textColor="#92400E"
+                                    android:textStyle="bold"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="6dp" />
+                            </androidx.cardview.widget.CardView>
+                        </LinearLayout>
+
+                        <!-- Borrow Button -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/btn_borrow_laptop"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Tersedia: 2/4"
-                            android:textSize="14sp"
-                            android:textColor="#7C3AED"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="16dp" />
+                            android:layout_marginTop="12dp"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#3B82F6"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
 
-                        <Button
-                            android:id="@+id/btn_pinjam_barang_kedua"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:text="Ajukan Peminjaman"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:textAllCaps="false"
-                            android:background="@drawable/bg_btn_pinjam"
-                            android:contentDescription="Ajukan peminjaman barang kedua" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:text="Pinjam Sekarang"
+                                android:textSize="14sp"
+                                android:textColor="#FFFFFF"
+                                android:textStyle="bold"
+                                android:paddingVertical="12dp" />
+                        </androidx.cardview.widget.CardView>
                     </LinearLayout>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                </androidx.cardview.widget.CardView>
 
+                <!-- Item 3: Mikroskop -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/item_microscope"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <!-- Icon -->
+                            <View
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:background="#F5F3FF" />
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@android:drawable/ic_menu_info_details"
+                                app:tint="#8B5CF6"
+                                android:layout_marginStart="-48dp"
+                                android:layout_marginTop="12dp" />
+
+                            <!-- Info -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:layout_marginStart="16dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Mikroskop Digital"
+                                    android:textSize="16sp"
+                                    android:textColor="#1E293B"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lab"
+                                    android:textSize="12sp"
+                                    android:textColor="#94A3B8"
+                                    android:layout_marginTop="4dp" />
+                            </LinearLayout>
+
+                            <!-- Availability Badge -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:cardCornerRadius="12dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#D1FAE5"
+                                android:layout_gravity="center_vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="4/4"
+                                    android:textSize="13sp"
+                                    android:textColor="#065F46"
+                                    android:textStyle="bold"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="6dp" />
+                            </androidx.cardview.widget.CardView>
+                        </LinearLayout>
+
+                        <!-- Borrow Button -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/btn_borrow_microscope"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#3B82F6"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackground">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:text="Pinjam Sekarang"
+                                android:textSize="14sp"
+                                android:textColor="#FFFFFF"
+                                android:textStyle="bold"
+                                android:paddingVertical="12dp" />
+                        </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+            </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-</LinearLayout>
+    <!-- Bottom Navigation -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="12dp"
+        app:cardBackgroundColor="#FFFFFF">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="12dp"
+            android:weightSum="3">
+
+            <!-- Nav: Pinjam -->
+            <LinearLayout
+                android:id="@+id/nav_borrow"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@android:drawable/ic_menu_myplaces"
+                    app:tint="#3B82F6" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pinjam"
+                    android:textSize="11sp"
+                    android:textColor="#3B82F6"
+                    android:textStyle="bold"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Nav: Riwayat -->
+            <LinearLayout
+                android:id="@+id/nav_history"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@android:drawable/ic_menu_recent_history"
+                    app:tint="#94A3B8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Riwayat"
+                    android:textSize="11sp"
+                    android:textColor="#94A3B8"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Nav: Profile -->
+            <LinearLayout
+                android:id="@+id/nav_profile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_profile"
+                    app:tint="#94A3B8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Profile"
+                    android:textSize="11sp"
+                    android:textColor="#94A3B8"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
