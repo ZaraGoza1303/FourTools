@@ -1,0 +1,156 @@
+package com.example.fourtools.fragment
+
+import android.app.AlertDialog
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.PopupMenu
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.fourtools.R
+import com.example.fourtools.adapter.AdminBarangAdapter
+import com.example.fourtools.model.Barang
+import com.example.fourtools.util.DatabaseHelper
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+
+class InventoryFragment : Fragment() {
+
+    private lateinit var dbHelper: DatabaseHelper
+    private lateinit var rvBarang: RecyclerView
+    private lateinit var adapter: AdminBarangAdapter
+    private lateinit var etSearch: EditText
+    private lateinit var fabAdd: FloatingActionButton
+
+    // UI Filter Chips
+    private lateinit var chipAll: TextView
+    private lateinit var chipElektronik: TextView
+    private lateinit var chipLab: TextView
+
+    private var currentFilterCategory: String? = null // null artinya semua kategori
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val view = inflater.inflate(R.layout.fragment_inventory, container, false)
+
+        dbHelper = DatabaseHelper(requireContext())
+        initViews(view)
+        setupRecyclerView()
+        setupListeners()
+        loadData()
+
+        return view
+    }
+
+    private fun initViews(view: View) {
+        rvBarang = view.findViewById(R.id.rv_barang)
+        etSearch = view.findViewById(R.id.et_search_barang)
+        fabAdd = view.findViewById(R.id.fab_add_barang)
+
+        chipAll = view.findViewById(R.id.chip_all)
+        chipElektronik = view.findViewById(R.id.chip_elektronik)
+        chipLab = view.findViewById(R.id.chip_lab)
+    }
+
+    private fun setupRecyclerView() {
+        adapter = AdminBarangAdapter(
+            barangList = listOf(),
+            onItemClick = { barang ->
+                // Tampilkan detail (bisa dialog atau pindah fragment)
+                showDetailDialog(barang)
+            },
+            onOptionClick = { barang, view ->
+                showPopupMenu(barang, view)
+            }
+        )
+        rvBarang.layoutManager = LinearLayoutManager(context)
+        rvBarang.adapter = adapter
+    }
+
+    private fun setupListeners() {
+        // Search Listener
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                loadData(s.toString())
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+
+        // FAB Add
+        fabAdd.setOnClickListener {
+            // Panggil method di Activity atau buka dialog add
+            // (Assumsi kamu punya method ini di AdminActivity atau buat dialog baru disini)
+            // (activity as? AdminActivity)?.addNewBarang()
+            Toast.makeText(context, "Tambah Barang Clicked", Toast.LENGTH_SHORT).show()
+        }
+
+        // Filter Listeners
+        chipAll.setOnClickListener { setFilter(null) }
+        chipElektronik.setOnClickListener { setFilter("Elektronik") }
+        chipLab.setOnClickListener { setFilter("Lab") }
+    }
+
+    private fun setFilter(category: String?) {
+        currentFilterCategory = category
+        // Update UI Chip warnanya (Logic sederhana, bisa diperbagus)
+        loadData(etSearch.text.toString())
+    }
+
+    private fun loadData(query: String = "") {
+        var list = if (query.isEmpty()) {
+            dbHelper.getAllBarang()
+        } else {
+            dbHelper.searchBarang(query)
+        }
+
+        // Apply Category Filter
+        if (currentFilterCategory != null) {
+            list = list.filter { it.kategori.equals(currentFilterCategory, ignoreCase = true) }
+        }
+
+        adapter.updateList(list)
+    }
+
+    private fun showPopupMenu(barang: Barang, view: View) {
+        val popup = PopupMenu(context, view)
+        popup.menuInflater.inflate(R.menu.barang_options_menu, popup.menu) // Pastikan punya menu ini
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.menu_edit -> {
+                    Toast.makeText(context, "Edit ${barang.nama}", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                R.id.menu_delete -> {
+                    dbHelper.deleteBarang(barang.id)
+                    loadData()
+                    Toast.makeText(context, "Hapus ${barang.nama}", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                else -> false
+            }
+        }
+        popup.show()
+    }
+
+    private fun showDetailDialog(barang: Barang) {
+        AlertDialog.Builder(context)
+            .setTitle(barang.nama)
+            .setMessage("Stok: ${barang.jumlahTersedia}/${barang.jumlahTotal}\nLokasi: ${barang.lokasi}\nDeskripsi: ${barang.deskripsi}")
+            .setPositiveButton("Tutup", null)
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadData()
+    }
+}

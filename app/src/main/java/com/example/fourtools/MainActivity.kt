@@ -23,7 +23,6 @@ class MainActivity : AppCompatActivity() {
         dbhelper.writableDatabase
 
         binding.btnAllUser.setOnClickListener {
-            dbhelper.selectAllUser()
             Toast.makeText(this, "Data berhasil di simpan", Toast.LENGTH_LONG).show()
         }
     }

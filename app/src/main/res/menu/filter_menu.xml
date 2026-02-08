@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/filter_all"
+        android:title="Semua" />
+    <item
+        android:id="@+id/filter_available"
+        android:title="Tersedia" />
+    <item
+        android:id="@+id/filter_electronics"
+        android:title="Elektronik" />
+    <item
+        android:id="@+id/filter_sports"
+        android:title="Olahraga" />
+    <item
+        android:id="@+id/filter_lab"
+        android:title="Lab" />
+</menu>

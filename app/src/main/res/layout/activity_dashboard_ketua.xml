@@ -66,7 +66,7 @@
                             android:id="@+id/tv_class_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="XII RPL 1"
+                            android:text="XI RPL 1"
                             android:textSize="20sp"
                             android:textColor="#1E293B"
                             android:textStyle="bold"

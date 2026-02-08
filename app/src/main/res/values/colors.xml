@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Primary Colors -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_light">#60A5FA</color>
+    <color name="primary_dark">#1D4ED8</color>
+
+    <!-- Status Colors -->
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+    <color name="error">#EF4444</color>
+
+    <!-- Gray Colors -->
+    <color name="gray_50">#F8FAFC</color>
+    <color name="gray_100">#F1F5F9</color>
+    <color name="gray_200">#E2E8F0</color>
+    <color name="gray_300">#CBD5E1</color>
+    <color name="gray_400">#94A3B8</color>
+    <color name="gray_500">#64748B</color>
+    <color name="gray_600">#475569</color>
+    <color name="gray_700">#334155</color>
+    <color name="gray_800">#1E293B</color>
+    <color name="gray_900">#0F172A</color>
+
+    <color name="primary_blue">#3D7BF1</color>
+    <color name="primary_blue_light">#EAF2FF</color> <color name="text_black">#2D2D2D</color>
+    <color name="text_grey">#757575</color>
+    <color name="red_logout">#FF4D4D</color>
+    <color name="bg_screen">#F5F7FA</color>
 </resources>
