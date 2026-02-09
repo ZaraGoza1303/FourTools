@@ -50,6 +50,20 @@ class InventoryFragment : Fragment() {
         return view
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val category = arguments?.getString("category_name")
+
+        if (category != null) {
+            val data = dbHelper.getBarangByCategory(category)
+            adapter.updateList(data)
+        } else {
+            val data = dbHelper.getAllBarang()
+            adapter.updateList(data)
+        }
+    }
+
     private fun initViews(view: View) {
         rvBarang = view.findViewById(R.id.rv_barang)
         etSearch = view.findViewById(R.id.et_search_barang)
@@ -87,10 +101,10 @@ class InventoryFragment : Fragment() {
 
         // FAB Add
         fabAdd.setOnClickListener {
-            // Panggil method di Activity atau buka dialog add
-            // (Assumsi kamu punya method ini di AdminActivity atau buat dialog baru disini)
-            // (activity as? AdminActivity)?.addNewBarang()
-            Toast.makeText(context, "Tambah Barang Clicked", Toast.LENGTH_SHORT).show()
+            val addSheet = AddBarangFragment(onBarangAdded = {
+                loadData()
+            })
+            addSheet.show(childFragmentManager, "AddBarangSheet")
         }
 
         // Filter Listeners
