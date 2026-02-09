@@ -264,8 +264,18 @@ class AdminActivity : AppCompatActivity() {
                     true
                 }
                 R.id.menu_delete -> {
-                    // Implement delete functionality
-                    Toast.makeText(this, "Fitur hapus belum diimplementasi", Toast.LENGTH_SHORT).show()
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Hapus Barang")
+                        .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
+                        .setPositiveButton("Hapus") { _, _ ->
+                            val result = dbHelper.deleteBarang(barang.id)
+                            if (result) {
+                                Toast.makeText(this, "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
+                                refreshDashboard()
+                            }
+                        }
+                        .setNegativeButton("Batal", null)
+                        .show()
                     true
                 }
                 R.id.menu_view_requests -> {
@@ -279,7 +289,56 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun editBarang(barang: Barang) {
-        Toast.makeText(this, "Edit barang: ${barang.nama}", Toast.LENGTH_SHORT).show()
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_barang, null)
+
+        // Casting ke TextInputEditText (mengikuti XML kamu)
+        val etNama = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_nama)
+        val etLokasi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_lokasi)
+        val etJumlah = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_jumlah_total)
+        val spKategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori)
+        val etDeskripsi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_deskripsi)
+
+        // Setup Spinner Adapter (Penting agar data muncul)
+        val categories = resources.getStringArray(R.array.kategori_array)
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spKategori.adapter = adapter
+
+        // Isi data lama
+        etNama.setText(barang.nama)
+        etLokasi.setText(barang.lokasi)
+        etJumlah.setText(barang.jumlahTotal.toString())
+        etDeskripsi.setText(barang.deskripsi)
+
+        val categoryIndex = categories.indexOf(barang.kategori)
+        if (categoryIndex >= 0) spKategori.setSelection(categoryIndex)
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Edit Barang")
+            .setView(dialogView)
+            .setPositiveButton("Simpan") { _, _ ->
+                val nama = etNama.text.toString()
+                val jumlahStr = etJumlah.text.toString()
+
+                if (nama.isNotEmpty() && jumlahStr.isNotEmpty()) {
+                    val updatedBarang = barang.copy(
+                        nama = nama,
+                        lokasi = etLokasi.text.toString(),
+                        jumlahTotal = jumlahStr.toInt(),
+                        jumlahTersedia = jumlahStr.toInt(), // Logika: Jika total diedit, tersedia di-reset
+                        kategori = spKategori.selectedItem.toString(),
+                        deskripsi = etDeskripsi.text.toString()
+                    )
+                    if (dbHelper.updateBarang(updatedBarang)) {
+                        Toast.makeText(this, "Berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                        refreshDashboard()
+                    }
+                } else {
+                    Toast.makeText(this, "Nama dan Jumlah tidak boleh kosong!", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun addNewBarang() {
@@ -297,28 +356,39 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun saveNewBarang(dialogView: View) {
-        try {
-            val nama = dialogView.findViewById<android.widget.EditText>(R.id.et_nama).text.toString()
-            val lokasi = dialogView.findViewById<android.widget.EditText>(R.id.et_lokasi).text.toString()
-            val jumlahTotal = dialogView.findViewById<android.widget.EditText>(R.id.et_jumlah_total).text.toString().toInt()
-            val kategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori).selectedItem.toString()
-            val deskripsi = dialogView.findViewById<android.widget.EditText>(R.id.et_deskripsi).text.toString()
+        val etNama = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_nama)
+        val etLokasi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_lokasi)
+        val etJumlah = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_jumlah_total)
+        val spKategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori)
+        val etDeskripsi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_deskripsi)
 
+        val nama = etNama.text.toString()
+        val lokasi = etLokasi.text.toString()
+        val jumlahStr = etJumlah.text.toString()
+        val kategori = spKategori.selectedItem.toString()
+        val deskripsi = etDeskripsi.text.toString()
+
+        if (nama.isEmpty() || jumlahStr.isEmpty()) {
+            Toast.makeText(this, "Harap isi semua field utama", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
             val barang = Barang(
                 nama = nama,
                 lokasi = lokasi,
-                jumlahTotal = jumlahTotal,
-                jumlahTersedia = jumlahTotal,
+                jumlahTotal = jumlahStr.toInt(),
+                jumlahTersedia = jumlahStr.toInt(),
                 status = "tersedia",
                 kategori = kategori,
                 deskripsi = deskripsi
             )
 
             dbHelper.insertBarang(barang)
-            Toast.makeText(this, "Barang berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Barang berhasil disimpan", Toast.LENGTH_SHORT).show()
             refreshDashboard()
         } catch (e: Exception) {
-            Toast.makeText(this, "Gagal menambahkan barang", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 

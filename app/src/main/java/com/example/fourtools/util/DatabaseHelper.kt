@@ -70,7 +70,7 @@ class DatabaseHelper(context: Context) :
                 $B_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $B_GAMBAR TEXT,
                 $B_NAMA TEXT,
-                $B_LOKASI TEXT,
+                $B_LOKASI TEXT,up
                 $B_JUMLAH_TOTAL INTEGER,
                 $B_JUMLAH_TERSEDIA INTEGER,
                 $B_STATUS TEXT,
@@ -418,6 +418,23 @@ class DatabaseHelper(context: Context) :
         }
         cursor.close()
         return barangList
+    }
+
+    fun updateBarang(barang: Barang): Boolean {
+        val db = this.writableDatabase
+        val values = ContentValues().apply {
+            put(B_NAMA, barang.nama)
+            put(B_LOKASI, barang.lokasi)
+            put(B_JUMLAH_TOTAL, barang.jumlahTotal)
+            put(B_JUMLAH_TERSEDIA, barang.jumlahTersedia)
+            put(B_STATUS, barang.status)
+            put(B_KATEGORI, barang.kategori)
+            put(B_DESKRIPSI, barang.deskripsi)
+        }
+
+        // Update berdasarkan ID
+        val result = db.update(TABLE_BARANG, values, "$B_ID = ?", arrayOf(barang.id.toString()))
+        return result > 0
     }
 
     fun updateBarangStok(id: Int, jumlahDipinjam: Int): Boolean {
