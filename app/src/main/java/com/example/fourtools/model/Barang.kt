@@ -2,7 +2,7 @@ package com.example.fourtools.model
 
 data class Barang(
     val id: Int = 0,
-    val gambar: String? = null,
+    val gambar: String? = "",
     val nama: String,
     val lokasi: String,
     val jumlahTotal: Int,
