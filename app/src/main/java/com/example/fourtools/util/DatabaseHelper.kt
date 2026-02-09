@@ -371,6 +371,21 @@ class DatabaseHelper(context: Context) :
         return barangList
     }
 
+    fun getCountBarangByCategory(category: String): Int{
+        val db = this.readableDatabase
+        var totalBarang = 0
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM $TABLE_BARANG WHERE $B_KATEGORI = '$category'", arrayOf(category)
+        )
+
+        if(cursor.moveToFirst()){
+            totalBarang = cursor.getInt(0)
+        }
+        cursor.close()
+
+        return totalBarang
+    }
+
     fun searchBarang(query: String): List<Barang> {
         val barangList = mutableListOf<Barang>()
         val db = this.readableDatabase

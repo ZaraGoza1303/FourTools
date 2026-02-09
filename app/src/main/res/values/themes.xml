@@ -28,4 +28,12 @@
         <item name="android:layout_marginStart">56dp</item> </style>
 
     <style name="Theme.FourTools" parent="Base.Theme.FourTools" />
+
+    <style name="BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetStyleItem</item>
+    </style>
+
+    <style name="BottomSheetStyleItem" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
 </resources>
