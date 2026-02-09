@@ -70,7 +70,7 @@ class DatabaseHelper(context: Context) :
                 $B_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $B_GAMBAR TEXT,
                 $B_NAMA TEXT,
-                $B_LOKASI TEXT,up
+                $B_LOKASI TEXT,
                 $B_JUMLAH_TOTAL INTEGER,
                 $B_JUMLAH_TERSEDIA INTEGER,
                 $B_STATUS TEXT,
@@ -126,7 +126,7 @@ class DatabaseHelper(context: Context) :
         try {
             // Insert admin user
             val adminValues = ContentValues().apply {
-                put(U_NIS, "admin001")
+                put(U_NIS, "2425120607")
                 put(U_PASSWORD, "admin123")
                 put(U_NAMA, "Administrator")
                 put(U_ROLE, "admin")

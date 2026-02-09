@@ -11,6 +11,7 @@ import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.fragment.RequestFragment
+import com.example.fourtools.fragment.AddBarangFragment
 import com.example.fourtools.fragment.InventoryFragment
 import com.example.fourtools.fragment.CategoryFragment
 import com.example.fourtools.model.Barang
@@ -342,17 +343,11 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun addNewBarang() {
-        // Show dialog to add new barang
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_barang, null)
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setTitle("Tambah Barang Baru")
-            .setView(dialogView)
-            .setPositiveButton("Simpan") { _, _ ->
-                saveNewBarang(dialogView)
-            }
-            .setNegativeButton("Batal", null)
-            .create()
-        dialog.show()
+        val addBarangSheet = AddBarangFragment(onBarangAdded = {
+            refreshDashboard()
+        })
+
+        addBarangSheet.show(supportFragmentManager, "AddBarangSheetTag")
     }
 
     private fun saveNewBarang(dialogView: View) {
