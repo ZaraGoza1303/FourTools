@@ -107,15 +107,15 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEmail"
+                    android:id="@+id/etNis"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:background="@drawable/input_border"
-                    android:hint="Masukan Email"
+                    android:hint="Masukan Nis"
                     android:textColorHint="#94A3B8"
                     android:textColor="#1E293B"
                     android:textSize="15sp"
-                    android:inputType="textEmailAddress"
+                    android:inputType="number"
                     android:drawableStart="@android:drawable/ic_dialog_email"
                     android:drawableTint="#94A3B8"
                     android:drawablePadding="12dp" />

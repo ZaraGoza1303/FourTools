@@ -20,13 +20,13 @@ class LoginActivity : AppCompatActivity() {
 
         dbHelper = DatabaseHelper(this)
 
-        val etEmail = findViewById<TextInputEditText>(R.id.etEmail)
+        val etNis = findViewById<TextInputEditText>(R.id.etNis)
         val etPassword = findViewById<TextInputEditText>(R.id.etPassword)
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
         val cbRememberMe = findViewById<CheckBox>(R.id.cbRememberMe)
 
         btnLogin.setOnClickListener {
-            val nis = etEmail.text.toString().trim() // Di DB kamu menggunakan NIS sebagai identifier
+            val nis = etNis.text.toString().trim()
             val pass = etPassword.text.toString().trim()
 
             if (nis.isEmpty() || pass.isEmpty()) {
@@ -54,7 +54,7 @@ class LoginActivity : AppCompatActivity() {
             putBoolean("isLoggedIn", true)
             putInt("user_id", user.id)
             putString("nis", user.nis)
-            putString("nama", user.nama)
+            putString("name", user.nama)
             putString("role", user.role)
             putString("jurusan", user.jurusan)
             apply()
