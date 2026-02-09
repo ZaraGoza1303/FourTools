@@ -38,31 +38,33 @@ class BarangAdapter(
         holder.tvTersedia.text = "Tersedia: ${barang.jumlahTersedia}/${barang.jumlahTotal}"
         holder.tvKategori.text = barang.kategori
 
-        // Set icon berdasarkan kategori
-        val iconRes = when (barang.kategori) {
-            "Elektronik" -> android.R.drawable.ic_menu_myplaces
-            "Olahraga" -> android.R.drawable.ic_menu_compass
-            "Lab" -> android.R.drawable.ic_menu_info_details
-            else -> android.R.drawable.ic_menu_gallery
+        // BAGIAN BARU: Load gambar dari storage
+        if (barang.gambar.isNotEmpty()) {
+            val bitmap = ImageHelper.loadImageFromInternalStorage(
+                holder.itemView.context,
+                barang.gambar
+            )
+
+            if (bitmap != null) {
+                holder.ivIcon.setImageBitmap(bitmap)
+                holder.ivIcon.clearColorFilter()
+                // Jangan set tint kalo pake gambar asli
+            } else {
+                // Kalo gambar ga ada, pake icon default
+                setIconDefault(holder, barang.kategori)
+            }
+        } else {
+            // Kalo kolom gambar kosong, pake icon default
+            setIconDefault(holder, barang.kategori)
         }
 
-        // Set warna berdasarkan kategori
-        val iconColor = when (barang.kategori) {
-            "Elektronik" -> 0xFF3B82F6.toInt() // Blue
-            "Olahraga" -> 0xFF10B981.toInt()   // Green
-            "Lab" -> 0xFF8B5CF6.toInt()        // Purple
-            else -> 0xFF64748B.toInt()         // Gray
-        }
-
+        // Set warna background
         val bgColor = when (barang.kategori) {
-            "Elektronik" -> 0xFFEFF6FF.toInt() // Light blue
-            "Olahraga" -> 0xFFF0FDF4.toInt()   // Light green
-            "Lab" -> 0xFFF5F3FF.toInt()        // Light purple
-            else -> 0xFFF1F5F9.toInt()         // Light gray
+            "Elektronik" -> 0xFFEFF6FF.toInt()
+            "Olahraga" -> 0xFFF0FDF4.toInt()
+            "Lab" -> 0xFFF5F3FF.toInt()
+            else -> 0xFFF1F5F9.toInt()
         }
-
-        holder.ivIcon.setImageResource(iconRes)
-        holder.ivIcon.setColorFilter(iconColor)
         holder.cardIcon.setCardBackgroundColor(bgColor)
 
         holder.cardView.setOnClickListener {
@@ -72,6 +74,26 @@ class BarangAdapter(
         holder.btnMore.setOnClickListener {
             onMoreClick(barang, it)
         }
+    }
+
+    // TAMBAH METHOD BARU INI
+    private fun setIconDefault(holder: BarangViewHolder, kategori: String) {
+        val iconRes = when (kategori) {
+            "Elektronik" -> android.R.drawable.ic_menu_myplaces
+            "Olahraga" -> android.R.drawable.ic_menu_compass
+            "Lab" -> android.R.drawable.ic_menu_info_details
+            else -> android.R.drawable.ic_menu_gallery
+        }
+
+        val iconColor = when (kategori) {
+            "Elektronik" -> 0xFF3B82F6.toInt()
+            "Olahraga" -> 0xFF10B981.toInt()
+            "Lab" -> 0xFF8B5CF6.toInt()
+            else -> 0xFF64748B.toInt()
+        }
+
+        holder.ivIcon.setImageResource(iconRes)
+        holder.ivIcon.setColorFilter(iconColor)
     }
 
     override fun getItemCount(): Int = barangList.size

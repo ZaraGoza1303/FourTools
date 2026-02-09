@@ -147,6 +147,7 @@ class DatabaseHelper(context: Context) :
             // Insert barang samples
             val barangList = listOf(
                 Barang(
+                    gambar = "",
                     nama = "Proyektor LCD Epson",
                     lokasi = "Lab Komputer 1",
                     jumlahTotal = 5,
@@ -156,6 +157,7 @@ class DatabaseHelper(context: Context) :
                     deskripsi = "Proyektor resolusi tinggi untuk presentasi"
                 ),
                 Barang(
+                    gambar = "",
                     nama = "Laptop Acer Aspire 5",
                     lokasi = "Perpustakaan",
                     jumlahTotal = 4,
@@ -165,6 +167,7 @@ class DatabaseHelper(context: Context) :
                     deskripsi = "Laptop core i5, RAM 8GB"
                 ),
                 Barang(
+                    gambar = "",
                     nama = "Mikroskop Digital",
                     lokasi = "Lab Biologi",
                     jumlahTotal = 4,
@@ -174,6 +177,7 @@ class DatabaseHelper(context: Context) :
                     deskripsi = "Mikroskop dengan kamera digital"
                 ),
                 Barang(
+                    gambar = "",
                     nama = "Bola Basket",
                     lokasi = "Gudang Olahraga",
                     jumlahTotal = 10,
@@ -183,6 +187,7 @@ class DatabaseHelper(context: Context) :
                     deskripsi = "Bola basket ukuran standar"
                 ),
                 Barang(
+                    gambar = "",
                     nama = "Multimeter Digital",
                     lokasi = "Lab Elektro",
                     jumlahTotal = 6,
@@ -195,6 +200,7 @@ class DatabaseHelper(context: Context) :
 
             barangList.forEach { barang ->
                 val values = ContentValues().apply {
+                    put(B_GAMBAR, barang.gambar)
                     put(B_NAMA, barang.nama)
                     put(B_LOKASI, barang.lokasi)
                     put(B_JUMLAH_TOTAL, barang.jumlahTotal)
@@ -332,6 +338,7 @@ class DatabaseHelper(context: Context) :
         while (cursor.moveToNext()) {
             val barang = Barang(
                 id = cursor.getInt(cursor.getColumnIndexOrThrow(B_ID)),
+                gambar = cursor.getString(cursor.getColumnIndexOrThrow(B_GAMBAR)),
                 nama = cursor.getString(cursor.getColumnIndexOrThrow(B_NAMA)),
                 lokasi = cursor.getString(cursor.getColumnIndexOrThrow(B_LOKASI)),
                 jumlahTotal = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TOTAL)),
@@ -357,6 +364,7 @@ class DatabaseHelper(context: Context) :
         while (cursor.moveToNext()) {
             val barang = Barang(
                 id = cursor.getInt(cursor.getColumnIndexOrThrow(B_ID)),
+                gambar = cursor.getString(cursor.getColumnIndexOrThrow(B_GAMBAR)),
                 nama = cursor.getString(cursor.getColumnIndexOrThrow(B_NAMA)),
                 lokasi = cursor.getString(cursor.getColumnIndexOrThrow(B_LOKASI)),
                 jumlahTotal = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TOTAL)),
@@ -371,6 +379,21 @@ class DatabaseHelper(context: Context) :
         return barangList
     }
 
+    fun getCountBarangByCategory(category: String): Int{
+        val db = this.readableDatabase
+        var totalBarang = 0
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM $TABLE_BARANG WHERE $B_KATEGORI = '$category'", arrayOf(category)
+        )
+
+        if(cursor.moveToFirst()){
+            totalBarang = cursor.getInt(0)
+        }
+        cursor.close()
+
+        return totalBarang
+    }
+
     fun searchBarang(query: String): List<Barang> {
         val barangList = mutableListOf<Barang>()
         val db = this.readableDatabase
@@ -382,6 +405,7 @@ class DatabaseHelper(context: Context) :
         while (cursor.moveToNext()) {
             val barang = Barang(
                 id = cursor.getInt(cursor.getColumnIndexOrThrow(B_ID)),
+                gambar = cursor.getString(cursor.getColumnIndexOrThrow(B_GAMBAR)),
                 nama = cursor.getString(cursor.getColumnIndexOrThrow(B_NAMA)),
                 lokasi = cursor.getString(cursor.getColumnIndexOrThrow(B_LOKASI)),
                 jumlahTotal = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TOTAL)),

@@ -12,6 +12,7 @@ import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.fragment.RequestFragment
 import com.example.fourtools.fragment.InventoryFragment
+import com.example.fourtools.fragment.CategoryFragment
 import com.example.fourtools.model.Barang
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.DatabaseHelper
@@ -112,7 +113,7 @@ class AdminActivity : AppCompatActivity() {
 
         // See All buttons
         binding.tvSeeAllCategories.setOnClickListener {
-            Toast.makeText(this, "Membuka semua kategori", Toast.LENGTH_SHORT).show()
+            loadFragment(CategoryFragment())
         }
 
         binding.tvSeeAllItems.setOnClickListener {
