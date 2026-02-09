@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
+import com.example.fourtools.util.ImageHelper
 
 class BarangAdapter(
     private var barangList: List<Barang> = emptyList(),
@@ -38,23 +39,20 @@ class BarangAdapter(
         holder.tvTersedia.text = "Tersedia: ${barang.jumlahTersedia}/${barang.jumlahTotal}"
         holder.tvKategori.text = barang.kategori
 
-        // BAGIAN BARU: Load gambar dari storage
-        if (barang.gambar.isNotEmpty()) {
+        val fileName = barang.gambar
+        if (!fileName.isNullOrEmpty()) {
             val bitmap = ImageHelper.loadImageFromInternalStorage(
                 holder.itemView.context,
-                barang.gambar
+                fileName 
             )
 
             if (bitmap != null) {
                 holder.ivIcon.setImageBitmap(bitmap)
                 holder.ivIcon.clearColorFilter()
-                // Jangan set tint kalo pake gambar asli
             } else {
-                // Kalo gambar ga ada, pake icon default
                 setIconDefault(holder, barang.kategori)
             }
         } else {
-            // Kalo kolom gambar kosong, pake icon default
             setIconDefault(holder, barang.kategori)
         }
 
