@@ -1,5 +1,5 @@
 package com.example.fourtools.fragment
-
+//fragment AddBarangFragment.kt
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,6 +12,7 @@ import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentAddBarangBinding
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.util.ImageHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDialogFragment() {
@@ -64,29 +65,51 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         val jmlStr = binding.etJumlah.text.toString().trim()
         val lok = binding.etLokasi.text.toString().trim()
         val kategori = binding.spinnerKategori.text.toString()
+        val deskripsi = binding.etDeskripsi.text.toString().trim()
 
-        if (nama.isNotEmpty() && jmlStr.isNotEmpty() && lok.isNotEmpty()) {
+        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty()) {
+            Toast.makeText(context, "Lengkapi data yang kosong!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
             val jml = jmlStr.toInt()
+
+            // Simpan gambar ke internal storage (jika ada)
+            val savedFileName = selectedImageUri?.let { uri ->
+                android.util.Log.d("AddBarang", "URI selected: $uri")
+                val fileName = ImageHelper.saveImageToInternalStorage(requireContext(), uri)
+                android.util.Log.d("AddBarang", "Saved as: $fileName")
+                fileName
+            }
+
+            android.util.Log.d("AddBarang", "Final gambar value: $savedFileName")
+
             val barang = Barang(
                 id = 0,
-                gambar = selectedImageUri?.toString(), // Simpan URI sebagai String
+                gambar = savedFileName, // Simpan nama file, bukan URI
                 nama = nama,
                 lokasi = lok,
                 jumlahTotal = jml,
                 jumlahTersedia = jml,
                 status = "tersedia",
                 kategori = kategori,
-                deskripsi = ""
+                deskripsi = deskripsi
             )
 
             val success = dbHelper.insertBarang(barang)
             if (success != -1L) {
-                Toast.makeText(context, "Berhasil menambah $nama", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Berhasil menambah $nama${if(savedFileName != null) " dengan gambar" else ""}", Toast.LENGTH_SHORT).show()
                 onBarangAdded()
                 dismiss()
+            } else {
+                Toast.makeText(context, "Gagal menyimpan barang", Toast.LENGTH_SHORT).show()
             }
-        } else {
-            Toast.makeText(context, "Lengkapi data yang kosong!", Toast.LENGTH_SHORT).show()
+        } catch (e: NumberFormatException) {
+            Toast.makeText(context, "Jumlah harus berupa angka!", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            android.util.Log.e("AddBarang", "Error saving: ${e.message}", e)
+            Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 

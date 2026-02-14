@@ -1,10 +1,12 @@
 package com.example.fourtools
-
+//AdminActivity.kt
 import androidx.fragment.app.Fragment
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.adapter.BarangAdapter
@@ -17,12 +19,24 @@ import com.example.fourtools.fragment.CategoryFragment
 import com.example.fourtools.model.Barang
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.util.ImageHelper
 
 class AdminActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDashboardAdminBinding
     private lateinit var dbHelper: DatabaseHelper
     private lateinit var barangAdapter: BarangAdapter
     private var currentFilter: String? = null
+
+    // Untuk edit gambar
+    private var editingBarang: Barang? = null
+    private var tempImageUri: Uri? = null
+
+    private val editImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let {
+            tempImageUri = it
+            // Update preview jika dialog masih terbuka
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,10 +99,10 @@ class AdminActivity : AppCompatActivity() {
             }
         }
 
-        //Real Time Sarch
+        //Real Time Search
         binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) {
-                performSearch() // Langsung cari setiap ada perubahan huruf
+                performSearch()
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -181,8 +195,6 @@ class AdminActivity : AppCompatActivity() {
 
             if (results.isEmpty()) {
                 Toast.makeText(this, "Barang tidak ditemukan", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Ditemukan ${results.size} barang", Toast.LENGTH_SHORT).show()
             }
         } else {
             currentFilter = null
@@ -202,7 +214,6 @@ class AdminActivity : AppCompatActivity() {
                     true
                 }
                 R.id.filter_available -> {
-                    // Filter barang tersedia
                     val availableBarang = dbHelper.getAllBarang()
                         .filter { it.jumlahTersedia > 0 }
                     barangAdapter.updateList(availableBarang)
@@ -269,6 +280,9 @@ class AdminActivity : AppCompatActivity() {
                         .setTitle("Hapus Barang")
                         .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
                         .setPositiveButton("Hapus") { _, _ ->
+                            // Hapus gambar jika ada
+                            barang.gambar?.let { ImageHelper.deleteImageFromInternalStorage(this, it) }
+
                             val result = dbHelper.deleteBarang(barang.id)
                             if (result) {
                                 Toast.makeText(this, "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
@@ -280,7 +294,6 @@ class AdminActivity : AppCompatActivity() {
                     true
                 }
                 R.id.menu_view_requests -> {
-                    // View requests for this item
                     true
                 }
                 else -> false
@@ -290,16 +303,18 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun editBarang(barang: Barang) {
+        editingBarang = barang
+        tempImageUri = null
+
         val dialogView = layoutInflater.inflate(R.layout.dialog_add_barang, null)
 
-        // Casting ke TextInputEditText (mengikuti XML kamu)
         val etNama = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_nama)
         val etLokasi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_lokasi)
         val etJumlah = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_jumlah_total)
         val spKategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori)
         val etDeskripsi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_deskripsi)
 
-        // Setup Spinner Adapter (Penting agar data muncul)
+        // Setup Spinner
         val categories = resources.getStringArray(R.array.kategori_array)
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
@@ -322,14 +337,25 @@ class AdminActivity : AppCompatActivity() {
                 val jumlahStr = etJumlah.text.toString()
 
                 if (nama.isNotEmpty() && jumlahStr.isNotEmpty()) {
+                    // Simpan gambar baru jika ada
+                    val newImageFileName = tempImageUri?.let { uri ->
+                        ImageHelper.saveImageToInternalStorage(this, uri)
+                    }
+
+                    // Hapus gambar lama jika ada gambar baru
+                    if (newImageFileName != null && barang.gambar != null) {
+                        ImageHelper.deleteImageFromInternalStorage(this, barang.gambar)
+                    }
+
                     val updatedBarang = barang.copy(
                         nama = nama,
                         lokasi = etLokasi.text.toString(),
                         jumlahTotal = jumlahStr.toInt(),
-                        jumlahTersedia = jumlahStr.toInt(), // Logika: Jika total diedit, tersedia di-reset
                         kategori = spKategori.selectedItem.toString(),
-                        deskripsi = etDeskripsi.text.toString()
+                        deskripsi = etDeskripsi.text.toString(),
+                        gambar = newImageFileName ?: barang.gambar
                     )
+
                     if (dbHelper.updateBarang(updatedBarang)) {
                         Toast.makeText(this, "Berhasil diperbarui", Toast.LENGTH_SHORT).show()
                         refreshDashboard()
@@ -348,43 +374,6 @@ class AdminActivity : AppCompatActivity() {
         })
 
         addBarangSheet.show(supportFragmentManager, "AddBarangSheetTag")
-    }
-
-    private fun saveNewBarang(dialogView: View) {
-        val etNama = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_nama)
-        val etLokasi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_lokasi)
-        val etJumlah = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_jumlah_total)
-        val spKategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori)
-        val etDeskripsi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_deskripsi)
-
-        val nama = etNama.text.toString()
-        val lokasi = etLokasi.text.toString()
-        val jumlahStr = etJumlah.text.toString()
-        val kategori = spKategori.selectedItem.toString()
-        val deskripsi = etDeskripsi.text.toString()
-
-        if (nama.isEmpty() || jumlahStr.isEmpty()) {
-            Toast.makeText(this, "Harap isi semua field utama", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        try {
-            val barang = Barang(
-                nama = nama,
-                lokasi = lokasi,
-                jumlahTotal = jumlahStr.toInt(),
-                jumlahTersedia = jumlahStr.toInt(),
-                status = "tersedia",
-                kategori = kategori,
-                deskripsi = deskripsi
-            )
-
-            dbHelper.insertBarang(barang)
-            Toast.makeText(this, "Barang berhasil disimpan", Toast.LENGTH_SHORT).show()
-            refreshDashboard()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun showNotifications() {
@@ -409,7 +398,6 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun showRequestDetail(request: PinjamRequest) {
-        // Implement request detail dialog with approve/reject options
         android.app.AlertDialog.Builder(this)
             .setTitle("Detail Permintaan")
             .setMessage("""

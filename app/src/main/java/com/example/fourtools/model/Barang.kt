@@ -1,5 +1,5 @@
 package com.example.fourtools.model
-
+//Model Barang.jt
 data class Barang(
     val id: Int = 0,
     val gambar: String? = "",

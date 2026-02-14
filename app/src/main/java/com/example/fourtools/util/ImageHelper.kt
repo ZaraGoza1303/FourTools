@@ -7,57 +7,95 @@ import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.*
 
 object ImageHelper {
 
-    fun saveImageToInternalStorage(context: Context, bitmap: Bitmap, kategori: String): String? {
+    /**
+     * Simpan gambar dari URI ke internal storage
+     * @return nama file yang disimpan, atau null jika gagal
+     */
+    fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
         return try {
-            val directory = File(context.filesDir, "barang_images")
-            if (!directory.exists()) {
-                directory.mkdirs()
-            }
+            // Baca gambar dari URI
+            val inputStream = context.contentResolver.openInputStream(uri)
+            val bitmap = BitmapFactory.decodeStream(inputStream)
+            inputStream?.close()
 
-            val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-            val fileName = "barang_${kategori}_${timestamp}.jpg"
-            val file = File(directory, fileName)
+            // Generate nama file unik
+            val fileName = "barang_${System.currentTimeMillis()}.jpg"
 
-            FileOutputStream(file).use { fos ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, fos)
-            }
+            // Buat file di internal storage
+            val file = File(context.filesDir, fileName)
+            val outputStream = FileOutputStream(file)
 
+            // Compress & simpan
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream)
+            outputStream.flush()
+            outputStream.close()
+
+            android.util.Log.d("ImageHelper", "✅ Gambar tersimpan: ${file.absolutePath}")
+
+            // Return HANYA nama file, bukan full path
             fileName
+
         } catch (e: IOException) {
-            e.printStackTrace()
+            android.util.Log.e("ImageHelper", "❌ Error save gambar: ${e.message}", e)
+            null
+        } catch (e: Exception) {
+            android.util.Log.e("ImageHelper", "❌ Error unexpected: ${e.message}", e)
             null
         }
     }
 
-    fun loadImageFromInternalStorage(context: Context, fileName: String): Bitmap? {
+    /**
+     * Load gambar dari internal storage berdasarkan nama file
+     * @return Bitmap jika berhasil, null jika gagal
+     */
+    fun loadImageFromInternalStorage(context: Context, fileName: String?): Bitmap? {
+        if (fileName.isNullOrEmpty() || fileName == "null" || fileName == "") {
+            return null
+        }
+
         return try {
-            val directory = File(context.filesDir, "barang_images")
-            val file = File(directory, fileName)
+            val file = File(context.filesDir, fileName)
 
             if (file.exists()) {
+                android.util.Log.d("ImageHelper", "✅ File ditemukan: ${file.absolutePath}")
                 BitmapFactory.decodeFile(file.absolutePath)
             } else {
+                android.util.Log.e("ImageHelper", "❌ File tidak ada: ${file.absolutePath}")
                 null
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("ImageHelper", "❌ Error load gambar: ${e.message}", e)
             null
         }
     }
 
-    fun getBitmapFromUri(context: Context, uri: Uri): Bitmap? {
+    /**
+     * Hapus gambar dari internal storage
+     * @return true jika berhasil, false jika gagal
+     */
+    fun deleteImageFromInternalStorage(context: Context, fileName: String?): Boolean {
+        if (fileName.isNullOrEmpty() || fileName == "null" || fileName == "") {
+            return false
+        }
+
         return try {
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                BitmapFactory.decodeStream(inputStream)
+            val file = File(context.filesDir, fileName)
+            if (file.exists()) {
+                val deleted = file.delete()
+                if (deleted) {
+                    android.util.Log.d("ImageHelper", "✅ Gambar dihapus: $fileName")
+                }
+                deleted
+            } else {
+                android.util.Log.w("ImageHelper", "⚠️ File tidak ditemukan untuk dihapus: $fileName")
+                false
             }
         } catch (e: Exception) {
-            e.printStackTrace()
-            null
+            android.util.Log.e("ImageHelper", "❌ Error delete gambar: ${e.message}", e)
+            false
         }
     }
 }

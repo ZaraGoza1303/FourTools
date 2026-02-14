@@ -1,5 +1,5 @@
 package com.example.fourtools.util
-
+//util DatabaseHelper.kt
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -319,6 +319,7 @@ class DatabaseHelper(context: Context) :
     fun insertBarang(barang: Barang): Long {
         val db = this.writableDatabase
         val values = ContentValues().apply {
+            put(B_GAMBAR, barang.gambar)  // ✅ FIXED: Tambah field gambar
             put(B_NAMA, barang.nama)
             put(B_LOKASI, barang.lokasi)
             put(B_JUMLAH_TOTAL, barang.jumlahTotal)
@@ -383,7 +384,7 @@ class DatabaseHelper(context: Context) :
         val db = this.readableDatabase
         var totalBarang = 0
         val cursor = db.rawQuery(
-            "SELECT COUNT(*) FROM $TABLE_BARANG WHERE $B_KATEGORI = '$category'", arrayOf(category)
+            "SELECT COUNT(*) FROM $TABLE_BARANG WHERE $B_KATEGORI = ?", arrayOf(category)
         )
 
         if(cursor.moveToFirst()){
@@ -423,6 +424,7 @@ class DatabaseHelper(context: Context) :
     fun updateBarang(barang: Barang): Boolean {
         val db = this.writableDatabase
         val values = ContentValues().apply {
+            put(B_GAMBAR, barang.gambar)  // ✅ FIXED: Tambah field gambar
             put(B_NAMA, barang.nama)
             put(B_LOKASI, barang.lokasi)
             put(B_JUMLAH_TOTAL, barang.jumlahTotal)

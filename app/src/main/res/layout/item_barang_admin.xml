@@ -14,21 +14,24 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <FrameLayout
-            android:id="@+id/container_icon"
+        <!-- UPDATED: Card untuk gambar barang -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/card_icon"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_circle_light_blue"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="#EFF6FF"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_menu_box"
-                app:tint="#3B82F6" />
-        </FrameLayout>
+                android:id="@+id/iv_barang_icon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_menu_box" />
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:id="@+id/tv_nama_barang"
@@ -41,7 +44,7 @@
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@+id/btn_options"
-            app:layout_constraintStart_toEndOf="@id/container_icon"
+            app:layout_constraintStart_toEndOf="@id/card_icon"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView

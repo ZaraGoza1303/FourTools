@@ -1,5 +1,5 @@
 package com.example.fourtools.adapter
-
+//adapter BarangAdapter.kt
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,31 +39,40 @@ class BarangAdapter(
         holder.tvTersedia.text = "Tersedia: ${barang.jumlahTersedia}/${barang.jumlahTotal}"
         holder.tvKategori.text = barang.kategori
 
-        val fileName = barang.gambar
-        if (!fileName.isNullOrEmpty()) {
+        // Load gambar
+        val gambarFileName = barang.gambar
+
+        android.util.Log.d("BarangAdapter", "=== BINDING ITEM ===")
+        android.util.Log.d("BarangAdapter", "Nama: ${barang.nama}")
+        android.util.Log.d("BarangAdapter", "Gambar: '$gambarFileName'")
+        android.util.Log.d("BarangAdapter", "IsEmpty: ${gambarFileName.isNullOrEmpty()}")
+
+        if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null") {
+            // Ada gambar, coba load
             val bitmap = ImageHelper.loadImageFromInternalStorage(
                 holder.itemView.context,
-                fileName 
+                gambarFileName
             )
 
             if (bitmap != null) {
+                // BERHASIL LOAD GAMBAR
+                android.util.Log.d("BarangAdapter", "✅ BITMAP LOADED, setting to ImageView")
+
                 holder.ivIcon.setImageBitmap(bitmap)
+                holder.ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
                 holder.ivIcon.clearColorFilter()
+
+                // Background putih biar keliatan
+                holder.cardIcon.setCardBackgroundColor(0xFFFFFFFF.toInt())
+
             } else {
+                android.util.Log.e("BarangAdapter", "❌ BITMAP NULL, using default icon")
                 setIconDefault(holder, barang.kategori)
             }
         } else {
+            android.util.Log.d("BarangAdapter", "ℹ️ NO IMAGE, using default icon")
             setIconDefault(holder, barang.kategori)
         }
-
-        // Set warna background
-        val bgColor = when (barang.kategori) {
-            "Elektronik" -> 0xFFEFF6FF.toInt()
-            "Olahraga" -> 0xFFF0FDF4.toInt()
-            "Lab" -> 0xFFF5F3FF.toInt()
-            else -> 0xFFF1F5F9.toInt()
-        }
-        holder.cardIcon.setCardBackgroundColor(bgColor)
 
         holder.cardView.setOnClickListener {
             onItemClick(barang)
@@ -74,7 +83,6 @@ class BarangAdapter(
         }
     }
 
-    // TAMBAH METHOD BARU INI
     private fun setIconDefault(holder: BarangViewHolder, kategori: String) {
         val iconRes = when (kategori) {
             "Elektronik" -> android.R.drawable.ic_menu_myplaces
@@ -92,6 +100,16 @@ class BarangAdapter(
 
         holder.ivIcon.setImageResource(iconRes)
         holder.ivIcon.setColorFilter(iconColor)
+        holder.ivIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+
+        // Set background color
+        val bgColor = when (kategori) {
+            "Elektronik" -> 0xFFEFF6FF.toInt()
+            "Olahraga" -> 0xFFF0FDF4.toInt()
+            "Lab" -> 0xFFF5F3FF.toInt()
+            else -> 0xFFF1F5F9.toInt()
+        }
+        holder.cardIcon.setCardBackgroundColor(bgColor)
     }
 
     override fun getItemCount(): Int = barangList.size

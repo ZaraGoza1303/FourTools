@@ -1,5 +1,5 @@
 package com.example.fourtools.fragment
-
+//fragment InventoryFragment.kt
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.Editable
