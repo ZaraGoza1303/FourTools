@@ -32,7 +32,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".MainActivity"
+            android:name=".KmActivity"
             android:exported="false" />
 
     </application>

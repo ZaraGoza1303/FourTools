@@ -65,7 +65,7 @@ class LoginActivity : AppCompatActivity() {
         val intent = if (role == "admin") {
             Intent(this, AdminActivity::class.java)
         } else {
-            Intent(this, MainActivity::class.java)
+            Intent(this, KmActivity::class.java)
         }
         startActivity(intent)
         finish()

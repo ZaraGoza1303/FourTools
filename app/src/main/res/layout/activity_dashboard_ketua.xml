@@ -535,438 +535,61 @@
                         android:focusable="true" />
                 </LinearLayout>
 
-                <!-- Item 1: Proyektor -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/item_projector"
+                <!-- RecyclerView for Recent Items -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_recent_items"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
+                    android:nestedScrollingEnabled="false" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <!-- Icon -->
-                            <View
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:background="#EFF6FF" />
-
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@android:drawable/ic_menu_slideshow"
-                                app:tint="#3B82F6"
-                                android:layout_marginStart="-48dp"
-                                android:layout_marginTop="12dp" />
-
-                            <!-- Info -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:layout_marginStart="16dp">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Proyektor LCD"
-                                    android:textSize="16sp"
-                                    android:textColor="#1E293B"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Elektronik"
-                                    android:textSize="12sp"
-                                    android:textColor="#94A3B8"
-                                    android:layout_marginTop="4dp" />
-                            </LinearLayout>
-
-                            <!-- Availability Badge -->
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:cardCornerRadius="12dp"
-                                app:cardElevation="0dp"
-                                app:cardBackgroundColor="#D1FAE5"
-                                android:layout_gravity="center_vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="3/5"
-                                    android:textSize="13sp"
-                                    android:textColor="#065F46"
-                                    android:textStyle="bold"
-                                    android:paddingHorizontal="12dp"
-                                    android:paddingVertical="6dp" />
-                            </androidx.cardview.widget.CardView>
-                        </LinearLayout>
-
-                        <!-- Borrow Button -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/btn_borrow_projector"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#3B82F6"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?android:attr/selectableItemBackground">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:text="Pinjam Sekarang"
-                                android:textSize="14sp"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:paddingVertical="12dp" />
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Item 2: Laptop -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/item_laptop"
+                <!-- Empty State -->
+                <LinearLayout
+                    android:id="@+id/empty_state_dashboard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:visibility="gone">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <ImageView
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:src="@android:drawable/ic_menu_search"
+                        app:tint="#CBD5E1"
+                        android:alpha="0.5" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <!-- Icon -->
-                            <View
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:background="#EFF6FF" />
-
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@android:drawable/ic_menu_myplaces"
-                                app:tint="#3B82F6"
-                                android:layout_marginStart="-48dp"
-                                android:layout_marginTop="12dp" />
-
-                            <!-- Info -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:layout_marginStart="16dp">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Laptop Acer"
-                                    android:textSize="16sp"
-                                    android:textColor="#1E293B"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Elektronik"
-                                    android:textSize="12sp"
-                                    android:textColor="#94A3B8"
-                                    android:layout_marginTop="4dp" />
-                            </LinearLayout>
-
-                            <!-- Availability Badge -->
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:cardCornerRadius="12dp"
-                                app:cardElevation="0dp"
-                                app:cardBackgroundColor="#FEF3C7"
-                                android:layout_gravity="center_vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="2/4"
-                                    android:textSize="13sp"
-                                    android:textColor="#92400E"
-                                    android:textStyle="bold"
-                                    android:paddingHorizontal="12dp"
-                                    android:paddingVertical="6dp" />
-                            </androidx.cardview.widget.CardView>
-                        </LinearLayout>
-
-                        <!-- Borrow Button -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/btn_borrow_laptop"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#3B82F6"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?android:attr/selectableItemBackground">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:text="Pinjam Sekarang"
-                                android:textSize="14sp"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:paddingVertical="12dp" />
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Item 3: Mikroskop -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/item_microscope"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <!-- Icon -->
-                            <View
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:background="#F5F3FF" />
-
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@android:drawable/ic_menu_info_details"
-                                app:tint="#8B5CF6"
-                                android:layout_marginStart="-48dp"
-                                android:layout_marginTop="12dp" />
-
-                            <!-- Info -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:layout_marginStart="16dp">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Mikroskop Digital"
-                                    android:textSize="16sp"
-                                    android:textColor="#1E293B"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Lab"
-                                    android:textSize="12sp"
-                                    android:textColor="#94A3B8"
-                                    android:layout_marginTop="4dp" />
-                            </LinearLayout>
-
-                            <!-- Availability Badge -->
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:cardCornerRadius="12dp"
-                                app:cardElevation="0dp"
-                                app:cardBackgroundColor="#D1FAE5"
-                                android:layout_gravity="center_vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="4/4"
-                                    android:textSize="13sp"
-                                    android:textColor="#065F46"
-                                    android:textStyle="bold"
-                                    android:paddingHorizontal="12dp"
-                                    android:paddingVertical="6dp" />
-                            </androidx.cardview.widget.CardView>
-                        </LinearLayout>
-
-                        <!-- Borrow Button -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/btn_borrow_microscope"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#3B82F6"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?android:attr/selectableItemBackground">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:text="Pinjam Sekarang"
-                                android:textSize="14sp"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:paddingVertical="12dp" />
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                        android:text="Belum ada barang"
+                        android:textSize="14sp"
+                        android:textColor="#64748B"
+                        android:layout_marginTop="12dp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- Fragment Container -->
+    <FrameLayout
+        android:id="@+id/nav_host_fragment_ketua"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F8FAFC"
+        android:visibility="gone" />
+
     <!-- Bottom Navigation -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation_ketua"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:cardCornerRadius="0dp"
-        app:cardElevation="12dp"
-        app:cardBackgroundColor="#FFFFFF">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="70dp"
-            android:orientation="horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="12dp"
-            android:weightSum="3">
-
-            <!-- Nav: Pinjam -->
-            <LinearLayout
-                android:id="@+id/nav_borrow"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?android:attr/selectableItemBackgroundBorderless">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_menu_myplaces"
-                    app:tint="#3B82F6" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pinjam"
-                    android:textSize="11sp"
-                    android:textColor="#3B82F6"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <!-- Nav: Riwayat -->
-            <LinearLayout
-                android:id="@+id/nav_history"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?android:attr/selectableItemBackgroundBorderless">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_menu_recent_history"
-                    app:tint="#94A3B8" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Riwayat"
-                    android:textSize="11sp"
-                    android:textColor="#94A3B8"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <!-- Nav: Profile -->
-            <LinearLayout
-                android:id="@+id/nav_profile"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?android:attr/selectableItemBackgroundBorderless">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_profile"
-                    app:tint="#94A3B8" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Profile"
-                    android:textSize="11sp"
-                    android:textColor="#94A3B8"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
+        android:background="#FFFFFF"
+        app:menu="@menu/bottom_nav_menu_ketua"
+        app:itemIconTint="@color/bottom_nav_color"
+        app:itemTextColor="@color/bottom_nav_color"
+        app:labelVisibilityMode="labeled"
+        app:elevation="8dp" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
