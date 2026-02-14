@@ -8,17 +8,21 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
+import com.example.fourtools.util.ImageHelper
 
 class AdminBarangAdapter(
     private var barangList: List<Barang>,
-    private val onItemClick: (Barang) -> Unit, // Klik pada item (detail)
-    private val onOptionClick: (Barang, View) -> Unit // Klik titik tiga (edit/delete)
+    private val onItemClick: (Barang) -> Unit,
+    private val onOptionClick: (Barang, View) -> Unit
 ) : RecyclerView.Adapter<AdminBarangAdapter.BarangViewHolder>() {
 
     inner class BarangViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val cardIcon: CardView = itemView.findViewById(R.id.card_icon)
+        val ivIcon: ImageView = itemView.findViewById(R.id.iv_barang_icon)
         val tvNama: TextView = itemView.findViewById(R.id.tv_nama_barang)
         val tvKategori: TextView = itemView.findViewById(R.id.tv_kategori)
         val tvLokasi: TextView = itemView.findViewById(R.id.tv_lokasi)
@@ -30,8 +34,6 @@ class AdminBarangAdapter(
             tvNama.text = barang.nama
             tvKategori.text = barang.kategori
             tvLokasi.text = barang.lokasi
-
-            // Format Stok: "5/10 Unit"
             tvStok.text = "${barang.jumlahTersedia}/${barang.jumlahTotal} Unit"
 
             // Logika Progress Bar
@@ -42,19 +44,79 @@ class AdminBarangAdapter(
             }
             progressStok.progress = percentage
 
-            // Ubah warna progress bar jika stok menipis (dibawah 20%)
+            // Ubah warna progress bar jika stok menipis
             if (percentage < 20) {
-                progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#EF4444")) // Merah
+                progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
             } else {
-                progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#3B82F6")) // Biru
+                progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#3B82F6"))
             }
+
+            // ========== LOAD GAMBAR BARANG ==========
+            val gambarFileName = barang.gambar
+
+            android.util.Log.d("AdminBarangAdapter", "=== BINDING ITEM ===")
+            android.util.Log.d("AdminBarangAdapter", "Nama: ${barang.nama}")
+            android.util.Log.d("AdminBarangAdapter", "Gambar: '$gambarFileName'")
+
+            if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null" && gambarFileName != "") {
+                // Ada gambar, coba load
+                val bitmap = ImageHelper.loadImageFromInternalStorage(
+                    itemView.context,
+                    gambarFileName
+                )
+
+                if (bitmap != null) {
+                    // Berhasil load gambar
+                    android.util.Log.d("AdminBarangAdapter", "✅ BITMAP LOADED")
+
+                    ivIcon.setImageBitmap(bitmap)
+                    ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                    ivIcon.clearColorFilter()
+                    cardIcon.setCardBackgroundColor(Color.WHITE)
+
+                } else {
+                    // Gagal load, pakai icon default
+                    android.util.Log.e("AdminBarangAdapter", "❌ BITMAP NULL")
+                    setDefaultIcon(barang.kategori)
+                }
+            } else {
+                // Tidak ada gambar
+                android.util.Log.d("AdminBarangAdapter", "ℹ️ NO IMAGE")
+                setDefaultIcon(barang.kategori)
+            }
+            // ========================================
 
             // Click Listeners
             itemView.setOnClickListener { onItemClick(barang) }
+            btnOptions.setOnClickListener { view -> onOptionClick(barang, view) }
+        }
 
-            btnOptions.setOnClickListener { view ->
-                onOptionClick(barang, view)
+        private fun setDefaultIcon(kategori: String) {
+            val iconRes = when (kategori) {
+                "Elektronik" -> android.R.drawable.ic_menu_myplaces
+                "Olahraga" -> android.R.drawable.ic_menu_compass
+                "Lab" -> android.R.drawable.ic_menu_info_details
+                else -> android.R.drawable.ic_menu_gallery
             }
+
+            val iconColor = when (kategori) {
+                "Elektronik" -> Color.parseColor("#3B82F6")
+                "Olahraga" -> Color.parseColor("#10B981")
+                "Lab" -> Color.parseColor("#8B5CF6")
+                else -> Color.parseColor("#64748B")
+            }
+
+            val bgColor = when (kategori) {
+                "Elektronik" -> Color.parseColor("#EFF6FF")
+                "Olahraga" -> Color.parseColor("#F0FDF4")
+                "Lab" -> Color.parseColor("#F5F3FF")
+                else -> Color.parseColor("#F1F5F9")
+            }
+
+            ivIcon.setImageResource(iconRes)
+            ivIcon.setColorFilter(iconColor)
+            ivIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+            cardIcon.setCardBackgroundColor(bgColor)
         }
     }
 
