@@ -35,5 +35,7 @@
 
     <style name="BottomSheetStyleItem" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@android:color/transparent</item>
+        <item name="behavior_peekHeight">700dp</item>
+        <item name="behavior_expandedOffset">0dp</item>
     </style>
 </resources>

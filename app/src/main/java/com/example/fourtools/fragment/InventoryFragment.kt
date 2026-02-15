@@ -18,6 +18,7 @@ import com.example.fourtools.R
 import com.example.fourtools.adapter.AdminBarangAdapter
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.util.ImageHelper
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class InventoryFragment : Fragment() {
@@ -140,19 +141,44 @@ class InventoryFragment : Fragment() {
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_edit -> {
-                    Toast.makeText(context, "Edit ${barang.nama}", Toast.LENGTH_SHORT).show()
+                    editBarang(barang)
                     true
                 }
                 R.id.menu_delete -> {
-                    dbHelper.deleteBarang(barang.id)
-                    loadData()
-                    Toast.makeText(context, "Hapus ${barang.nama}", Toast.LENGTH_SHORT).show()
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("Hapus Barang")
+                        .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
+                        .setPositiveButton("Hapus") { _, _ ->
+                            deleteBarang(barang)
+                        }
+                        .setNegativeButton("Batal", null)
+                        .show()
                     true
                 }
                 else -> false
             }
         }
         popup.show()
+    }
+
+    private fun editBarang(barang: Barang) {
+        val editFragment = EditBarangFragment(onBarangUpdated = {
+            loadData()
+        })
+
+        editFragment.setBarangData(barang)
+        editFragment.show(parentFragmentManager, "EditBarangSheet")
+    }
+
+    private fun deleteBarang(barang: Barang) {
+        // Hapus gambar jika ada
+        barang.gambar?.let { ImageHelper.deleteImageFromInternalStorage(requireContext(), it) }
+
+        val result = dbHelper.deleteBarang(barang.id)
+        if (result) {
+            Toast.makeText(requireContext(), "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
+            loadData()
+        }
     }
 
     private fun showDetailDialog(barang: Barang) {

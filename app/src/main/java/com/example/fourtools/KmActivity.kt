@@ -11,6 +11,7 @@ import com.example.fourtools.fragment.KmInventoryFragment
 import com.example.fourtools.fragment.KmRequestFragment
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.adapter.KmBarangAdapter
+import com.example.fourtools.fragment.FormPinjamFragment
 import com.example.fourtools.util.DatabaseHelper
 
 class KmActivity : AppCompatActivity() {
@@ -28,7 +29,7 @@ class KmActivity : AppCompatActivity() {
         setupUI()
         loadStatistics()
         setupListeners()
-        
+
         // Load default fragment
         if (savedInstanceState == null) {
             // Show main dashboard by default
@@ -49,22 +50,25 @@ class KmActivity : AppCompatActivity() {
                 Toast.makeText(this, "Detail: ${barang.nama}", Toast.LENGTH_SHORT).show()
             },
             onBorrowClick = { barang ->
-                // TODO: Implement borrow
-                Toast.makeText(this, "Pinjam ${barang.nama}", Toast.LENGTH_SHORT).show()
+                val formFragment = FormPinjamFragment()
+
+                formFragment.setBarangData(barang)
+
+                formFragment.show(supportFragmentManager, "FormPinjamBottomSheet")
             }
         )
         binding.rvRecentItems.layoutManager = LinearLayoutManager(this)
         binding.rvRecentItems.adapter = recentItemsAdapter
-        
+
         loadRecentItems()
     }
 
     private fun loadRecentItems() {
         val allItems = dbHelper.getAllBarang()
-        val recentItems = allItems.take(5) // Show only 5 recent items
-        
+        val recentItems = allItems.take(10) // Show only 5 recent items
+
         recentItemsAdapter.updateList(recentItems)
-        
+
         // Show/hide empty state
         if (recentItems.isEmpty()) {
             binding.rvRecentItems.visibility = View.GONE
@@ -80,7 +84,7 @@ class KmActivity : AppCompatActivity() {
         val approvedRequests = dbHelper.getApprovedRequestsCount()
         val pendingRequests = dbHelper.getPendingRequestsCount()
         val allRequests = dbHelper.getAllPinjamRequests()
-        
+
         binding.tvActiveCount.text = approvedRequests.toString()
         binding.tvPendingCount.text = pendingRequests.toString()
         binding.tvHistoryCount.text = allRequests.size.toString()
@@ -100,11 +104,7 @@ class KmActivity : AppCompatActivity() {
         // Real-time search
         binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) {
-                // Only search if fragment is loaded
-                val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_ketua)
-                if (currentFragment is KmInventoryFragment) {
-                    currentFragment.performSearch(s.toString())
-                }
+                performSearch()
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -112,24 +112,24 @@ class KmActivity : AppCompatActivity() {
 
         // Filter button
         binding.btnFilter.setOnClickListener {
-            // Show filter options
+            // Opsional: Bisa panggil performSearch() atau munculkan popup filter
         }
 
-        // Categories
         binding.categoryAll.setOnClickListener {
-            loadFragment(KmInventoryFragment.newInstance(null))
+            binding.etSearch.text?.clear()
+            loadRecentItems()
         }
 
         binding.categoryElectronics.setOnClickListener {
-            loadFragment(KmInventoryFragment.newInstance("Elektronik"))
+            filterByCategory("Elektronik")
         }
 
         binding.categorySports.setOnClickListener {
-            loadFragment(KmInventoryFragment.newInstance("Olahraga"))
+            filterByCategory("Olahraga")
         }
 
         binding.categoryLab.setOnClickListener {
-            loadFragment(KmInventoryFragment.newInstance("Lab"))
+            filterByCategory("Lab")
         }
 
         // See all button
@@ -147,19 +147,25 @@ class KmActivity : AppCompatActivity() {
             try {
                 when (item.itemId) {
                     R.id.nav_borrow -> {
-                        // Show inventory for borrowing
-                        binding.navHostFragmentKetua.visibility = View.VISIBLE
-                        loadFragment(KmInventoryFragment.newInstance(null))
+                        val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_ketua)
+                        if (currentFragment != null) {
+                            supportFragmentManager.beginTransaction()
+                                .setCustomAnimations(
+                                    android.R.anim.fade_in,
+                                    android.R.anim.fade_out
+                                )
+                                .remove(currentFragment)
+                                .commit()
+                        }
+                        showMainDashboard()
                         true
                     }
                     R.id.nav_history -> {
                         // Show request history
-                        binding.navHostFragmentKetua.visibility = View.VISIBLE
                         loadFragment(KmRequestFragment())
                         true
                     }
                     R.id.nav_profile -> {
-                        binding.navHostFragmentKetua.visibility = View.VISIBLE
                         loadFragment(ProfileFragment())
                         true
                     }
@@ -174,17 +180,13 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun showMainDashboard() {
-        // Hide fragment container, show main dashboard
-        binding.navHostFragmentKetua.visibility = android.view.View.GONE
         binding.etSearch.text?.clear()
         loadStatistics()
+        loadRecentItems()
     }
 
     private fun loadFragment(fragment: Fragment) {
         try {
-            // Show fragment container, hide main dashboard (if needed)
-            binding.navHostFragmentKetua.visibility = View.VISIBLE
-            
             supportFragmentManager.beginTransaction()
                 .setCustomAnimations(
                     android.R.anim.fade_in,
@@ -200,13 +202,32 @@ class KmActivity : AppCompatActivity() {
 
     private fun performSearch() {
         val query = binding.etSearch.text.toString().trim()
-        val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_ketua)
-        
-        if (currentFragment is KmInventoryFragment) {
-            currentFragment.performSearch(query)
+
+        if (query.isNotEmpty()) {
+            // Ambil hasil pencarian dari DB
+            val results = dbHelper.searchBarang(query)
+            recentItemsAdapter.updateList(results)
+
+            // Update visibility empty state
+            if (results.isEmpty()) {
+                binding.rvRecentItems.visibility = View.GONE
+                binding.emptyStateDashboard.visibility = View.VISIBLE
+            } else {
+                binding.rvRecentItems.visibility = View.VISIBLE
+                binding.emptyStateDashboard.visibility = View.GONE
+            }
         } else {
-            // Load inventory fragment with search
-            loadFragment(KmInventoryFragment.newInstance(null))
+            // Jika kosong, balikkan ke data awal (10 item terakhir)
+            loadRecentItems()
+        }
+    }
+
+    private fun filterByCategory(kategori: String) {
+        val results = dbHelper.getBarangByCategory(kategori)
+        recentItemsAdapter.updateList(results)
+
+        if (results.isEmpty()) {
+            Toast.makeText(this, "Tidak ada barang di kategori $kategori", Toast.LENGTH_SHORT).show()
         }
     }
 

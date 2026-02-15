@@ -32,8 +32,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="center"
-            android:src="@android:drawable/ic_lock_idle_lock"
-            app:tint="#0066FF" />
+            android:src="@drawable/smkn4" />
     </androidx.cardview.widget.CardView>
 
     <!-- Welcome Text -->
@@ -172,18 +171,6 @@
                     android:textColor="#64748B"
                     android:textSize="13sp"
                     android:buttonTint="#0066FF" />
-
-                <TextView
-                    android:id="@+id/tvForgotPassword"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lupa Password?"
-                    android:textColor="#0066FF"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:fontFamily="sans-serif-medium" />
             </LinearLayout>
 
             <!-- Login Button -->

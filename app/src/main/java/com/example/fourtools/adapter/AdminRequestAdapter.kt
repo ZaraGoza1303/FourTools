@@ -7,13 +7,15 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
 
 class AdminRequestAdapter(
     private var requestList: List<PinjamRequest>,
-    private val onActionClick: (PinjamRequest, String) -> Unit // Callback: request, action ("approve"/"reject")
+    private val onActionClick: (PinjamRequest, String) -> Unit, // Callback: request, action ("approve"/"reject")
+    private val onCompleteClick: (PinjamRequest) -> Unit // Callback tombol complete
 ) : RecyclerView.Adapter<AdminRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -25,6 +27,8 @@ class AdminRequestAdapter(
         val layoutActions: LinearLayout = itemView.findViewById(R.id.layout_actions)
         val btnApprove: Button = itemView.findViewById(R.id.btn_approve)
         val btnReject: Button = itemView.findViewById(R.id.btn_reject)
+        val btnCompletePinjam: CardView = itemView.findViewById(R.id.btn_complete_borrow)
+
 
         fun bind(request: PinjamRequest) {
             tvItemName.text = "${request.barangNama} (${request.jumlah} Unit)"
@@ -38,24 +42,29 @@ class AdminRequestAdapter(
                 "pending" -> {
                     tvStatus.setBackgroundColor(Color.parseColor("#F59E0B")) // Orange
                     layoutActions.visibility = View.VISIBLE
+                    btnCompletePinjam.visibility = View.GONE
                 }
                 "approved" -> {
                     tvStatus.setBackgroundColor(Color.parseColor("#10B981")) // Green
                     layoutActions.visibility = View.GONE
+                    btnCompletePinjam.visibility = View.VISIBLE
                 }
                 "rejected" -> {
                     tvStatus.setBackgroundColor(Color.parseColor("#EF4444")) // Red
                     layoutActions.visibility = View.GONE
+                    btnCompletePinjam.visibility = View.GONE
                 }
                 else -> {
                     tvStatus.setBackgroundColor(Color.parseColor("#64748B")) // Grey
                     layoutActions.visibility = View.GONE
+                    btnCompletePinjam.visibility = View.GONE
                 }
             }
 
             // Click Listeners
             btnApprove.setOnClickListener { onActionClick(request, "approved") }
             btnReject.setOnClickListener { onActionClick(request, "rejected") }
+            btnCompletePinjam.setOnClickListener { onCompleteClick(request) }
         }
     }
 

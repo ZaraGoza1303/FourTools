@@ -29,10 +29,12 @@
 
         <activity
             android:name=".AdminActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
 
         <activity
             android:name=".KmActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
 
     </application>

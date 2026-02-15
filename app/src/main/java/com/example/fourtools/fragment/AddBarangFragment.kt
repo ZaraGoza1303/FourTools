@@ -1,5 +1,4 @@
 package com.example.fourtools.fragment
-//fragment AddBarangFragment.kt
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,6 +12,8 @@ import com.example.fourtools.databinding.FragmentAddBarangBinding
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.DatabaseHelper
 import com.example.fourtools.util.ImageHelper
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDialogFragment() {
@@ -26,9 +27,35 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
     private val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             selectedImageUri = it
-            binding.ivPreview.visibility = View.VISIBLE
-            binding.ivPreview.setImageURI(it)
-            binding.placeholderImage.visibility = View.GONE
+            binding.ivPreview.apply {
+                visibility = View.VISIBLE
+                setImageURI(it)
+                binding.placeholderImage.visibility = View.GONE
+                animate()
+                    .alpha(1f)
+                    .setDuration(300)
+                    .setListener(null)
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val dialog = dialog as? BottomSheetDialog
+        val bottomSheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+
+        bottomSheet?.let {
+            val behavior = BottomSheetBehavior.from(it)
+            val desiredHeightInDp = 800
+            val displayMetrics = requireContext().resources.displayMetrics
+            val heightInPixels = (desiredHeightInDp * displayMetrics.density).toInt()
+
+            // Terapkan ke layoutParams
+            it.layoutParams.height = heightInPixels
+
+            // Paksa agar behavior selalu expanded dan tidak bisa di-collapse (mencegah glitch)
+            behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            behavior.peekHeight = heightInPixels // Supaya area geser
         }
     }
 

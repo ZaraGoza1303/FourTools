@@ -1,5 +1,4 @@
 package com.example.fourtools
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.CheckBox
@@ -9,6 +8,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.example.fourtools.util.DatabaseHelper
 import com.example.fourtools.model.User
+import com.example.fourtools.util.PreferenceHelper
 
 class LoginActivity : AppCompatActivity() {
 
@@ -18,6 +18,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        isRemembered()
         dbHelper = DatabaseHelper(this)
 
         val etNis = findViewById<TextInputEditText>(R.id.etNis)
@@ -49,16 +50,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun saveSession(user: User, rememberMe: Boolean) {
-        val sharedPref = getSharedPreferences("UserSession", Context.MODE_PRIVATE)
-        with(sharedPref.edit()) {
-            putBoolean("isLoggedIn", true)
-            putInt("user_id", user.id)
-            putString("nis", user.nis)
-            putString("name", user.nama)
-            putString("role", user.role)
-            putString("jurusan", user.jurusan)
-            apply()
-        }
+        PreferenceHelper.saveUser(this, user, rememberMe)
     }
 
     private fun moveByRole(role: String?) {
@@ -70,4 +62,15 @@ class LoginActivity : AppCompatActivity() {
         startActivity(intent)
         finish()
     }
+
+    private fun isRemembered(){
+        val savedUser = PreferenceHelper.getUser(this)
+        val isRememberMe = PreferenceHelper.isRemembered(this)
+
+        if (isRememberMe) {
+            moveByRole(savedUser.role)
+            return
+        }
+    }
+
 }

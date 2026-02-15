@@ -524,4 +524,4 @@
         app:elevation="8dp"
         app:borderWidth="0dp" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>          

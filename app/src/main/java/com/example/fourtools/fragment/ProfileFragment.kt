@@ -9,8 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.fourtools.databinding.FragmentProfileBinding
 import com.example.fourtools.util.PreferenceHelper
-// Pastikan import LoginActivity kamu benar di sini
-// import com.example.fourtools.LoginActivity
+import com.example.fourtools.LoginActivity
 
 class ProfileFragment : Fragment() {
 
@@ -65,13 +64,11 @@ class ProfileFragment : Fragment() {
             .setMessage("Apakah Anda yakin ingin keluar dari akun ini?")
             .setPositiveButton("Logout") { _, _ ->
                 PreferenceHelper.logout(requireContext())
-
                 Toast.makeText(requireContext(), "Berhasil keluar", Toast.LENGTH_SHORT).show()
 
-                // Arahkan kembali ke Login dan hapus tumpukan Activity
-                // val intent = Intent(requireActivity(), LoginActivity::class)
-                // intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                // startActivity(intent)
+                 val intent = Intent(requireActivity(), LoginActivity::class.java)
+                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                 startActivity(intent)
 
                 activity?.finish()
             }

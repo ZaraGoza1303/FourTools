@@ -1,5 +1,5 @@
 package com.example.fourtools
-//AdminActivity.kt
+
 import androidx.fragment.app.Fragment
 import android.net.Uri
 import android.os.Bundle
@@ -14,6 +14,7 @@ import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.fragment.RequestFragment
 import com.example.fourtools.fragment.AddBarangFragment
+import com.example.fourtools.fragment.EditBarangFragment
 import com.example.fourtools.fragment.InventoryFragment
 import com.example.fourtools.fragment.CategoryFragment
 import com.example.fourtools.model.Barang
@@ -62,7 +63,7 @@ class AdminActivity : AppCompatActivity() {
             },
             onMoreClick = { barang, view ->
                 showBarangOptionsMenu(barang, view)
-            }
+            },
         )
 
         binding.rvBarang.adapter = barangAdapter
@@ -137,11 +138,17 @@ class AdminActivity : AppCompatActivity() {
 
         // Bottom Navigation
         binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
+            updateFabVisibility(item.itemId)
+
             when (item.itemId) {
                 R.id.nav_home -> {
                     val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
                     if (currentFragment != null) {
                         supportFragmentManager.beginTransaction()
+                            .setCustomAnimations(
+                                android.R.anim.fade_in,
+                                android.R.anim.fade_out
+                            )
                             .remove(currentFragment)
                             .commit()
                     }
@@ -162,6 +169,7 @@ class AdminActivity : AppCompatActivity() {
                 }
                 else -> false
             }
+
         }
 
         binding.bottomNavigation.selectedItemId = R.id.nav_home
@@ -199,6 +207,14 @@ class AdminActivity : AppCompatActivity() {
         } else {
             currentFilter = null
             loadRecentBarang()
+        }
+    }
+
+    private fun updateFabVisibility(itemId: Int) {
+        if (itemId == R.id.nav_inventory) {
+            binding.fabAdd.show()
+        } else {
+            binding.fabAdd.hide()
         }
     }
 
@@ -303,69 +319,12 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun editBarang(barang: Barang) {
-        editingBarang = barang
-        tempImageUri = null
+        val editFragment = EditBarangFragment(onBarangUpdated = {
+            refreshDashboard()
+        })
 
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_barang, null)
-
-        val etNama = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_nama)
-        val etLokasi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_lokasi)
-        val etJumlah = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_jumlah_total)
-        val spKategori = dialogView.findViewById<android.widget.Spinner>(R.id.spinner_kategori)
-        val etDeskripsi = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.et_deskripsi)
-
-        // Setup Spinner
-        val categories = resources.getStringArray(R.array.kategori_array)
-        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spKategori.adapter = adapter
-
-        // Isi data lama
-        etNama.setText(barang.nama)
-        etLokasi.setText(barang.lokasi)
-        etJumlah.setText(barang.jumlahTotal.toString())
-        etDeskripsi.setText(barang.deskripsi)
-
-        val categoryIndex = categories.indexOf(barang.kategori)
-        if (categoryIndex >= 0) spKategori.setSelection(categoryIndex)
-
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Edit Barang")
-            .setView(dialogView)
-            .setPositiveButton("Simpan") { _, _ ->
-                val nama = etNama.text.toString()
-                val jumlahStr = etJumlah.text.toString()
-
-                if (nama.isNotEmpty() && jumlahStr.isNotEmpty()) {
-                    // Simpan gambar baru jika ada
-                    val newImageFileName = tempImageUri?.let { uri ->
-                        ImageHelper.saveImageToInternalStorage(this, uri)
-                    }
-
-                    // Hapus gambar lama jika ada gambar baru
-                    if (newImageFileName != null && barang.gambar != null) {
-                        ImageHelper.deleteImageFromInternalStorage(this, barang.gambar)
-                    }
-
-                    val updatedBarang = barang.copy(
-                        nama = nama,
-                        lokasi = etLokasi.text.toString(),
-                        jumlahTotal = jumlahStr.toInt(),
-                        kategori = spKategori.selectedItem.toString(),
-                        deskripsi = etDeskripsi.text.toString(),
-                        gambar = newImageFileName ?: barang.gambar
-                    )
-
-                    if (dbHelper.updateBarang(updatedBarang)) {
-                        Toast.makeText(this, "Berhasil diperbarui", Toast.LENGTH_SHORT).show()
-                        refreshDashboard()
-                    }
-                } else {
-                    Toast.makeText(this, "Nama dan Jumlah tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+        editFragment.setBarangData(barang)
+        editFragment.show(supportFragmentManager, "EditBarangSheet")
     }
 
     private fun addNewBarang() {

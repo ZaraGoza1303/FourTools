@@ -573,12 +573,13 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- Fragment Container -->
-    <FrameLayout
+    <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment_ketua"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F8FAFC"
-        android:visibility="gone" />
+        android:layout_above="@id/bottom_navigation_ketua"
+        app:defaultNavHost="true"
+        app:navGraph="@navigation/nav_graph" />
 
     <!-- Bottom Navigation -->
     <com.google.android.material.bottomnavigation.BottomNavigationView

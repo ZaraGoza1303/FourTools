@@ -1,8 +1,6 @@
 package com.example.fourtools.util
-//util DatabaseHelper.kt
 import android.content.ContentValues
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.fourtools.model.Barang
@@ -117,7 +115,6 @@ class DatabaseHelper(context: Context) :
             // Untuk versi 2 ke atas, hanya upgrade tanpa menghapus data
             if (oldVersion < 3) {
                 // Tambahkan logika upgrade untuk versi 3 jika ada
-                // Misalnya: menambahkan kolom baru, dll.
             }
         }
     }
@@ -136,8 +133,8 @@ class DatabaseHelper(context: Context) :
 
             // Insert regular users
             val userValues = ContentValues().apply {
-                put(U_NIS, "2023001")
-                put(U_PASSWORD, "user123")
+                put(U_NIS, "2425120608")
+                put(U_PASSWORD, "sawit")
                 put(U_NAMA, "Budi Santoso")
                 put(U_ROLE, "user")
                 put(U_JURUSAN, "Rekayasa Perangkat Lunak")
@@ -220,7 +217,6 @@ class DatabaseHelper(context: Context) :
                     barangNama = "Proyektor LCD Epson",
                     username = "Budi Santoso",
                     jurusanPeminjam = "Rekayasa Perangkat Lunak",
-                    jurusanBarang = "Elektronik",
                     jumlah = 1,
                     tanggalPinjam = "2024-01-15",
                     tanggalKembali = "2024-01-20",
@@ -233,7 +229,6 @@ class DatabaseHelper(context: Context) :
                     barangNama = "Laptop Acer Aspire 5",
                     username = "Budi Santoso",
                     jurusanPeminjam = "Rekayasa Perangkat Lunak",
-                    jurusanBarang = "Elektronik",
                     jumlah = 1,
                     tanggalPinjam = "2024-01-10",
                     tanggalKembali = "2024-01-17",
@@ -249,7 +244,6 @@ class DatabaseHelper(context: Context) :
                     put(P_BARANG_NAMA, request.barangNama)
                     put(P_USERNAME, request.username)
                     put(P_JURUSAN_PEMINJAM, request.jurusanPeminjam)
-                    put(P_JURUSAN_BARANG, request.jurusanBarang)
                     put(P_JUMLAH, request.jumlah)
                     put(P_TANGGAL_PINJAM, request.tanggalPinjam)
                     put(P_TANGGAL_KEMBALI, request.tanggalKembali)
@@ -319,7 +313,7 @@ class DatabaseHelper(context: Context) :
     fun insertBarang(barang: Barang): Long {
         val db = this.writableDatabase
         val values = ContentValues().apply {
-            put(B_GAMBAR, barang.gambar)  // ✅ FIXED: Tambah field gambar
+            put(B_GAMBAR, barang.gambar)  //  Tambah field gambar
             put(B_NAMA, barang.nama)
             put(B_LOKASI, barang.lokasi)
             put(B_JUMLAH_TOTAL, barang.jumlahTotal)
@@ -352,6 +346,28 @@ class DatabaseHelper(context: Context) :
         }
         cursor.close()
         return barangList
+    }
+
+    fun getBarangById(id: Int): Barang? {
+        val db = this.readableDatabase
+        val query = "SELECT * FROM $TABLE_BARANG WHERE $B_ID = ?"
+        val cursor = db.rawQuery(query, arrayOf(id.toString()))
+
+        return if (cursor.moveToFirst()) {
+            Barang(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(B_ID)),
+                gambar = cursor.getString(cursor.getColumnIndexOrThrow(B_GAMBAR)),
+                nama = cursor.getString(cursor.getColumnIndexOrThrow(B_NAMA)),
+                lokasi = cursor.getString(cursor.getColumnIndexOrThrow(B_LOKASI)),
+                jumlahTotal = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TOTAL)),
+                jumlahTersedia = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TERSEDIA)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(B_STATUS)),
+                kategori = cursor.getString(cursor.getColumnIndexOrThrow(B_KATEGORI)),
+                deskripsi = cursor.getString(cursor.getColumnIndexOrThrow(B_DESKRIPSI))
+            )
+        } else {
+            null
+        }.also { cursor.close() }
     }
 
     fun getBarangByCategory(kategori: String): List<Barang> {
@@ -471,24 +487,6 @@ class DatabaseHelper(context: Context) :
     }
 
     // PinjamRequest operations
-    fun insertPinjamRequest(request: PinjamRequest): Long {
-        val db = this.writableDatabase
-        val values = ContentValues().apply {
-            put(P_BARANG_ID, request.barangId)
-            put(P_USER_ID, request.userId)
-            put(P_BARANG_NAMA, request.barangNama)
-            put(P_USERNAME, request.username)
-            put(P_JURUSAN_PEMINJAM, request.jurusanPeminjam)
-            put(P_JURUSAN_BARANG, request.jurusanBarang)
-            put(P_JUMLAH, request.jumlah)
-            put(P_TANGGAL_PINJAM, request.tanggalPinjam)
-            put(P_TANGGAL_KEMBALI, request.tanggalKembali)
-            put(P_STATUS, request.status)
-            put(P_ALASAN, request.alasan)
-        }
-        return db.insert(TABLE_PINJAM, null, values)
-    }
-
     fun getAllPinjamRequests(): List<PinjamRequest> {
         val requests = mutableListOf<PinjamRequest>()
         val db = this.readableDatabase
@@ -502,7 +500,6 @@ class DatabaseHelper(context: Context) :
                 barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
                 username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
                 jurusanPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
-                jurusanBarang = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_BARANG)),
                 jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
                 tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
                 tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
@@ -531,7 +528,6 @@ class DatabaseHelper(context: Context) :
                 barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
                 username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
                 jurusanPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
-                jurusanBarang = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_BARANG)),
                 jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
                 tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
                 tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
@@ -544,12 +540,80 @@ class DatabaseHelper(context: Context) :
         return requests
     }
 
-    fun updateRequestStatus(id: Int, status: String): Boolean {
+    fun insertPinjamRequest(request: PinjamRequest): Long {
         val db = this.writableDatabase
         val values = ContentValues().apply {
-            put(P_STATUS, status)
+            put(P_BARANG_ID, request.barangId)
+            put(P_USER_ID, request.userId)
+            put(P_BARANG_NAMA, request.barangNama)
+            put(P_USERNAME, request.username)
+            put(P_JURUSAN_PEMINJAM, request.jurusanPeminjam)
+            put(P_JUMLAH, request.jumlah)
+            put(P_TANGGAL_PINJAM, request.tanggalPinjam)
+            put(P_TANGGAL_KEMBALI, request.tanggalKembali)
+            put(P_STATUS, request.status)
+            put(P_ALASAN, request.alasan)
         }
-        return db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(id.toString())) > 0
+        return db.insert(TABLE_PINJAM, null, values)
+    }
+
+    fun updateRequestStatus(requestId: Int, newStatus: String): Boolean {
+        val db = this.writableDatabase
+        var success = false
+
+        db.beginTransaction()
+        try {
+            //  Ambil data pinjaman untuk tahu BarangID, Jumlah, dan Status saat ini
+            val cursor = db.rawQuery(
+                "SELECT $P_BARANG_ID, $P_JUMLAH, $P_STATUS FROM $TABLE_PINJAM WHERE $P_ID = ?",
+                arrayOf(requestId.toString())
+            )
+
+            if (cursor.moveToFirst()) {
+                val barangId = cursor.getInt(0)
+                val jumlahDipinjam = cursor.getInt(1)
+                val statusLama = cursor.getString(2)
+
+                // Jalankan Update Status
+                val values = ContentValues().apply { put(P_STATUS, newStatus) }
+                val updateResult = db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(requestId.toString()))
+
+                if (updateResult > 0) {
+                    // KONDISI A: Disetujui (Pending -> Approved)
+                    if (statusLama == "pending" && newStatus == "approved") {
+                        db.execSQL(
+                            "UPDATE $TABLE_BARANG SET $B_JUMLAH_TERSEDIA = $B_JUMLAH_TERSEDIA - ? WHERE $B_ID = ?",
+                            arrayOf(jumlahDipinjam, barangId)
+                        )
+                    }
+
+                    // KONDISI B: Dikembalikan (Approved -> Returned)
+                    else if (statusLama == "approved" && newStatus == "returned") {
+                        db.execSQL(
+                            "UPDATE $TABLE_BARANG SET $B_JUMLAH_TERSEDIA = $B_JUMLAH_TERSEDIA + ? WHERE $B_ID = ?",
+                            arrayOf(jumlahDipinjam, barangId)
+                        )
+                    }
+
+                    db.setTransactionSuccessful()
+                    success = true
+                }
+            }
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            db.endTransaction()
+        }
+        return success
+    }
+
+    fun deletePinjamRequest(id: Int): Boolean {
+        val db = this.writableDatabase
+        val result = db.delete(TABLE_PINJAM, "$P_ID = ?", arrayOf(id.toString()))
+        db.close()
+
+        return result > 0
     }
 
     // Statistics

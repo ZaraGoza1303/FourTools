@@ -47,10 +47,16 @@ class RequestFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = AdminRequestAdapter(listOf()) { request, action ->
-            // Handle Action Click (Approve/Reject)
-            handleRequestAction(request.id, action)
-        }
+        adapter = AdminRequestAdapter(
+            requestList = listOf(),
+            onActionClick = { request, action ->
+                handleRequestAction(request.id, action)
+            },
+            onCompleteClick = { request ->
+                handleCompleteAction(request.id)
+            }
+        )
+
         rvRequests.layoutManager = LinearLayoutManager(context)
         rvRequests.adapter = adapter
     }
@@ -94,7 +100,6 @@ class RequestFragment : Fragment() {
 
         adapter.updateList(filteredList)
 
-        // Optional: Show empty state logic here
     }
 
     private fun handleRequestAction(requestId: Int, status: String) {
@@ -102,6 +107,24 @@ class RequestFragment : Fragment() {
 
         if (success) {
             val message = if(status == "approved") "Permintaan disetujui" else "Permintaan ditolak"
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            loadData() // Refresh list
+        } else {
+            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun handleCompleteAction(requestId: Int){
+        val success = dbHelper.updateRequestStatus(requestId, "returned")
+
+        if (success) {
+            val statusDelete = dbHelper.deletePinjamRequest(requestId)
+            if (!statusDelete) {
+                Toast.makeText(context, "Gagal menghapus data", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val message = "Barang telah dikembalikan"
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             loadData() // Refresh list
         } else {
