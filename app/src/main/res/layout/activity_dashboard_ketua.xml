@@ -58,7 +58,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Halo, Ketua Kelas 👋"
+                            android:text="Halo, Ketua Kelas"
                             android:textSize="14sp"
                             android:textColor="#64748B" />
 
@@ -335,7 +335,7 @@
                     android:textColor="#1E293B"
                     android:textStyle="bold" />
 
-                <!-- Categories Horizontal Scroll -->
+                <!-- Categories Horizontal Scroll — TASK 3: Hapus semua icon/ImageView -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -361,29 +361,15 @@
                             android:focusable="true"
                             android:foreground="?android:attr/selectableItemBackground">
 
-                            <LinearLayout
+                            <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
+                                android:text="Semua"
+                                android:textSize="14sp"
+                                android:textColor="#FFFFFF"
+                                android:textStyle="bold"
                                 android:paddingHorizontal="20dp"
-                                android:paddingVertical="12dp"
-                                android:gravity="center_vertical">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@android:drawable/ic_menu_agenda"
-                                    app:tint="#FFFFFF" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Semua"
-                                    android:textSize="14sp"
-                                    android:textColor="#FFFFFF"
-                                    android:textStyle="bold"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
+                                android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
                         <!-- Category: Electronics -->
@@ -399,28 +385,14 @@
                             android:focusable="true"
                             android:foreground="?android:attr/selectableItemBackground">
 
-                            <LinearLayout
+                            <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
+                                android:text="Elektronik"
+                                android:textSize="14sp"
+                                android:textColor="#64748B"
                                 android:paddingHorizontal="20dp"
-                                android:paddingVertical="12dp"
-                                android:gravity="center_vertical">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@android:drawable/ic_menu_myplaces"
-                                    app:tint="#3B82F6" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Elektronik"
-                                    android:textSize="14sp"
-                                    android:textColor="#64748B"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
+                                android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
                         <!-- Category: Sports -->
@@ -436,28 +408,14 @@
                             android:focusable="true"
                             android:foreground="?android:attr/selectableItemBackground">
 
-                            <LinearLayout
+                            <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
+                                android:text="Olahraga"
+                                android:textSize="14sp"
+                                android:textColor="#64748B"
                                 android:paddingHorizontal="20dp"
-                                android:paddingVertical="12dp"
-                                android:gravity="center_vertical">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@android:drawable/ic_menu_compass"
-                                    app:tint="#F59E0B" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Olahraga"
-                                    android:textSize="14sp"
-                                    android:textColor="#64748B"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
+                                android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
                         <!-- Category: Lab -->
@@ -473,28 +431,14 @@
                             android:focusable="true"
                             android:foreground="?android:attr/selectableItemBackground">
 
-                            <LinearLayout
+                            <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
+                                android:text="Lab"
+                                android:textSize="14sp"
+                                android:textColor="#64748B"
                                 android:paddingHorizontal="20dp"
-                                android:paddingVertical="12dp"
-                                android:gravity="center_vertical">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@android:drawable/ic_menu_info_details"
-                                    app:tint="#8B5CF6" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Lab"
-                                    android:textSize="14sp"
-                                    android:textColor="#64748B"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
+                                android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
                 </HorizontalScrollView>
@@ -541,6 +485,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:paddingBottom="160dp"
+                    android:clipToPadding="false"
                     android:nestedScrollingEnabled="false" />
 
                 <!-- Empty State -->

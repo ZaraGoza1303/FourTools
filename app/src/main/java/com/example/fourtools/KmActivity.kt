@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.databinding.ActivityDashboardKetuaBinding
+import com.example.fourtools.fragment.BarangDetailBottomSheet
 import com.example.fourtools.fragment.KmInventoryFragment
 import com.example.fourtools.fragment.KmRequestFragment
 import com.example.fourtools.fragment.ProfileFragment
@@ -30,9 +31,7 @@ class KmActivity : AppCompatActivity() {
         loadStatistics()
         setupListeners()
 
-        // Load default fragment
         if (savedInstanceState == null) {
-            // Show main dashboard by default
             showMainDashboard()
         }
     }
@@ -46,14 +45,13 @@ class KmActivity : AppCompatActivity() {
         recentItemsAdapter = KmBarangAdapter(
             barangList = listOf(),
             onItemClick = { barang ->
-                // Show detail
-                Toast.makeText(this, "Detail: ${barang.nama}", Toast.LENGTH_SHORT).show()
+                // TASK 1: Buka BottomSheet detail saat item diklik
+                val bottomSheet = BarangDetailBottomSheet.newInstance(barang)
+                bottomSheet.show(supportFragmentManager, "BarangDetailSheet")
             },
             onBorrowClick = { barang ->
                 val formFragment = FormPinjamFragment()
-
                 formFragment.setBarangData(barang)
-
                 formFragment.show(supportFragmentManager, "FormPinjamBottomSheet")
             }
         )
@@ -65,11 +63,10 @@ class KmActivity : AppCompatActivity() {
 
     private fun loadRecentItems() {
         val allItems = dbHelper.getAllBarang()
-        val recentItems = allItems.take(10) // Show only 5 recent items
+        val recentItems = allItems.take(10)
 
         recentItemsAdapter.updateList(recentItems)
 
-        // Show/hide empty state
         if (recentItems.isEmpty()) {
             binding.rvRecentItems.visibility = View.GONE
             binding.emptyStateDashboard.visibility = View.VISIBLE
@@ -80,7 +77,6 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun loadStatistics() {
-        // Load statistics for quick stats cards
         val approvedRequests = dbHelper.getApprovedRequestsCount()
         val pendingRequests = dbHelper.getPendingRequestsCount()
         val allRequests = dbHelper.getAllPinjamRequests()
@@ -91,7 +87,6 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Search functionality
         binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
                 performSearch()
@@ -101,48 +96,31 @@ class KmActivity : AppCompatActivity() {
             }
         }
 
-        // Real-time search
         binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) {
-                performSearch()
-            }
+            override fun afterTextChanged(s: android.text.Editable?) { performSearch() }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
-        // Filter button
-        binding.btnFilter.setOnClickListener {
-            // Opsional: Bisa panggil performSearch() atau munculkan popup filter
-        }
+        binding.btnFilter.setOnClickListener { }
 
         binding.categoryAll.setOnClickListener {
             binding.etSearch.text?.clear()
             loadRecentItems()
         }
 
-        binding.categoryElectronics.setOnClickListener {
-            filterByCategory("Elektronik")
-        }
+        binding.categoryElectronics.setOnClickListener { filterByCategory("Elektronik") }
+        binding.categorySports.setOnClickListener { filterByCategory("Olahraga") }
+        binding.categoryLab.setOnClickListener { filterByCategory("Lab") }
 
-        binding.categorySports.setOnClickListener {
-            filterByCategory("Olahraga")
-        }
-
-        binding.categoryLab.setOnClickListener {
-            filterByCategory("Lab")
-        }
-
-        // See all button
         binding.tvSeeAll.setOnClickListener {
             loadFragment(KmInventoryFragment.newInstance(null))
         }
 
-        // Notification button
         binding.btnNotification.setOnClickListener {
             loadFragment(KmRequestFragment())
         }
 
-        // Bottom Navigation
         binding.bottomNavigationKetua.setOnNavigationItemSelectedListener { item ->
             try {
                 when (item.itemId) {
@@ -150,10 +128,7 @@ class KmActivity : AppCompatActivity() {
                         val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_ketua)
                         if (currentFragment != null) {
                             supportFragmentManager.beginTransaction()
-                                .setCustomAnimations(
-                                    android.R.anim.fade_in,
-                                    android.R.anim.fade_out
-                                )
+                                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                                 .remove(currentFragment)
                                 .commit()
                         }
@@ -161,7 +136,6 @@ class KmActivity : AppCompatActivity() {
                         true
                     }
                     R.id.nav_history -> {
-                        // Show request history
                         loadFragment(KmRequestFragment())
                         true
                     }
@@ -188,10 +162,7 @@ class KmActivity : AppCompatActivity() {
     private fun loadFragment(fragment: Fragment) {
         try {
             supportFragmentManager.beginTransaction()
-                .setCustomAnimations(
-                    android.R.anim.fade_in,
-                    android.R.anim.fade_out
-                )
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.nav_host_fragment_ketua, fragment)
                 .commitAllowingStateLoss()
         } catch (e: Exception) {
@@ -204,11 +175,9 @@ class KmActivity : AppCompatActivity() {
         val query = binding.etSearch.text.toString().trim()
 
         if (query.isNotEmpty()) {
-            // Ambil hasil pencarian dari DB
             val results = dbHelper.searchBarang(query)
             recentItemsAdapter.updateList(results)
 
-            // Update visibility empty state
             if (results.isEmpty()) {
                 binding.rvRecentItems.visibility = View.GONE
                 binding.emptyStateDashboard.visibility = View.VISIBLE
@@ -217,7 +186,6 @@ class KmActivity : AppCompatActivity() {
                 binding.emptyStateDashboard.visibility = View.GONE
             }
         } else {
-            // Jika kosong, balikkan ke data awal (10 item terakhir)
             loadRecentItems()
         }
     }

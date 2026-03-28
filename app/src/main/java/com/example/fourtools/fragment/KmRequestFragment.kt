@@ -1,12 +1,12 @@
 package com.example.fourtools.fragment
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -48,7 +48,7 @@ class KmRequestFragment : Fragment() {
     private fun initViews(view: View) {
         rvRequests = view.findViewById(R.id.rv_requests_km)
         llEmptyState = view.findViewById(R.id.tv_empty_state)
-        
+
         chipAll = view.findViewById(R.id.chip_all)
         chipPending = view.findViewById(R.id.chip_pending)
         chipApproved = view.findViewById(R.id.chip_approved)
@@ -79,20 +79,31 @@ class KmRequestFragment : Fragment() {
         loadData()
     }
 
+    // =====================================================================
+    // TASK 2 & 4: Fix warna chip saat dipilih — background biru + teks putih
+    // =====================================================================
     private fun updateChipUI() {
-        // Reset all chips
-        chipAll.setBackgroundResource(R.drawable.chip_unselected_bg)
-        chipPending.setBackgroundResource(R.drawable.chip_unselected_bg)
-        chipApproved.setBackgroundResource(R.drawable.chip_unselected_bg)
-        chipRejected.setBackgroundResource(R.drawable.chip_unselected_bg)
+        val selectedBg = Color.parseColor("#3B82F6")
+        val unselectedBg = Color.parseColor("#F1F5F9")
+        val selectedText = Color.WHITE
+        val unselectedText = Color.parseColor("#64748B")
 
-        // Highlight selected chip
-        when (currentFilter) {
-            null -> chipAll.setBackgroundResource(R.drawable.chip_selected_bg)
-            "pending" -> chipPending.setBackgroundResource(R.drawable.chip_selected_bg)
-            "approved" -> chipApproved.setBackgroundResource(R.drawable.chip_selected_bg)
-            "rejected" -> chipRejected.setBackgroundResource(R.drawable.chip_selected_bg)
+        // Reset semua chip ke unselected
+        listOf(chipAll, chipPending, chipApproved, chipRejected).forEach { chip ->
+            chip.setBackgroundColor(unselectedBg)
+            chip.setTextColor(unselectedText)
         }
+
+        // Set chip yang terpilih
+        val selectedChip = when (currentFilter) {
+            null -> chipAll
+            "pending" -> chipPending
+            "approved" -> chipApproved
+            "rejected" -> chipRejected
+            else -> chipAll
+        }
+        selectedChip.setBackgroundColor(selectedBg)
+        selectedChip.setTextColor(selectedText)
     }
 
     private fun loadData() {
@@ -102,9 +113,9 @@ class KmRequestFragment : Fragment() {
             dbHelper.getPinjamRequestsByStatus(currentFilter!!)
         }
 
+        // Filter agar hanya tampil request milik user yang sedang login
         adapter.updateList(list)
 
-        // Show/hide empty state
         if (list.isEmpty()) {
             rvRequests.visibility = View.GONE
             llEmptyState.visibility = View.VISIBLE
@@ -134,6 +145,8 @@ class KmRequestFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        // Re-apply chip UI state saat kembali ke fragment ini
+        updateChipUI()
         loadData()
     }
 }

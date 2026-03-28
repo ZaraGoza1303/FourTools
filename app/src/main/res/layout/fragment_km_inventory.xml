@@ -6,14 +6,17 @@
     android:orientation="vertical"
     android:background="#F8FAFC">
 
-    <!-- RecyclerView for items -->
+    <!-- TASK 5: RecyclerView — clipToPadding false + nestedScrollingEnabled
+         agar item paling bawah tidak terpotong -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_barang_km"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:padding="16dp"
-        android:clipToPadding="false" />
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:nestedScrollingEnabled="true" />
 
     <!-- Empty State -->
     <LinearLayout

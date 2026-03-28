@@ -1,10 +1,10 @@
 package com.example.fourtools.fragment
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -65,11 +65,10 @@ class KmInventoryFragment : Fragment() {
         adapter = KmBarangAdapter(
             barangList = listOf(),
             onItemClick = { barang ->
-                showBarangDetail(barang)
+                showBarangDetailBottomSheet(barang)
             },
             onBorrowClick = { barang ->
-                // TODO: Implement borrow functionality
-                Toast.makeText(context, "Pinjam ${barang.nama}", Toast.LENGTH_SHORT).show()
+                showFormPinjam(barang)
             }
         )
         rvBarang.layoutManager = LinearLayoutManager(context)
@@ -87,14 +86,12 @@ class KmInventoryFragment : Fragment() {
             dbHelper.searchBarang(query)
         }
 
-        // Filter by category if set
         if (currentCategory != null && query.isNotEmpty()) {
             list = list.filter { it.kategori.equals(currentCategory, ignoreCase = true) }
         }
 
         adapter.updateList(list)
-        
-        // Show/hide empty state
+
         if (list.isEmpty()) {
             rvBarang.visibility = View.GONE
             llEmptyState.visibility = View.VISIBLE
@@ -108,25 +105,18 @@ class KmInventoryFragment : Fragment() {
         loadData(query)
     }
 
-    private fun showBarangDetail(barang: Barang) {
-        android.app.AlertDialog.Builder(context)
-            .setTitle(barang.nama)
-            .setMessage("""
-                Kategori: ${barang.kategori}
-                Lokasi: ${barang.lokasi}
-                Tersedia: ${barang.jumlahTersedia}/${barang.jumlahTotal}
-                Status: ${barang.status}
-                
-                Deskripsi:
-                ${barang.deskripsi}
-            """.trimIndent())
-            .setPositiveButton("Tutup", null)
-            .setNeutralButton("Pinjam") { _, _ ->
-                // TODO: Implement borrow functionality
-                Toast.makeText(context, "Fitur pinjam akan segera hadir", Toast.LENGTH_SHORT).show()
-            }
-            .create()
-            .show()
+    // =====================================================================
+    // TASK 1: Detail barang menggunakan BottomSheetDialogFragment
+    // =====================================================================
+    private fun showBarangDetailBottomSheet(barang: Barang) {
+        val bottomSheet = BarangDetailBottomSheet.newInstance(barang)
+        bottomSheet.show(childFragmentManager, "BarangDetailSheet")
+    }
+
+    private fun showFormPinjam(barang: Barang) {
+        val formPinjam = FormPinjamFragment()
+        formPinjam.setBarangData(barang)
+        formPinjam.show(childFragmentManager, "FormPinjamSheet")
     }
 
     override fun onResume() {
