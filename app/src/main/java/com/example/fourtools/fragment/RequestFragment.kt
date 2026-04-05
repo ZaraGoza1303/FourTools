@@ -21,8 +21,8 @@ class RequestFragment : Fragment() {
     private lateinit var adapter: AdminRequestAdapter
     private lateinit var btnFilterPending: TextView
     private lateinit var btnFilterHistory: TextView
+    private lateinit var tvEmpty: TextView
 
-    // Default filter
     private var isShowPending = true
 
     override fun onCreateView(
@@ -31,12 +31,11 @@ class RequestFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_request, container, false)
 
-        // Init Views
         rvRequests = view.findViewById(R.id.rv_requests)
         btnFilterPending = view.findViewById(R.id.filter_pending)
         btnFilterHistory = view.findViewById(R.id.filter_history)
+        tvEmpty = view.findViewById(R.id.tv_empty)
 
-        // Init DB
         dbHelper = DatabaseHelper(requireContext())
 
         setupRecyclerView()
@@ -49,14 +48,9 @@ class RequestFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = AdminRequestAdapter(
             requestList = listOf(),
-            onActionClick = { request, action ->
-                handleRequestAction(request.id, action)
-            },
-            onCompleteClick = { request ->
-                handleCompleteAction(request.id)
-            }
+            onActionClick = { request, action -> handleRequestAction(request.id, action) },
+            onCompleteClick = { request -> handleCompleteAction(request.id) }
         )
-
         rvRequests.layoutManager = LinearLayoutManager(context)
         rvRequests.adapter = adapter
     }
@@ -67,7 +61,6 @@ class RequestFragment : Fragment() {
             updateFilterUI()
             loadData()
         }
-
         btnFilterHistory.setOnClickListener {
             isShowPending = false
             updateFilterUI()
@@ -77,9 +70,9 @@ class RequestFragment : Fragment() {
 
     private fun updateFilterUI() {
         if (isShowPending) {
-            btnFilterPending.setBackgroundColor(Color.parseColor("#3B82F6")) // Blue
+            btnFilterPending.setBackgroundColor(Color.parseColor("#3B82F6"))
             btnFilterPending.setTextColor(Color.WHITE)
-            btnFilterHistory.setBackgroundColor(Color.parseColor("#E2E8F0")) // Gray
+            btnFilterHistory.setBackgroundColor(Color.parseColor("#E2E8F0"))
             btnFilterHistory.setTextColor(Color.parseColor("#64748B"))
         } else {
             btnFilterHistory.setBackgroundColor(Color.parseColor("#3B82F6"))
@@ -90,7 +83,7 @@ class RequestFragment : Fragment() {
     }
 
     private fun loadData() {
-        val allRequests = dbHelper.getAllPinjamRequests() // Sesuaikan nama method di DB Helper kamu
+        val allRequests = dbHelper.getAllPinjamRequests()
 
         val filteredList = if (isShowPending) {
             allRequests.filter { it.status == "pending" }
@@ -100,33 +93,38 @@ class RequestFragment : Fragment() {
 
         adapter.updateList(filteredList)
 
+        if (filteredList.isEmpty()) {
+            rvRequests.visibility = View.GONE
+            tvEmpty.visibility = View.VISIBLE
+            tvEmpty.text = if (isShowPending) "Tidak ada permintaan pending"
+            else "Belum ada riwayat permintaan"
+        } else {
+            rvRequests.visibility = View.VISIBLE
+            tvEmpty.visibility = View.GONE
+        }
     }
 
     private fun handleRequestAction(requestId: Int, status: String) {
         val success = dbHelper.updateRequestStatus(requestId, status)
-
         if (success) {
-            val message = if(status == "approved") "Permintaan disetujui" else "Permintaan ditolak"
+            val message = if (status == "approved") "Permintaan disetujui" else "Permintaan ditolak"
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            loadData() // Refresh list
+            loadData()
         } else {
             Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun handleCompleteAction(requestId: Int){
+    private fun handleCompleteAction(requestId: Int) {
         val success = dbHelper.updateRequestStatus(requestId, "returned")
-
         if (success) {
             val statusDelete = dbHelper.deletePinjamRequest(requestId)
             if (!statusDelete) {
                 Toast.makeText(context, "Gagal menghapus data", Toast.LENGTH_SHORT).show()
                 return
             }
-
-            val message = "Barang telah dikembalikan"
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            loadData() // Refresh list
+            Toast.makeText(context, "Barang telah dikembalikan", Toast.LENGTH_SHORT).show()
+            loadData()
         } else {
             Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
         }
@@ -134,6 +132,6 @@ class RequestFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        loadData() // Refresh data when returning to this tab
+        loadData()
     }
 }

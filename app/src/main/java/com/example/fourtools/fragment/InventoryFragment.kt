@@ -1,5 +1,5 @@
 package com.example.fourtools.fragment
-//fragment InventoryFragment.kt
+
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.Editable
@@ -19,6 +19,7 @@ import com.example.fourtools.adapter.AdminBarangAdapter
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.DatabaseHelper
 import com.example.fourtools.util.ImageHelper
+import com.example.fourtools.fragment.BarangDetailBottomSheet
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class InventoryFragment : Fragment() {
@@ -28,13 +29,13 @@ class InventoryFragment : Fragment() {
     private lateinit var adapter: AdminBarangAdapter
     private lateinit var etSearch: EditText
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var tvEmpty: TextView
 
-    // UI Filter Chips
     private lateinit var chipAll: TextView
     private lateinit var chipElektronik: TextView
     private lateinit var chipLab: TextView
 
-    private var currentFilterCategory: String? = null // null artinya semua kategori
+    private var currentFilterCategory: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -59,9 +60,11 @@ class InventoryFragment : Fragment() {
         if (category != null) {
             val data = dbHelper.getBarangByCategory(category)
             adapter.updateList(data)
+            checkEmptyState(data, category, "")
         } else {
             val data = dbHelper.getAllBarang()
             adapter.updateList(data)
+            checkEmptyState(data, null, "")
         }
     }
 
@@ -69,6 +72,7 @@ class InventoryFragment : Fragment() {
         rvBarang = view.findViewById(R.id.rv_barang)
         etSearch = view.findViewById(R.id.et_search_barang)
         fabAdd = view.findViewById(R.id.fab_add_barang)
+        tvEmpty = view.findViewById(R.id.tv_empty)
 
         chipAll = view.findViewById(R.id.chip_all)
         chipElektronik = view.findViewById(R.id.chip_elektronik)
@@ -78,37 +82,25 @@ class InventoryFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = AdminBarangAdapter(
             barangList = listOf(),
-            onItemClick = { barang ->
-                // Tampilkan detail (bisa dialog atau pindah fragment)
-                showDetailDialog(barang)
-            },
-            onOptionClick = { barang, view ->
-                showPopupMenu(barang, view)
-            }
+            onItemClick = { barang -> showDetailDialog(barang) },
+            onOptionClick = { barang, view -> showPopupMenu(barang, view) }
         )
         rvBarang.layoutManager = LinearLayoutManager(context)
         rvBarang.adapter = adapter
     }
 
     private fun setupListeners() {
-        // Search Listener
         etSearch.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {
-                loadData(s.toString())
-            }
+            override fun afterTextChanged(s: Editable?) { loadData(s.toString()) }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
-        // FAB Add
         fabAdd.setOnClickListener {
-            val addSheet = AddBarangFragment(onBarangAdded = {
-                loadData()
-            })
+            val addSheet = AddBarangFragment(onBarangAdded = { loadData() })
             addSheet.show(childFragmentManager, "AddBarangSheet")
         }
 
-        // Filter Listeners
         chipAll.setOnClickListener { setFilter(null) }
         chipElektronik.setOnClickListener { setFilter("Elektronik") }
         chipLab.setOnClickListener { setFilter("Lab") }
@@ -116,8 +108,25 @@ class InventoryFragment : Fragment() {
 
     private fun setFilter(category: String?) {
         currentFilterCategory = category
-        // Update UI Chip warnanya (Logic sederhana, bisa diperbagus)
+        updateChipUI(category)
         loadData(etSearch.text.toString())
+    }
+
+    private fun updateChipUI(activeCategory: String?) {
+        val chips = mapOf(
+            null to chipAll,
+            "Elektronik" to chipElektronik,
+            "Lab" to chipLab
+        )
+        chips.forEach { (category, chip) ->
+            if (category == activeCategory) {
+                chip.setBackgroundResource(R.drawable.bg_chip_active)
+                chip.setTextColor(android.graphics.Color.WHITE)
+            } else {
+                chip.setBackgroundResource(R.drawable.bg_chip_inactive)
+                chip.setTextColor(android.graphics.Color.parseColor("#64748B"))
+            }
+        }
     }
 
     private fun loadData(query: String = "") {
@@ -127,30 +136,40 @@ class InventoryFragment : Fragment() {
             dbHelper.searchBarang(query)
         }
 
-        // Apply Category Filter
         if (currentFilterCategory != null) {
             list = list.filter { it.kategori.equals(currentFilterCategory, ignoreCase = true) }
         }
 
         adapter.updateList(list)
+        checkEmptyState(list, currentFilterCategory, query)
+    }
+
+    private fun checkEmptyState(list: List<Barang>, category: String?, query: String) {
+        if (list.isEmpty()) {
+            rvBarang.visibility = View.GONE
+            tvEmpty.visibility = View.VISIBLE
+            tvEmpty.text = when {
+                query.isNotEmpty() -> "Barang \"$query\" tidak ditemukan"
+                category != null -> "Tidak ada barang di kategori $category"
+                else -> "Belum ada barang tersedia"
+            }
+        } else {
+            rvBarang.visibility = View.VISIBLE
+            tvEmpty.visibility = View.GONE
+        }
     }
 
     private fun showPopupMenu(barang: Barang, view: View) {
         val popup = PopupMenu(context, view)
-        popup.menuInflater.inflate(R.menu.barang_options_menu, popup.menu) // Pastikan punya menu ini
+        popup.menuInflater.inflate(R.menu.barang_options_menu, popup.menu)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                R.id.menu_edit -> {
-                    editBarang(barang)
-                    true
-                }
+                R.id.menu_edit -> { editBarang(barang); true }
                 R.id.menu_delete -> {
                     AlertDialog.Builder(requireContext())
                         .setTitle("Hapus Barang")
                         .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
-                        .setPositiveButton("Hapus") { _, _ ->
-                            deleteBarang(barang)
-                        }
+                        .setPositiveButton("Hapus") { _, _ -> deleteBarang(barang) }
                         .setNegativeButton("Batal", null)
                         .show()
                     true
@@ -162,18 +181,13 @@ class InventoryFragment : Fragment() {
     }
 
     private fun editBarang(barang: Barang) {
-        val editFragment = EditBarangFragment(onBarangUpdated = {
-            loadData()
-        })
-
+        val editFragment = EditBarangFragment(onBarangUpdated = { loadData() })
         editFragment.setBarangData(barang)
         editFragment.show(parentFragmentManager, "EditBarangSheet")
     }
 
     private fun deleteBarang(barang: Barang) {
-        // Hapus gambar jika ada
         barang.gambar?.let { ImageHelper.deleteImageFromInternalStorage(requireContext(), it) }
-
         val result = dbHelper.deleteBarang(barang.id)
         if (result) {
             Toast.makeText(requireContext(), "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
@@ -182,11 +196,9 @@ class InventoryFragment : Fragment() {
     }
 
     private fun showDetailDialog(barang: Barang) {
-        AlertDialog.Builder(context)
-            .setTitle(barang.nama)
-            .setMessage("Stok: ${barang.jumlahTersedia}/${barang.jumlahTotal}\nLokasi: ${barang.lokasi}\nDeskripsi: ${barang.deskripsi}")
-            .setPositiveButton("Tutup", null)
-            .show()
+        val bottomSheet = BarangDetailBottomSheet.newInstance(barang, mode = "admin")
+        bottomSheet.setOnEditClickListener { b -> editBarang(b) }
+        bottomSheet.show(parentFragmentManager, "BarangDetailSheet")
     }
 
     override fun onResume() {

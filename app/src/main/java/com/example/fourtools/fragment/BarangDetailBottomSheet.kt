@@ -18,6 +18,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 class BarangDetailBottomSheet : BottomSheetDialogFragment() {
 
     private var barang: Barang? = null
+    private var mode: String = "user"
+    private var onEditClick: ((Barang) -> Unit)? = null
+
+    fun setOnEditClickListener(listener: (Barang) -> Unit) {
+        onEditClick = listener
+    }
 
     companion object {
         private const val ARG_BARANG_ID = "barang_id"
@@ -29,10 +35,12 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
         private const val ARG_STATUS = "status"
         private const val ARG_DESKRIPSI = "deskripsi"
         private const val ARG_GAMBAR = "gambar"
+        private const val ARG_MODE = "mode"
 
-        fun newInstance(barang: Barang): BarangDetailBottomSheet {
+        fun newInstance(barang: Barang, mode: String = "user"): BarangDetailBottomSheet {
             val fragment = BarangDetailBottomSheet()
             val args = Bundle().apply {
+                putString(ARG_MODE, mode)
                 putInt(ARG_BARANG_ID, barang.id)
                 putString(ARG_NAMA, barang.nama)
                 putString(ARG_KATEGORI, barang.kategori)
@@ -52,6 +60,7 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialogTheme)
         arguments?.let {
+            mode = it.getString(ARG_MODE, "user")
             barang = Barang(
                 id = it.getInt(ARG_BARANG_ID),
                 gambar = it.getString(ARG_GAMBAR),
@@ -128,21 +137,37 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
             setDefaultIcon(ivIcon, cardIcon, barang.kategori)
         }
 
-        // Tombol pinjam
-        if (isAvailable) {
+        // Tombol aksi — beda behavior tergantung mode
+        if (mode == "admin") {
             btnPinjam.isEnabled = true
             btnPinjam.alpha = 1f
-            btnPinjam.setCardBackgroundColor(Color.parseColor("#3B82F6"))
-        } else {
-            btnPinjam.isEnabled = false
-            btnPinjam.alpha = 0.5f
-        }
+            btnPinjam.setCardBackgroundColor(Color.parseColor("#10B981"))
 
-        btnPinjam.setOnClickListener {
-            dismiss()
-            val formPinjam = FormPinjamFragment()
-            formPinjam.setBarangData(barang)
-            formPinjam.show(parentFragmentManager, "FormPinjamSh    eet")
+            // Ganti teks tombol jadi "Edit Barang"
+            val tvBtnLabel = btnPinjam.getChildAt(0) as? TextView
+            tvBtnLabel?.text = "Edit Barang"
+
+            btnPinjam.setOnClickListener {
+                dismiss()
+                onEditClick?.invoke(barang)
+            }
+        } else {
+            // Mode user — logic pinjam seperti biasa
+            if (isAvailable) {
+                btnPinjam.isEnabled = true
+                btnPinjam.alpha = 1f
+                btnPinjam.setCardBackgroundColor(Color.parseColor("#3B82F6"))
+            } else {
+                btnPinjam.isEnabled = false
+                btnPinjam.alpha = 0.5f
+            }
+
+            btnPinjam.setOnClickListener {
+                dismiss()
+                val formPinjam = FormPinjamFragment()
+                formPinjam.setBarangData(barang)
+                formPinjam.show(parentFragmentManager, "FormPinjamSheet")
+            }
         }
 
         btnTutup.setOnClickListener { dismiss() }

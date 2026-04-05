@@ -21,6 +21,7 @@ import com.example.fourtools.model.Barang
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.DatabaseHelper
 import com.example.fourtools.util.ImageHelper
+import com.example.fourtools.fragment.BarangDetailBottomSheet
 
 class AdminActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDashboardAdminBinding
@@ -262,23 +263,9 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun showBarangDetail(barang: Barang) {
-        android.app.AlertDialog.Builder(this)
-            .setTitle(barang.nama)
-            .setMessage("""
-                Lokasi: ${barang.lokasi}
-                Kategori: ${barang.kategori}
-                Tersedia: ${barang.jumlahTersedia}/${barang.jumlahTotal}
-                Status: ${barang.status}
-                
-                Deskripsi:
-                ${barang.deskripsi}
-            """.trimIndent())
-            .setPositiveButton("Tutup", null)
-            .setNeutralButton("Edit") { _, _ ->
-                editBarang(barang)
-            }
-            .create()
-            .show()
+        val bottomSheet = BarangDetailBottomSheet.newInstance(barang, mode = "admin")
+        bottomSheet.setOnEditClickListener { b -> editBarang(b) }
+        bottomSheet.show(supportFragmentManager, "BarangDetailSheet")
     }
 
     private fun showBarangOptionsMenu(barang: Barang, view: View) {
