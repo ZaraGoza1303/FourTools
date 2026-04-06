@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_requests"
+        android:title="Requests"
+        android:icon="@drawable/ic_requests" />
+
+    <item
+        android:id="@+id/nav_scan"
+        android:title="Scan QR"
+        android:icon="@android:drawable/ic_menu_camera" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:title="Profile"
+        android:icon="@drawable/ic_profile" />
+</menu>

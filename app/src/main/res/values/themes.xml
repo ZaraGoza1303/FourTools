@@ -29,7 +29,7 @@
 
     <style name="Theme.FourTools" parent="Base.Theme.FourTools" />
 
-    <style name="BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+    <style name="BottomSheetDialogTheme" parent="Theme.MaterialComponents.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/BottomSheetStyleItem</item>
     </style>
 

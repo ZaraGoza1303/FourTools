@@ -1,4 +1,5 @@
 package com.example.fourtools.fragment
+
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentAddBarangBinding
 import com.example.fourtools.model.Barang
+import com.example.fourtools.model.User
 import com.example.fourtools.util.DatabaseHelper
 import com.example.fourtools.util.ImageHelper
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -22,6 +24,9 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
     private val binding get() = _binding!!
     private lateinit var dbHelper: DatabaseHelper
     private var selectedImageUri: Uri? = null
+    private var guruList: List<User> = emptyList()
+    private var selectedGuruId: Int = 0
+    private var selectedGuruNama: String = ""
 
     // Launcher untuk buka Galeri
     private val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -46,16 +51,10 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
 
         bottomSheet?.let {
             val behavior = BottomSheetBehavior.from(it)
-            val desiredHeightInDp = 800
-            val displayMetrics = requireContext().resources.displayMetrics
-            val heightInPixels = (desiredHeightInDp * displayMetrics.density).toInt()
-
-            // Terapkan ke layoutParams
-            it.layoutParams.height = heightInPixels
-
-            // Paksa agar behavior selalu expanded dan tidak bisa di-collapse (mencegah glitch)
+            it.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.peekHeight = heightInPixels // Supaya area geser
+            behavior.peekHeight = 0
+            behavior.isHideable = true
         }
     }
 
@@ -74,6 +73,7 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         dbHelper = DatabaseHelper(requireContext())
 
         setupKategoriSpinner()
+        setupGuruSpinner()
 
         binding.btnSelectImage.setOnClickListener { getImage.launch("image/*") }
         binding.btnSimpan.setOnClickListener { saveBarang() }
@@ -83,8 +83,33 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         val kategoriList = arrayOf("Elektronik", "Olahraga", "Lab", "Seni", "Umum")
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, kategoriList)
         binding.spinnerKategori.setAdapter(adapter)
-        // Set default value
         binding.spinnerKategori.setText(kategoriList[0], false)
+    }
+
+    private fun setupGuruSpinner() {
+        guruList = dbHelper.getAllGuru()
+        
+        if (guruList.isEmpty()) {
+            Toast.makeText(context, "Belum ada data guru. Tambahkan guru terlebih dahulu.", Toast.LENGTH_LONG).show()
+            binding.spinnerGuru.isEnabled = false
+            return
+        }
+        
+        val guruNames = guruList.map { it.nama }
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
+        binding.spinnerGuru.setAdapter(adapter)
+        
+        binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
+            val selectedGuru = guruList[position]
+            selectedGuruId = selectedGuru.id
+            selectedGuruNama = selectedGuru.nama
+        }
+        
+        if (guruNames.isNotEmpty()) {
+            binding.spinnerGuru.setText(guruNames[0], false)
+            selectedGuruId = guruList[0].id
+            selectedGuruNama = guruList[0].nama
+        }
     }
 
     private fun saveBarang() {
@@ -93,8 +118,9 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         val lok = binding.etLokasi.text.toString().trim()
         val kategori = binding.spinnerKategori.text.toString()
         val deskripsi = binding.etDeskripsi.text.toString().trim()
+        val guruDipilih = binding.spinnerGuru.text.toString().trim()
 
-        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty()) {
+        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty() || guruDipilih.isEmpty()) {
             Toast.makeText(context, "Lengkapi data yang kosong!", Toast.LENGTH_SHORT).show()
             return
         }
@@ -114,14 +140,16 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
 
             val barang = Barang(
                 id = 0,
-                gambar = savedFileName, // Simpan nama file, bukan URI
+                gambar = savedFileName,
                 nama = nama,
                 lokasi = lok,
                 jumlahTotal = jml,
                 jumlahTersedia = jml,
                 status = "tersedia",
                 kategori = kategori,
-                deskripsi = deskripsi
+                deskripsi = deskripsi,
+                guruId = selectedGuruId,
+                guruNama = selectedGuruNama
             )
 
             val success = dbHelper.insertBarang(barang)

@@ -102,19 +102,23 @@ class FormPinjamFragment : BottomSheetDialogFragment() {
                 userId = userId,
                 barangNama = barang.nama,
                 username = username,
-                jurusanPeminjam = jurusanPeminjam,
+                jurisdictionPeminjam = savedUser.jurusan,
                 jumlah = jumlahInput.toInt(),
                 tanggalPinjam = tanggalSekarang,
                 tanggalKembali = "",
                 status = "pending",
-                alasan = alasanInput
+                statusDiambil = "belum_ambil",
+                alasan = alasanInput,
+                guruId = barang.guruId,
+                guruNama = barang.guruNama,
+                penanggungJawab = barang.guruNama
             )
 
             // 5. Eksekusi Insert
             val result = dbHelper.insertPinjamRequest(request)
 
             if (result != -1L) {
-                Toast.makeText(requireContext(), "Permohonan Berhasil Dikirim!", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "Permohonan Berhasil Dikirim ke ${barang.guruNama}!", Toast.LENGTH_LONG).show()
                 dismiss() // Tutup BottomSheet
             } else {
                 Toast.makeText(requireContext(), "Gagal memproses peminjaman", Toast.LENGTH_SHORT).show()

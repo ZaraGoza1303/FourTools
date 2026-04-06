@@ -62,6 +62,20 @@
                 android:focusable="true" />
 
             <TextView
+                android:id="@+id/chip_taken"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Diambil"
+                android:textSize="13sp"
+                android:textColor="#64748B"
+                android:background="#F1F5F9"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="9dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
                 android:id="@+id/chip_rejected"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

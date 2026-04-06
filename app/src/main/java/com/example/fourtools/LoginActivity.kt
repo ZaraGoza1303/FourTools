@@ -54,10 +54,10 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun moveByRole(role: String?) {
-        val intent = if (role == "admin") {
-            Intent(this, AdminActivity::class.java)
-        } else {
-            Intent(this, KmActivity::class.java)
+        val intent = when (role) {
+            "admin" -> Intent(this, AdminActivity::class.java)
+            "guru" -> Intent(this, GuruActivity::class.java)
+            else -> Intent(this, KmActivity::class.java)
         }
         startActivity(intent)
         finish()

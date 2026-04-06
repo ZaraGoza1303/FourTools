@@ -9,10 +9,11 @@
         android:id="@+id/nav_inventory"
         android:title="Inventory"
         android:icon="@drawable/ic_inventory" />
+
     <item
-        android:id="@+id/nav_requests"
-        android:title="Requests"
-        android:icon="@drawable/ic_requests" />
+        android:id="@+id/nav_notifications"
+        android:title="Notifications"
+        android:icon="@drawable/ic_notification" />
 
     <item
         android:id="@+id/nav_profile"

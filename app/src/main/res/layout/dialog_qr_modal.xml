@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
+    android:background="@drawable/bg_bottom_sheet">
+
+    <TextView
+        android:id="@+id/tv_qr_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="QR Code"
+        android:textSize="20sp"
+        android:textColor="#1E293B"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp" />
+
+    <ImageView
+        android:id="@+id/iv_qr_modal"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:background="#FFFFFF"
+        android:padding="16dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tunjukkan QR ini kepada Guru"
+        android:textSize="14sp"
+        android:textColor="#64748B"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>

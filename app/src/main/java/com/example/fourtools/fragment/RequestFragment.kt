@@ -20,10 +20,12 @@ class RequestFragment : Fragment() {
     private lateinit var rvRequests: RecyclerView
     private lateinit var adapter: AdminRequestAdapter
     private lateinit var btnFilterPending: TextView
+    private lateinit var btnFilterApproved: TextView
+    private lateinit var btnFilterTaken: TextView
     private lateinit var btnFilterHistory: TextView
     private lateinit var tvEmpty: TextView
 
-    private var isShowPending = true
+    private var currentFilter: String = "pending"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,62 +35,91 @@ class RequestFragment : Fragment() {
 
         rvRequests = view.findViewById(R.id.rv_requests)
         btnFilterPending = view.findViewById(R.id.filter_pending)
+        btnFilterApproved = view.findViewById(R.id.filter_approved)
+        btnFilterTaken = view.findViewById(R.id.filter_taken)
         btnFilterHistory = view.findViewById(R.id.filter_history)
         tvEmpty = view.findViewById(R.id.tv_empty)
 
         dbHelper = DatabaseHelper(requireContext())
 
-        setupRecyclerView()
+        val guruList = dbHelper.getAllGuru()
+
+        adapter = AdminRequestAdapter(
+            requestList = listOf(),
+            guruList = guruList,
+            onApproveWithGuru = { request, guruId, guruNama ->
+                handleApproveWithGuru(request.id, guruId, guruNama)
+            },
+            onActionClick = { request, action ->
+                handleRequestAction(request.id, action)
+            },
+            onCompleteClick = { request ->
+                handleCompleteAction(request.id)
+            }
+        )
+        rvRequests.layoutManager = LinearLayoutManager(context)
+        rvRequests.adapter = adapter
+
         setupFilters()
         loadData()
 
         return view
     }
 
-    private fun setupRecyclerView() {
-        adapter = AdminRequestAdapter(
-            requestList = listOf(),
-            onActionClick = { request, action -> handleRequestAction(request.id, action) },
-            onCompleteClick = { request -> handleCompleteAction(request.id) }
-        )
-        rvRequests.layoutManager = LinearLayoutManager(context)
-        rvRequests.adapter = adapter
-    }
-
     private fun setupFilters() {
         btnFilterPending.setOnClickListener {
-            isShowPending = true
+            currentFilter = "pending"
+            updateFilterUI()
+            loadData()
+        }
+        btnFilterApproved.setOnClickListener {
+            currentFilter = "approved"
+            updateFilterUI()
+            loadData()
+        }
+        btnFilterTaken.setOnClickListener {
+            currentFilter = "taken"
             updateFilterUI()
             loadData()
         }
         btnFilterHistory.setOnClickListener {
-            isShowPending = false
+            currentFilter = "history"
             updateFilterUI()
             loadData()
         }
     }
 
     private fun updateFilterUI() {
-        if (isShowPending) {
-            btnFilterPending.setBackgroundColor(Color.parseColor("#3B82F6"))
-            btnFilterPending.setTextColor(Color.WHITE)
-            btnFilterHistory.setBackgroundColor(Color.parseColor("#E2E8F0"))
-            btnFilterHistory.setTextColor(Color.parseColor("#64748B"))
-        } else {
-            btnFilterHistory.setBackgroundColor(Color.parseColor("#3B82F6"))
-            btnFilterHistory.setTextColor(Color.WHITE)
-            btnFilterPending.setBackgroundColor(Color.parseColor("#E2E8F0"))
-            btnFilterPending.setTextColor(Color.parseColor("#64748B"))
+        val selectedBg = Color.parseColor("#3B82F6")
+        val unselectedBg = Color.parseColor("#E2E8F0")
+        val selectedText = Color.WHITE
+        val unselectedText = Color.parseColor("#64748B")
+
+        listOf(btnFilterPending, btnFilterApproved, btnFilterTaken, btnFilterHistory).forEach { chip ->
+            chip.setBackgroundColor(unselectedBg)
+            chip.setTextColor(unselectedText)
         }
+
+        val selectedChip = when (currentFilter) {
+            "pending" -> btnFilterPending
+            "approved" -> btnFilterApproved
+            "taken" -> btnFilterTaken
+            "history" -> btnFilterHistory
+            else -> btnFilterPending
+        }
+        selectedChip.setBackgroundColor(selectedBg)
+        selectedChip.setTextColor(selectedText)
     }
 
     private fun loadData() {
         val allRequests = dbHelper.getAllPinjamRequests()
 
-        val filteredList = if (isShowPending) {
-            allRequests.filter { it.status == "pending" }
-        } else {
-            allRequests.filter { it.status != "pending" }
+        val filteredList = when (currentFilter) {
+            "pending" -> allRequests.filter { it.status == "pending" }
+            "approved" -> allRequests.filter { it.status == "admin_approved" }
+            "taken" -> allRequests.filter { it.status == "taken" || it.status == "guru_approved" }
+            "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
+            else -> allRequests
         }
 
         adapter.updateList(filteredList)
@@ -96,11 +127,26 @@ class RequestFragment : Fragment() {
         if (filteredList.isEmpty()) {
             rvRequests.visibility = View.GONE
             tvEmpty.visibility = View.VISIBLE
-            tvEmpty.text = if (isShowPending) "Tidak ada permintaan pending"
-            else "Belum ada riwayat permintaan"
+            tvEmpty.text = when (currentFilter) {
+                "pending" -> "Tidak ada permintaan pending"
+                "approved" -> "Tidak ada permintaan menunggu persetujuan guru"
+                "taken" -> "Tidak ada barang diambil"
+                "history" -> "Belum ada riwayat"
+                else -> "Tidak ada data"
+            }
         } else {
             rvRequests.visibility = View.VISIBLE
             tvEmpty.visibility = View.GONE
+        }
+    }
+
+    private fun handleApproveWithGuru(requestId: Int, guruId: Int, guruNama: String) {
+        val success = dbHelper.approveByAdminWithGuru(requestId, guruId, guruNama)
+        if (success) {
+            Toast.makeText(context, "Permintaan disetujui! Request masuk ke $guruNama", Toast.LENGTH_SHORT).show()
+            loadData()
+        } else {
+            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -118,11 +164,6 @@ class RequestFragment : Fragment() {
     private fun handleCompleteAction(requestId: Int) {
         val success = dbHelper.updateRequestStatus(requestId, "returned")
         if (success) {
-            val statusDelete = dbHelper.deletePinjamRequest(requestId)
-            if (!statusDelete) {
-                Toast.makeText(context, "Gagal menghapus data", Toast.LENGTH_SHORT).show()
-                return
-            }
             Toast.makeText(context, "Barang telah dikembalikan", Toast.LENGTH_SHORT).show()
             loadData()
         } else {

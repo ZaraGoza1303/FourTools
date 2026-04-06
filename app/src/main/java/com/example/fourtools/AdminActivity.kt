@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
-import com.example.fourtools.fragment.RequestFragment
+import com.example.fourtools.fragment.AdminNotificationFragment
 import com.example.fourtools.fragment.AddBarangFragment
 import com.example.fourtools.fragment.EditBarangFragment
 import com.example.fourtools.fragment.InventoryFragment
@@ -160,8 +160,8 @@ class AdminActivity : AppCompatActivity() {
                     loadFragment(InventoryFragment())
                     true
                 }
-                R.id.nav_requests -> {
-                    loadFragment(RequestFragment())
+                R.id.nav_notifications -> {
+                    loadFragment(AdminNotificationFragment())
                     true
                 }
                 R.id.nav_profile -> {
@@ -344,27 +344,122 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun showRequestDetail(request: PinjamRequest) {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Detail Permintaan")
-            .setMessage("""
-                Barang: ${request.barangNama}
-                Peminjam: ${request.username}
-                Jurusan: ${request.jurusanPeminjam}
-                Jumlah: ${request.jumlah}
-                Tanggal Pinjam: ${request.tanggalPinjam}
-                Tanggal Kembali: ${request.tanggalKembali}
-                Status: ${request.status}
-                Alasan: ${request.alasan}
-            """.trimIndent())
-            .setPositiveButton("Tutup", null)
-            .setNeutralButton("Setujui") { _, _ ->
-                updateRequestStatus(request.id, "approved")
+        val lokasiAmbil = dbHelper.getBarangLokasi(request.barangId)
+        
+        val detailMessage = buildString {
+            appendLine("Barang: ${request.barangNama}")
+            appendLine("Peminjam: ${request.username}")
+            appendLine("Jurusan: ${request.jurisdictionPeminjam}")
+            appendLine("Jumlah: ${request.jumlah}")
+            appendLine("Tanggal Pinjam: ${request.tanggalPinjam}")
+            appendLine("Tanggal Kembali: ${request.tanggalKembali}")
+            appendLine("Status: ${request.status}")
+            appendLine("Alasan: ${request.alasan}")
+            
+            if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
+                appendLine("")
+                appendLine("=== Info Pengambilan ===")
+                appendLine("Lokasi Ambil: $lokasiAmbil")
+                if (request.penanggungJawab.isNotEmpty()) {
+                    appendLine("Penanggung Jawab: ${request.penanggungJawab}")
+                }
+                if (request.statusDiambil == "sudah_ambil" && request.tanggalDiambil.isNotEmpty()) {
+                    appendLine("Tanggal Diambil: ${request.tanggalDiambil}")
+                }
             }
-            .setNegativeButton("Tolak") { _, _ ->
+        }
+
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle("Detail Permintaan")
+            .setMessage(detailMessage)
+            .setPositiveButton("Tutup", null)
+
+        if (request.status == "pending") {
+            dialog.setNeutralButton("Setuju") { _, _ ->
+                showApproveDialog(request)
+            }
+            dialog.setNegativeButton("Tolak") { _, _ ->
                 updateRequestStatus(request.id, "rejected")
             }
-            .create()
+        } else if (request.status == "taken") {
+            dialog.setNeutralButton("Konfirmasi Kembali") { _, _ ->
+                updateRequestStatus(request.id, "returned")
+            }
+            dialog.setNegativeButton("Lihat QR") { _, _ ->
+                showQrDialog(request)
+            }
+        }
+
+        dialog.create().show()
+    }
+
+    private fun showApproveDialog(request: PinjamRequest) {
+        val editText = android.widget.EditText(this).apply {
+            hint = "Nama guru penanggung jawab"
+            setPadding(48, 32, 48, 32)
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Setuju & Tambah Penanggung Jawab")
+            .setMessage("Masukkan nama guru yang bertanggung jawab untuk pengambilan barang ini:")
+            .setView(editText)
+            .setPositiveButton("Setuju") { _, _ ->
+                val guru = editText.text.toString().trim()
+                if (guru.isNotEmpty()) {
+                    val success = dbHelper.approveRequestWithGuru(request.id, guru)
+                    if (success) {
+                        Toast.makeText(this, "Permintaan disetujui dengan penanggung jawab: $guru", Toast.LENGTH_SHORT).show()
+                        refreshDashboard()
+                    } else {
+                        Toast.makeText(this, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    Toast.makeText(this, "Nama guru tidak boleh kosong", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Batal", null)
             .show()
+    }
+
+    private fun showQrDialog(request: PinjamRequest) {
+        val qrContent = "FOURTOOLS-${request.id}"
+        
+        val dialogView = layoutInflater.inflate(R.layout.dialog_qr_display, null)
+        val imageView = dialogView.findViewById<android.widget.ImageView>(R.id.iv_qr_code)
+        
+        try {
+            val qrBitmap = generateQrCode(qrContent)
+            imageView.setImageBitmap(qrBitmap)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal generate QR: ${e.message}", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("QR Code Pengambilan")
+            .setMessage("Scan QR ini untuk mengambil barang:\n${request.barangNama}")
+            .setView(dialogView)
+            .setPositiveButton("Tutup", null)
+            .show()
+    }
+
+    private fun generateQrCode(content: String): android.graphics.Bitmap? {
+        return try {
+            val writer = com.google.zxing.qrcode.QRCodeWriter()
+            val bitMatrix = writer.encode(content, com.google.zxing.BarcodeFormat.QR_CODE, 512, 512)
+            val width = bitMatrix.width
+            val height = bitMatrix.height
+            val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+            
+            for (x in 0 until width) {
+                for (y in 0 until height) {
+                    bitmap.setPixel(x, y, if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+                }
+            }
+            bitmap
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun updateRequestStatus(requestId: Int, status: String) {

@@ -12,7 +12,7 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "sekolah.db"
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 5
 
         // Tabel User
         const val TABLE_USER = "users"
@@ -34,6 +34,8 @@ class DatabaseHelper(context: Context) :
         const val B_STATUS = "status"
         const val B_KATEGORI = "kategori"
         const val B_DESKRIPSI = "deskripsi"
+        const val B_GURU_ID = "guru_id"
+        const val B_GURU_NAMA = "guru_nama"
 
         // Tabel PinjamRequest
         const val TABLE_PINJAM = "pinjam_request"
@@ -49,6 +51,14 @@ class DatabaseHelper(context: Context) :
         const val P_TANGGAL_KEMBALI = "tanggal_kembali"
         const val P_STATUS = "status"
         const val P_ALASAN = "alasan"
+        const val P_PENANGGUNG_JAWAB = "penanggung_jawab"
+        const val P_TANGGAL_DIAMBIL = "tanggal_diambil"
+        const val P_STATUS_DIAMBIL = "status_diambil"
+        const val P_ADMIN_APPROVED = "admin_approved"
+        const val P_GURU_APPROVED = "guru_approved"
+        const val P_GURU_ID = "guru_id"
+        const val P_GURU_NAMA = "guru_nama"
+        const val P_QR_CODE = "qr_code"
     }
 
     override fun onCreate(db: SQLiteDatabase?) {
@@ -73,7 +83,9 @@ class DatabaseHelper(context: Context) :
                 $B_JUMLAH_TERSEDIA INTEGER,
                 $B_STATUS TEXT,
                 $B_KATEGORI TEXT,
-                $B_DESKRIPSI TEXT
+                $B_DESKRIPSI TEXT,
+                $B_GURU_ID INTEGER DEFAULT 0,
+                $B_GURU_NAMA TEXT
             )
         """.trimIndent())
 
@@ -91,6 +103,14 @@ class DatabaseHelper(context: Context) :
                 $P_TANGGAL_KEMBALI TEXT,
                 $P_STATUS TEXT DEFAULT 'pending',
                 $P_ALASAN TEXT,
+                $P_PENANGGUNG_JAWAB TEXT DEFAULT '',
+                $P_TANGGAL_DIAMBIL TEXT DEFAULT '',
+                $P_STATUS_DIAMBIL TEXT DEFAULT 'belum_ambil',
+                $P_ADMIN_APPROVED INTEGER DEFAULT 0,
+                $P_GURU_APPROVED INTEGER DEFAULT 0,
+                $P_GURU_ID INTEGER DEFAULT 0,
+                $P_GURU_NAMA TEXT DEFAULT '',
+                $P_QR_CODE TEXT DEFAULT '',
                 FOREIGN KEY($P_BARANG_ID) REFERENCES $TABLE_BARANG($B_ID),
                 FOREIGN KEY($P_USER_ID) REFERENCES $TABLE_USER($U_ID)
             )
@@ -115,6 +135,28 @@ class DatabaseHelper(context: Context) :
             // Untuk versi 2 ke atas, hanya upgrade tanpa menghapus data
             if (oldVersion < 3) {
                 // Tambahkan logika upgrade untuk versi 3 jika ada
+            }
+            // Versi 4: Tambah kolom penanggung_jawab, tanggal_diambil, status_diambil
+            if (oldVersion < 4) {
+                try {
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_PENANGGUNG_JAWAB TEXT DEFAULT ''")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_TANGGAL_DIAMBIL TEXT DEFAULT ''")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_STATUS_DIAMBIL TEXT DEFAULT 'belum_ambil'")
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+            // Versi 5: Tambah kolom admin/guru approval
+            if (oldVersion < 5) {
+                try {
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_ADMIN_APPROVED INTEGER DEFAULT 0")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_GURU_APPROVED INTEGER DEFAULT 0")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_GURU_ID INTEGER DEFAULT 0")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_GURU_NAMA TEXT DEFAULT ''")
+                    db?.execSQL("ALTER TABLE $TABLE_PINJAM ADD COLUMN $P_QR_CODE TEXT DEFAULT ''")
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
     }
@@ -141,7 +183,33 @@ class DatabaseHelper(context: Context) :
             }
             db.insert(TABLE_USER, null, userValues)
 
-            // Insert barang samples
+            // Insert guru users with different jurisdictions
+            val guruList = listOf(
+                Triple("2425120701", "guru123", "Bpk. Ahmad Wijaya"),
+                Triple("2425120702", "guru123", "Bpk. Suparman"),
+                Triple("2425120703", "guru123", "Ibu Diana"),
+                Triple("2425120704", "guru123", "Bpk. Hasan")
+            )
+
+            val guruJurusan = listOf(
+                "Rekayasa Perangkat Lunak",
+                "Teknik Komputer dan Jaringan",
+                "Multimedia",
+                "Rekayasa Perangkat Lunak"
+            )
+
+            guruList.forEachIndexed { index, (nis, password, nama) ->
+                val values = ContentValues().apply {
+                    put(U_NIS, nis)
+                    put(U_PASSWORD, password)
+                    put(U_NAMA, nama)
+                    put(U_ROLE, "guru")
+                    put(U_JURUSAN, guruJurusan[index])
+                }
+                db.insert(TABLE_USER, null, values)
+            }
+
+            // Insert barang samples with assigned guru
             val barangList = listOf(
                 Barang(
                     gambar = "",
@@ -151,7 +219,9 @@ class DatabaseHelper(context: Context) :
                     jumlahTersedia = 3,
                     status = "tersedia",
                     kategori = "Elektronik",
-                    deskripsi = "Proyektor resolusi tinggi untuk presentasi"
+                    deskripsi = "Proyektor resolusi tinggi untuk presentasi",
+                    guruId = 3,
+                    guruNama = "Bpk. Ahmad Wijaya"
                 ),
                 Barang(
                     gambar = "",
@@ -161,7 +231,9 @@ class DatabaseHelper(context: Context) :
                     jumlahTersedia = 2,
                     status = "tersedia",
                     kategori = "Elektronik",
-                    deskripsi = "Laptop core i5, RAM 8GB"
+                    deskripsi = "Laptop core i5, RAM 8GB",
+                    guruId = 3,
+                    guruNama = "Bpk. Ahmad Wijaya"
                 ),
                 Barang(
                     gambar = "",
@@ -171,7 +243,9 @@ class DatabaseHelper(context: Context) :
                     jumlahTersedia = 4,
                     status = "tersedia",
                     kategori = "Lab",
-                    deskripsi = "Mikroskop dengan kamera digital"
+                    deskripsi = "Mikroskop dengan kamera digital",
+                    guruId = 4,
+                    guruNama = "Bpk. Suparman"
                 ),
                 Barang(
                     gambar = "",
@@ -181,7 +255,9 @@ class DatabaseHelper(context: Context) :
                     jumlahTersedia = 8,
                     status = "tersedia",
                     kategori = "Olahraga",
-                    deskripsi = "Bola basket ukuran standar"
+                    deskripsi = "Bola basket ukuran standar",
+                    guruId = 5,
+                    guruNama = "Ibu Diana"
                 ),
                 Barang(
                     gambar = "",
@@ -191,7 +267,9 @@ class DatabaseHelper(context: Context) :
                     jumlahTersedia = 5,
                     status = "tersedia",
                     kategori = "Elektronik",
-                    deskripsi = "Alat ukur listrik digital"
+                    deskripsi = "Alat ukur listrik digital",
+                    guruId = 4,
+                    guruNama = "Bpk. Suparman"
                 )
             )
 
@@ -205,18 +283,20 @@ class DatabaseHelper(context: Context) :
                     put(B_STATUS, barang.status)
                     put(B_KATEGORI, barang.kategori)
                     put(B_DESKRIPSI, barang.deskripsi)
+                    put(B_GURU_ID, barang.guruId)
+                    put(B_GURU_NAMA, barang.guruNama)
                 }
                 db.insert(TABLE_BARANG, null, values)
             }
 
-            // Insert sample pinjam requests
+            // Insert sample pinjam requests - will go to respective guru
             val pinjamRequests = listOf(
                 PinjamRequest(
                     barangId = 1,
                     userId = 2,
                     barangNama = "Proyektor LCD Epson",
                     username = "Budi Santoso",
-                    jurusanPeminjam = "Rekayasa Perangkat Lunak",
+                    jurisdictionPeminjam = "Rekayasa Perangkat Lunak",
                     jumlah = 1,
                     tanggalPinjam = "2024-01-15",
                     tanggalKembali = "2024-01-20",
@@ -228,11 +308,11 @@ class DatabaseHelper(context: Context) :
                     userId = 2,
                     barangNama = "Laptop Acer Aspire 5",
                     username = "Budi Santoso",
-                    jurusanPeminjam = "Rekayasa Perangkat Lunak",
+                    jurisdictionPeminjam = "Rekayasa Perangkat Lunak",
                     jumlah = 1,
                     tanggalPinjam = "2024-01-10",
                     tanggalKembali = "2024-01-17",
-                    status = "approved",
+                    status = "pending",
                     alasan = "Mengerjakan tugas pemrograman"
                 )
             )
@@ -243,12 +323,16 @@ class DatabaseHelper(context: Context) :
                     put(P_USER_ID, request.userId)
                     put(P_BARANG_NAMA, request.barangNama)
                     put(P_USERNAME, request.username)
-                    put(P_JURUSAN_PEMINJAM, request.jurusanPeminjam)
+                    put(P_JURUSAN_PEMINJAM, request.jurisdictionPeminjam)
                     put(P_JUMLAH, request.jumlah)
                     put(P_TANGGAL_PINJAM, request.tanggalPinjam)
                     put(P_TANGGAL_KEMBALI, request.tanggalKembali)
                     put(P_STATUS, request.status)
                     put(P_ALASAN, request.alasan)
+                    put(P_PENANGGUNG_JAWAB, request.penanggungJawab)
+                    put(P_ADMIN_APPROVED, if (request.adminApproved) 1 else 0)
+                    put(P_GURU_ID, request.guruId)
+                    put(P_GURU_NAMA, request.guruNama)
                 }
                 db.insert(TABLE_PINJAM, null, values)
             }
@@ -301,7 +385,7 @@ class DatabaseHelper(context: Context) :
                 password = cursor.getString(cursor.getColumnIndexOrThrow(U_PASSWORD)),
                 nama = cursor.getString(cursor.getColumnIndexOrThrow(U_NAMA)),
                 role = cursor.getString(cursor.getColumnIndexOrThrow(U_ROLE)),
-                jurusan = cursor.getString(cursor.getColumnIndexOrThrow(U_JURUSAN))
+               jurusan = cursor.getString(cursor.getColumnIndexOrThrow(U_JURUSAN))
             )
             users.add(user)
         }
@@ -309,11 +393,78 @@ class DatabaseHelper(context: Context) :
         return users
     }
 
+    fun getAllGuru(): List<User> {
+        val guruList = mutableListOf<User>()
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_USER WHERE $U_ROLE = 'guru' ORDER BY $U_NAMA ASC",
+            null
+        )
+
+        while (cursor.moveToNext()) {
+            val guru = User(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(U_ID)),
+                nis = cursor.getString(cursor.getColumnIndexOrThrow(U_NIS)),
+                password = cursor.getString(cursor.getColumnIndexOrThrow(U_PASSWORD)),
+                nama = cursor.getString(cursor.getColumnIndexOrThrow(U_NAMA)),
+                role = cursor.getString(cursor.getColumnIndexOrThrow(U_ROLE)),
+                jurusan = cursor.getString(cursor.getColumnIndexOrThrow(U_JURUSAN))
+            )
+            guruList.add(guru)
+        }
+        cursor.close()
+        return guruList
+    }
+
+    fun getGuruByJurusan(jurusan: String): List<User> {
+        val guruList = mutableListOf<User>()
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_USER WHERE $U_ROLE = 'guru' AND $U_JURUSAN = ? ORDER BY $U_NAMA ASC",
+            arrayOf(jurusan)
+        )
+
+        while (cursor.moveToNext()) {
+            val guru = User(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(U_ID)),
+                nis = cursor.getString(cursor.getColumnIndexOrThrow(U_NIS)),
+                password = cursor.getString(cursor.getColumnIndexOrThrow(U_PASSWORD)),
+                nama = cursor.getString(cursor.getColumnIndexOrThrow(U_NAMA)),
+                role = cursor.getString(cursor.getColumnIndexOrThrow(U_ROLE)),
+                jurusan = cursor.getString(cursor.getColumnIndexOrThrow(U_JURUSAN))
+            )
+            guruList.add(guru)
+        }
+        cursor.close()
+        return guruList
+    }
+
+    fun getGuruById(id: Int): User? {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_USER WHERE $U_ID = ? AND $U_ROLE = 'guru'",
+            arrayOf(id.toString())
+        )
+
+        return if (cursor.moveToFirst()) {
+            User(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(U_ID)),
+                nis = cursor.getString(cursor.getColumnIndexOrThrow(U_NIS)),
+                password = cursor.getString(cursor.getColumnIndexOrThrow(U_PASSWORD)),
+                nama = cursor.getString(cursor.getColumnIndexOrThrow(U_NAMA)),
+                role = cursor.getString(cursor.getColumnIndexOrThrow(U_ROLE)),
+                jurusan = cursor.getString(cursor.getColumnIndexOrThrow(U_JURUSAN))
+            )
+        } else {
+            null
+        }.also { cursor.close() }
+    }
+
     // Barang operations
     fun insertBarang(barang: Barang): Long {
         val db = this.writableDatabase
         val values = ContentValues().apply {
-            put(B_GAMBAR, barang.gambar)  //  Tambah field gambar
+            put(B_GAMBAR, barang.gambar)
             put(B_NAMA, barang.nama)
             put(B_LOKASI, barang.lokasi)
             put(B_JUMLAH_TOTAL, barang.jumlahTotal)
@@ -321,6 +472,8 @@ class DatabaseHelper(context: Context) :
             put(B_STATUS, barang.status)
             put(B_KATEGORI, barang.kategori)
             put(B_DESKRIPSI, barang.deskripsi)
+            put(B_GURU_ID, barang.guruId)
+            put(B_GURU_NAMA, barang.guruNama)
         }
         return db.insert(TABLE_BARANG, null, values)
     }
@@ -340,7 +493,9 @@ class DatabaseHelper(context: Context) :
                 jumlahTersedia = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TERSEDIA)),
                 status = cursor.getString(cursor.getColumnIndexOrThrow(B_STATUS)),
                 kategori = cursor.getString(cursor.getColumnIndexOrThrow(B_KATEGORI)),
-                deskripsi = cursor.getString(cursor.getColumnIndexOrThrow(B_DESKRIPSI))
+                deskripsi = cursor.getString(cursor.getColumnIndexOrThrow(B_DESKRIPSI)),
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(B_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(B_GURU_NAMA)) ?: ""
             )
             barangList.add(barang)
         }
@@ -363,7 +518,9 @@ class DatabaseHelper(context: Context) :
                 jumlahTersedia = cursor.getInt(cursor.getColumnIndexOrThrow(B_JUMLAH_TERSEDIA)),
                 status = cursor.getString(cursor.getColumnIndexOrThrow(B_STATUS)),
                 kategori = cursor.getString(cursor.getColumnIndexOrThrow(B_KATEGORI)),
-                deskripsi = cursor.getString(cursor.getColumnIndexOrThrow(B_DESKRIPSI))
+                deskripsi = cursor.getString(cursor.getColumnIndexOrThrow(B_DESKRIPSI)),
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(B_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(B_GURU_NAMA)) ?: ""
             )
         } else {
             null
@@ -499,12 +656,20 @@ class DatabaseHelper(context: Context) :
                 userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
                 barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
                 username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
-                jurusanPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
                 jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
                 tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
                 tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
                 status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
-                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN))
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
             )
             requests.add(request)
         }
@@ -527,12 +692,20 @@ class DatabaseHelper(context: Context) :
                 userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
                 barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
                 username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
-                jurusanPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
                 jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
                 tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
                 tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
                 status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
-                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN))
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
             )
             requests.add(request)
         }
@@ -547,12 +720,20 @@ class DatabaseHelper(context: Context) :
             put(P_USER_ID, request.userId)
             put(P_BARANG_NAMA, request.barangNama)
             put(P_USERNAME, request.username)
-            put(P_JURUSAN_PEMINJAM, request.jurusanPeminjam)
+            put(P_JURUSAN_PEMINJAM, request.jurisdictionPeminjam)
             put(P_JUMLAH, request.jumlah)
             put(P_TANGGAL_PINJAM, request.tanggalPinjam)
             put(P_TANGGAL_KEMBALI, request.tanggalKembali)
             put(P_STATUS, request.status)
             put(P_ALASAN, request.alasan)
+            put(P_PENANGGUNG_JAWAB, request.penanggungJawab)
+            put(P_TANGGAL_DIAMBIL, request.tanggalDiambil)
+            put(P_STATUS_DIAMBIL, request.statusDiambil)
+            put(P_ADMIN_APPROVED, if (request.adminApproved) 1 else 0)
+            put(P_GURU_APPROVED, if (request.guruApproved) 1 else 0)
+            put(P_GURU_ID, request.guruId)
+            put(P_GURU_NAMA, request.guruNama)
+            put(P_QR_CODE, request.qrCode)
         }
         return db.insert(TABLE_PINJAM, null, values)
     }
@@ -614,6 +795,309 @@ class DatabaseHelper(context: Context) :
         db.close()
 
         return result > 0
+    }
+
+    fun approveRequestWithGuru(requestId: Int, penanggungJawab: String): Boolean {
+        val db = this.writableDatabase
+        var success = false
+
+        db.beginTransaction()
+        try {
+            val cursor = db.rawQuery(
+                "SELECT $P_BARANG_ID, $P_JUMLAH, $P_STATUS FROM $TABLE_PINJAM WHERE $P_ID = ?",
+                arrayOf(requestId.toString())
+            )
+
+            if (cursor.moveToFirst()) {
+                val barangId = cursor.getInt(0)
+                val jumlahDipinjam = cursor.getInt(1)
+                val statusLama = cursor.getString(2)
+
+                if (statusLama == "pending") {
+                    val values = ContentValues().apply {
+                        put(P_STATUS, "approved")
+                        put(P_PENANGGUNG_JAWAB, penanggungJawab)
+                    }
+                    val updateResult = db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(requestId.toString()))
+
+                    if (updateResult > 0) {
+                        db.execSQL(
+                            "UPDATE $TABLE_BARANG SET $B_JUMLAH_TERSEDIA = $B_JUMLAH_TERSEDIA - ? WHERE $B_ID = ?",
+                            arrayOf(jumlahDipinjam, barangId)
+                        )
+                        db.setTransactionSuccessful()
+                        success = true
+                    }
+                }
+            }
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            db.endTransaction()
+        }
+        return success
+    }
+
+    fun updateStatusDiambil(requestId: Int, tanggalDiambil: String): Boolean {
+        val db = this.writableDatabase
+        val values = ContentValues().apply {
+            put(P_STATUS_DIAMBIL, "sudah_ambil")
+            put(P_TANGGAL_DIAMBIL, tanggalDiambil)
+            put(P_STATUS, "taken")
+        }
+        val result = db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(requestId.toString()))
+        return result > 0
+    }
+
+    fun getPinjamRequestById(id: Int): PinjamRequest? {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_PINJAM WHERE $P_ID = ?",
+            arrayOf(id.toString())
+        )
+
+        return if (cursor.moveToFirst()) {
+            PinjamRequest(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(P_ID)),
+                barangId = cursor.getInt(cursor.getColumnIndexOrThrow(P_BARANG_ID)),
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
+                barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
+                username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
+                tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
+                tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
+            )
+        } else {
+            null
+        }.also { cursor.close() }
+    }
+
+    fun getPinjamRequestsByUserId(userId: Int): List<PinjamRequest> {
+        val requests = mutableListOf<PinjamRequest>()
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_PINJAM WHERE $P_USER_ID = ? ORDER BY $P_ID DESC",
+            arrayOf(userId.toString())
+        )
+
+        while (cursor.moveToNext()) {
+            val request = PinjamRequest(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(P_ID)),
+                barangId = cursor.getInt(cursor.getColumnIndexOrThrow(P_BARANG_ID)),
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
+                barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
+                username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
+                tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
+                tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
+            )
+            requests.add(request)
+        }
+        cursor.close()
+        return requests
+    }
+
+    fun getRequestsForGuru(jurusan: String): List<PinjamRequest> {
+        val requests = mutableListOf<PinjamRequest>()
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_PINJAM WHERE $P_JURUSAN_PEMINJAM = ? ORDER BY $P_ID DESC",
+            arrayOf(jurusan)
+        )
+
+        while (cursor.moveToNext()) {
+            val request = PinjamRequest(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(P_ID)),
+                barangId = cursor.getInt(cursor.getColumnIndexOrThrow(P_BARANG_ID)),
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
+                barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
+                username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
+                tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
+                tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
+            )
+            requests.add(request)
+        }
+        cursor.close()
+        return requests
+    }
+
+    fun approveByAdminWithGuru(requestId: Int, guruId: Int, guruNama: String): Boolean {
+        val db = this.writableDatabase
+        var success = false
+
+        db.beginTransaction()
+        try {
+            val cursor = db.rawQuery(
+                "SELECT $P_BARANG_ID, $P_JUMLAH, $P_STATUS FROM $TABLE_PINJAM WHERE $P_ID = ?",
+                arrayOf(requestId.toString())
+            )
+
+            if (cursor.moveToFirst()) {
+                val barangId = cursor.getInt(0)
+                val jumlahDipinjam = cursor.getInt(1)
+                val statusLama = cursor.getString(2)
+
+                if (statusLama == "pending") {
+                    val values = ContentValues().apply {
+                        put(P_STATUS, "admin_approved")
+                        put(P_PENANGGUNG_JAWAB, guruNama)
+                        put(P_GURU_ID, guruId)
+                        put(P_GURU_NAMA, guruNama)
+                        put(P_ADMIN_APPROVED, 1)
+                    }
+                    val updateResult = db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(requestId.toString()))
+
+                    if (updateResult > 0) {
+                        db.execSQL(
+                            "UPDATE $TABLE_BARANG SET $B_JUMLAH_TERSEDIA = $B_JUMLAH_TERSEDIA - ? WHERE $B_ID = ?",
+                            arrayOf(jumlahDipinjam, barangId)
+                        )
+                        db.setTransactionSuccessful()
+                        success = true
+                    }
+                }
+            }
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            db.endTransaction()
+        }
+        return success
+    }
+
+    fun getRequestsByGuruId(guruId: Int): List<PinjamRequest> {
+        val requests = mutableListOf<PinjamRequest>()
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_PINJAM WHERE $P_GURU_ID = ? ORDER BY $P_ID DESC",
+            arrayOf(guruId.toString())
+        )
+
+        while (cursor.moveToNext()) {
+            val request = PinjamRequest(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(P_ID)),
+                barangId = cursor.getInt(cursor.getColumnIndexOrThrow(P_BARANG_ID)),
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
+                barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
+                username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
+                tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
+                tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
+            )
+            requests.add(request)
+        }
+        cursor.close()
+        return requests
+    }
+
+    fun approveByGuru(requestId: Int, guruId: Int, guruNama: String, qrCode: String): Boolean {
+        val db = this.writableDatabase
+        val values = ContentValues().apply {
+            put(P_STATUS, "guru_approved")
+            put(P_GURU_APPROVED, 1)
+            put(P_GURU_ID, guruId)
+            put(P_GURU_NAMA, guruNama)
+            put(P_QR_CODE, qrCode)
+        }
+        val result = db.update(TABLE_PINJAM, values, "$P_ID = ?", arrayOf(requestId.toString()))
+        return result > 0
+    }
+
+    fun getRequestByQrCode(qrCode: String): PinjamRequest? {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE_PINJAM WHERE $P_QR_CODE = ? LIMIT 1",
+            arrayOf(qrCode)
+        )
+
+        return if (cursor.moveToFirst()) {
+            val request = PinjamRequest(
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(P_ID)),
+                barangId = cursor.getInt(cursor.getColumnIndexOrThrow(P_BARANG_ID)),
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(P_USER_ID)),
+                barangNama = cursor.getString(cursor.getColumnIndexOrThrow(P_BARANG_NAMA)),
+                username = cursor.getString(cursor.getColumnIndexOrThrow(P_USERNAME)),
+                jurisdictionPeminjam = cursor.getString(cursor.getColumnIndexOrThrow(P_JURUSAN_PEMINJAM)),
+                jumlah = cursor.getInt(cursor.getColumnIndexOrThrow(P_JUMLAH)),
+                tanggalPinjam = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_PINJAM)),
+                tanggalKembali = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_KEMBALI)),
+                status = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS)),
+                alasan = cursor.getString(cursor.getColumnIndexOrThrow(P_ALASAN)),
+                penanggungJawab = cursor.getString(cursor.getColumnIndexOrThrow(P_PENANGGUNG_JAWAB)),
+                tanggalDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_TANGGAL_DIAMBIL)),
+                statusDiambil = cursor.getString(cursor.getColumnIndexOrThrow(P_STATUS_DIAMBIL)),
+                adminApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_ADMIN_APPROVED)) == 1,
+                guruApproved = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_APPROVED)) == 1,
+                guruId = cursor.getInt(cursor.getColumnIndexOrThrow(P_GURU_ID)),
+                guruNama = cursor.getString(cursor.getColumnIndexOrThrow(P_GURU_NAMA)),
+                qrCode = cursor.getString(cursor.getColumnIndexOrThrow(P_QR_CODE))
+            )
+            cursor.close()
+            request
+        } else {
+            cursor.close()
+            null
+        }
+    }
+
+    fun getBarangLokasi(barangId: Int): String {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT $B_LOKASI FROM $TABLE_BARANG WHERE $B_ID = ?",
+            arrayOf(barangId.toString())
+        )
+        return if (cursor.moveToFirst()) {
+            cursor.getString(0)
+        } else {
+            ""
+        }.also { cursor.close() }
     }
 
     // Statistics

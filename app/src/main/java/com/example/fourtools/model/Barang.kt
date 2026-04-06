@@ -9,5 +9,7 @@ data class Barang(
     val jumlahTersedia: Int,
     val status: String,
     val kategori: String,
-    val deskripsi: String
+    val deskripsi: String,
+    val guruId: Int = 0,
+    val guruNama: String = ""
 )

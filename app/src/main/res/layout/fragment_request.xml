@@ -34,21 +34,45 @@
             android:id="@+id/filter_pending"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#3B82F6"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
+            android:background="@drawable/bg_chip_active"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
             android:text="Pending"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
-            android:layout_marginEnd="8dp"/>
+            android:layout_marginEnd="10dp"/>
+
+        <TextView
+            android:id="@+id/filter_approved"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip_gray"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:text="Ke Guru"
+            android:textColor="#64748B"
+            android:textStyle="bold"
+            android:layout_marginEnd="10dp"/>
+
+        <TextView
+            android:id="@+id/filter_taken"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip_gray"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:text="Diambil"
+            android:textColor="#64748B"
+            android:textStyle="bold"
+            android:layout_marginEnd="10dp"/>
 
         <TextView
             android:id="@+id/filter_history"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#E2E8F0"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
+            android:background="@drawable/bg_chip_gray"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
             android:text="Riwayat"
             android:textColor="#64748B"
             android:textStyle="bold"/>
