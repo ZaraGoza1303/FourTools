@@ -1,5 +1,8 @@
 package com.example.fourtools.fragment
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -44,6 +47,20 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         }
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAddBarangBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setDimAmount(0.5f)
+        }
+        return dialog
+    }
+
     override fun onStart() {
         super.onStart()
         val dialog = dialog as? BottomSheetDialog
@@ -51,21 +68,32 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
 
         bottomSheet?.let {
             val behavior = BottomSheetBehavior.from(it)
-            it.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
+            val displayMetrics = resources.displayMetrics
+            val screenHeight = displayMetrics.heightPixels
+            val maxHeight = (screenHeight * 0.95).toInt()
+
+            // Wrap content untuk allow scroll, dengan max height 95%
+            it.layoutParams.height = maxHeight
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.peekHeight = 0
+            behavior.peekHeight = maxHeight
             behavior.isHideable = true
+            behavior.isFitToContents = true
+
+            behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                    if (slideOffset < 0) {
+                        val alpha = 1f + slideOffset
+                        dialog?.window?.setDimAmount(0.5f * alpha)
+                    }
+                }
+
+                override fun onStateChanged(bottomSheet: View, newState: Int) {
+                    if (newState == BottomSheetBehavior.STATE_HIDDEN) {
+                        dismiss()
+                    }
+                }
+            })
         }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.BottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentAddBarangBinding.inflate(inflater, container, false)
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

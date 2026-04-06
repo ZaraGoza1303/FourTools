@@ -1,5 +1,8 @@
 package com.example.fourtools.fragment
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -41,9 +44,18 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
         this.currentBarang = barang
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.BottomSheetDialogTheme)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentEditBarangBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setDimAmount(0.5f)
+        }
+        return dialog
     }
 
     override fun onStart() {
@@ -53,16 +65,32 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
 
         bottomSheet?.let {
             val behavior = BottomSheetBehavior.from(it)
-            it.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.peekHeight = 0
-            behavior.isHideable = true
-        }
-    }
+            val displayMetrics = resources.displayMetrics
+            val screenHeight = displayMetrics.heightPixels
+            val maxHeight = (screenHeight * 0.95).toInt()
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentEditBarangBinding.inflate(inflater, container, false)
-        return binding.root
+            // Wrap content untuk allow scroll, dengan max height 95%
+            it.layoutParams.height = maxHeight
+            behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            behavior.peekHeight = maxHeight
+            behavior.isHideable = true
+            behavior.isFitToContents = true
+
+            behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                    if (slideOffset < 0) {
+                        val alpha = 1f + slideOffset
+                        dialog?.window?.setDimAmount(0.5f * alpha)
+                    }
+                }
+
+                override fun onStateChanged(bottomSheet: View, newState: Int) {
+                    if (newState == BottomSheetBehavior.STATE_HIDDEN) {
+                        dismiss()
+                    }
+                }
+            })
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
-import com.example.fourtools.fragment.AdminNotificationFragment
+import com.example.fourtools.fragment.AdminStatsFragment
 import com.example.fourtools.fragment.AddBarangFragment
 import com.example.fourtools.fragment.EditBarangFragment
 import com.example.fourtools.fragment.InventoryFragment
@@ -160,8 +160,8 @@ class AdminActivity : AppCompatActivity() {
                     loadFragment(InventoryFragment())
                     true
                 }
-                R.id.nav_notifications -> {
-                    loadFragment(AdminNotificationFragment())
+                R.id.nav_stats -> {
+                    loadFragment(AdminStatsFragment())
                     true
                 }
                 R.id.nav_profile -> {
@@ -193,6 +193,14 @@ class AdminActivity : AppCompatActivity() {
                 android.R.anim.fade_out
             )
             .replace(R.id.nav_host_fragment, fragment)
+            .commit()
+    }
+
+    private fun loadFragmentWithAnim(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_right)
+            .replace(R.id.nav_host_fragment, fragment)
+            .addToBackStack(null)
             .commit()
     }
 
