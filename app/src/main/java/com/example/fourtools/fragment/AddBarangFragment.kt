@@ -70,13 +70,13 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
             val behavior = BottomSheetBehavior.from(it)
             val displayMetrics = resources.displayMetrics
             val screenHeight = displayMetrics.heightPixels
-            val maxHeight = (screenHeight * 0.95).toInt()
 
-            // Wrap content untuk allow scroll, dengan max height 95%
-            it.layoutParams.height = maxHeight
+            // Wrap content untuk allow scroll
+            it.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.peekHeight = maxHeight
+            behavior.peekHeight = screenHeight
             behavior.isHideable = true
+            behavior.isFitToContents = true
             behavior.isFitToContents = true
 
             behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
