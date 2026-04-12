@@ -90,6 +90,26 @@ class AdminActivity : AppCompatActivity() {
         barangAdapter.updateList(recentBarang)
     }
 
+    private fun setCategoryActive(activeCategory: String?) {
+        val pills = listOf(
+            Triple(binding.categoryElectronics, binding.iconElectronics, binding.labelElectronics),
+            Triple(binding.category, binding.iconSports, binding.labelSports),
+            Triple(binding.categoryLab, binding.iconLab, binding.labelLab)
+        )
+        val categories = listOf("Elektronik", "Olahraga", "Lab")
+
+        pills.forEachIndexed { index, (pill, icon, label) ->
+            val isActive = categories[index] == activeCategory
+            pill.isSelected = isActive
+            icon.imageTintList = android.content.res.ColorStateList.valueOf(
+                if (isActive) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#64748B")
+            )
+            label.setTextColor(
+                if (isActive) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#334155")
+            )
+        }
+    }
+
     private fun setupListeners() {
         // Search functionality
         binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
@@ -117,20 +137,18 @@ class AdminActivity : AppCompatActivity() {
 
         // Categories
         binding.categoryElectronics.setOnClickListener {
+            setCategoryActive("Elektronik")
             filterByCategory("Elektronik")
         }
 
-        binding.categorySports.setOnClickListener {
+        binding.category.setOnClickListener {
+            setCategoryActive("Olahraga")
             filterByCategory("Olahraga")
         }
 
         binding.categoryLab.setOnClickListener {
+            setCategoryActive("Lab")
             filterByCategory("Lab")
-        }
-
-        // See All buttons
-        binding.tvSeeAllCategories.setOnClickListener {
-            loadFragment(CategoryFragment())
         }
 
         binding.tvSeeAllItems.setOnClickListener {
@@ -482,6 +500,7 @@ class AdminActivity : AppCompatActivity() {
     private fun refreshDashboard() {
         loadStatistics()
         loadRecentBarang()
+        setCategoryActive(null)
         binding.etSearch.text?.clear()
         currentFilter = null
     }
