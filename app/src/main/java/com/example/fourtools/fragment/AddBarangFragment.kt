@@ -148,10 +148,38 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         val deskripsi = binding.etDeskripsi.text.toString().trim()
         val guruDipilih = binding.spinnerGuru.text.toString().trim()
 
-        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty() || guruDipilih.isEmpty()) {
-            Toast.makeText(context, "Lengkapi data yang kosong!", Toast.LENGTH_SHORT).show()
-            return
+        // Validasi dengan error per field
+        var isValid = true
+
+        if (nama.isEmpty()) {
+            binding.tilNamaBarang.error = "Nama harus diisi"
+            isValid = false
+        } else {
+            binding.tilNamaBarang.error = null
         }
+
+        if (jmlStr.isEmpty()) {
+            binding.tilJumlah.error = "Jumlah harus diisi"
+            isValid = false
+        } else {
+            binding.tilJumlah.error = null
+        }
+
+        if (lok.isEmpty()) {
+            binding.tilLokasi.error = "Lokasi harus diisi"
+            isValid = false
+        } else {
+            binding.tilLokasi.error = null
+        }
+
+        if (guruDipilih.isEmpty()) {
+            binding.tilGuru.error = "Guru harus dipilih"
+            isValid = false
+        } else {
+            binding.tilGuru.error = null
+        }
+
+        if (!isValid) return
 
         try {
             val jml = jmlStr.toInt()
