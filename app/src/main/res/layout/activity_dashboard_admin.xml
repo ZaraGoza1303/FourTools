@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F8FAFC">
 
-    <!-- Main Scroll Content -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -17,43 +17,54 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Header dengan Gradient Background -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="#2563EB"
                 android:orientation="vertical"
-                android:background="#3B82F6"
-                android:paddingTop="24dp"
-                android:paddingBottom="40dp"
-                android:paddingHorizontal="20dp"
-                android:elevation="4dp">
+                android:paddingHorizontal="24dp"
+                android:paddingTop="28dp"
+                android:paddingBottom="44dp">
 
-                <!-- Top Bar: Title & Notification -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Dashboard Admin"
-                        android:textSize="24sp"
-                        android:textColor="#FFFFFF"
-                        android:textStyle="bold" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Selamat Datang, Admin!"
+                            android:textColor="#BFDBFE"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Dashboard Admin"
+                            android:textColor="#FFFFFF"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <androidx.cardview.widget.CardView
                         android:id="@+id/btn_notification"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#5A9EFF"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                        app:cardBackgroundColor="#1D4ED8"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -66,43 +77,31 @@
                                 android:src="@android:drawable/ic_popup_reminder"
                                 app:tint="#FFFFFF" />
 
-                            <!-- Notification Badge -->
                             <View
-                                android:layout_width="8dp"
-                                android:layout_height="8dp"
-                                android:background="#EF4444"
-                                android:layout_marginStart="-8dp"
-                                android:layout_marginBottom="12dp" />
+                                android:layout_width="7dp"
+                                android:layout_height="7dp"
+                                android:layout_marginStart="-7dp"
+                                android:layout_marginBottom="14dp"
+                                android:background="#EF4444" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
 
-                <!-- Welcome Text -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Selamat Datang, Admin!"
-                    android:textSize="15sp"
-                    android:textColor="#DBEAFE"
-                    android:layout_marginTop="8dp" />
-
-                <!-- Stats Cards Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
                     android:layout_marginTop="24dp"
+                    android:orientation="horizontal"
                     android:weightSum="3">
 
-                    <!-- Total Items Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginEnd="6dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="6dp"
-                        app:cardBackgroundColor="#60A5FA">
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="#1D4ED8"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -110,41 +109,54 @@
                             android:orientation="vertical"
                             android:padding="16dp">
 
-                            <ImageView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                android:src="@android:drawable/ic_menu_gallery"
-                                app:tint="#FFFFFF" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardBackgroundColor="#3B82F6"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="0dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:src="@android:drawable/ic_menu_gallery"
+                                        app:tint="#FFFFFF" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
                                 android:text="Total Barang"
-                                android:textSize="11sp"
-                                android:textColor="#DBEAFE"
-                                android:layout_marginTop="8dp" />
+                                android:textColor="#BFDBFE"
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/tv_total_items"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="24"
-                                android:textSize="28sp"
                                 android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:layout_marginTop="4dp" />
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Pending Requests Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginHorizontal="6dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="6dp"
-                        app:cardBackgroundColor="#FB923C">
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="#1D4ED8"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -152,41 +164,54 @@
                             android:orientation="vertical"
                             android:padding="16dp">
 
-                            <ImageView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                android:src="@android:drawable/ic_menu_recent_history"
-                                app:tint="#FFFFFF" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardBackgroundColor="#3B82F6"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="0dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:src="@android:drawable/ic_menu_recent_history"
+                                        app:tint="#FFFFFF" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
                                 android:text="Pending"
-                                android:textSize="11sp"
-                                android:textColor="#FED7AA"
-                                android:layout_marginTop="8dp" />
+                                android:textColor="#BFDBFE"
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/tv_pending_requests"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="12"
-                                android:textSize="28sp"
                                 android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:layout_marginTop="4dp" />
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Approved Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginStart="6dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="6dp"
-                        app:cardBackgroundColor="#34D399">
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="#1D4ED8"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -194,301 +219,335 @@
                             android:orientation="vertical"
                             android:padding="16dp">
 
-                            <ImageView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                android:src="@android:drawable/ic_menu_upload"
-                                app:tint="#FFFFFF" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardBackgroundColor="#3B82F6"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="0dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:src="@android:drawable/ic_menu_upload"
+                                        app:tint="#FFFFFF" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
                                 android:text="Disetujui"
-                                android:textSize="11sp"
-                                android:textColor="#D1FAE5"
-                                android:layout_marginTop="8dp" />
+                                android:textColor="#BFDBFE"
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/tv_approved"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="36"
-                                android:textSize="28sp"
                                 android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:layout_marginTop="4dp" />
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Search Bar Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="-20dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="-22dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:paddingHorizontal="18dp">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:layout_marginEnd="14dp"
                         android:src="@android:drawable/ic_menu_search"
-                        app:tint="#94A3B8"
-                        android:layout_marginEnd="12dp" />
+                        app:tint="#CBD5E1" />
 
                     <EditText
                         android:id="@+id/et_search"
-                        android:imeOptions="actionSearch"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:hint="Cari barang..."
-                        android:textSize="15sp"
-                        android:textColorHint="#94A3B8"
-                        android:textColor="#1E293B"
                         android:background="@android:color/transparent"
+                        android:hint="Cari barang..."
+                        android:imeOptions="actionSearch"
                         android:inputType="text"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:textColor="#0F172A"
+                        android:textColorHint="#94A3B8"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="#E2E8F0" />
 
                     <ImageView
                         android:id="@+id/btn_filter"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@android:drawable/ic_menu_sort_by_size"
-                        app:tint="#3B82F6"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:clickable="true"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:src="@android:drawable/ic_menu_sort_by_size"
+                        app:tint="#475569" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Categories Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingHorizontal="24dp"
+                android:paddingTop="28dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Kategori"
-                        android:textSize="20sp"
-                        android:textColor="#1E293B"
+                        android:textColor="#0F172A"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_see_all_categories"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lihat Semua"
-                        android:textSize="13sp"
-                        android:textColor="#3B82F6"
-                        android:textStyle="bold"
                         android:clickable="true"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:text="Lihat Semua"
+                        android:textColor="#64748B"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Categories Grid -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
                     android:layout_marginTop="16dp"
+                    android:orientation="horizontal"
                     android:weightSum="3">
 
-                    <!-- Category 1: Elektronik -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/category_electronics"
                         android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
+                        android:layout_height="100dp"
                         android:layout_marginEnd="8dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#FFFFFF"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:orientation="vertical"
                             android:gravity="center"
+                            android:orientation="vertical"
                             android:padding="12dp">
 
-                            <View
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
-                                android:background="#EFF6FF" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                app:cardBackgroundColor="#DBEAFE"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp">
 
-                            <ImageView
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:src="@android:drawable/ic_menu_myplaces"
-                                app:tint="#3B82F6"
-                                android:layout_marginTop="-48dp" />
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
+                                        android:src="@android:drawable/ic_menu_myplaces"
+                                        app:tint="#2563EB" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
                                 android:text="Elektronik"
-                                android:textSize="13sp"
-                                android:textColor="#1E293B"
-                                android:textStyle="bold"
-                                android:layout_marginTop="12dp" />
+                                android:textColor="#334155"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Category 2: Olahraga -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/category_sports"
                         android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
+                        android:layout_height="100dp"
                         android:layout_marginHorizontal="4dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#FFFFFF"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:orientation="vertical"
                             android:gravity="center"
+                            android:orientation="vertical"
                             android:padding="12dp">
 
-                            <View
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
-                                android:background="#F0FDF4" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                app:cardBackgroundColor="#D1FAE5"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp">
 
-                            <ImageView
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:src="@android:drawable/ic_menu_compass"
-                                app:tint="#10B981"
-                                android:layout_marginTop="-48dp" />
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
+                                        android:src="@android:drawable/ic_menu_compass"
+                                        app:tint="#059669" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
                                 android:text="Olahraga"
-                                android:textSize="13sp"
-                                android:textColor="#1E293B"
-                                android:textStyle="bold"
-                                android:layout_marginTop="12dp" />
+                                android:textColor="#334155"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Category 3: Lab -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/category_lab"
                         android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
+                        android:layout_height="100dp"
                         android:layout_marginStart="8dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#FFFFFF"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:orientation="vertical"
                             android:gravity="center"
+                            android:orientation="vertical"
                             android:padding="12dp">
 
-                            <View
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
-                                android:background="#F5F3FF" />
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                app:cardBackgroundColor="#EDE9FE"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp">
 
-                            <ImageView
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:src="@android:drawable/ic_menu_info_details"
-                                app:tint="#8B5CF6"
-                                android:layout_marginTop="-48dp" />
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center">
+
+                                    <ImageView
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
+                                        android:src="@android:drawable/ic_menu_info_details"
+                                        app:tint="#7C3AED" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
                                 android:text="Lab"
-                                android:textSize="13sp"
-                                android:textColor="#1E293B"
-                                android:textStyle="bold"
-                                android:layout_marginTop="12dp" />
+                                android:textColor="#334155"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
 
-                <!-- Recent Items Section Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginTop="32dp"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="32dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Barang Terbaru"
-                        android:textSize="20sp"
-                        android:textColor="#1E293B"
+                        android:textColor="#0F172A"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_see_all_items"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lihat Semua"
-                        android:textSize="13sp"
-                        android:textColor="#3B82F6"
-                        android:textStyle="bold"
                         android:clickable="true"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:text="Lihat Semua"
+                        android:textColor="#64748B"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- RecyclerView untuk Barang -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_barang"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:layout_marginBottom="80dp"
+                    android:layout_marginBottom="100dp"
                     android:orientation="vertical"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Navigation Bar -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
@@ -510,18 +569,17 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph" />
 
-    <!-- Floating Action Button -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|right"
-        android:layout_marginRight="30dp"
-        android:layout_marginBottom="120dp"
+        android:layout_marginRight="24dp"
+        android:layout_marginBottom="116dp"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="#3B82F6"
-        app:tint="#FFFFFF"
-        app:elevation="8dp"
-        app:borderWidth="0dp" />
+        app:backgroundTint="#0F172A"
+        app:borderWidth="0dp"
+        app:elevation="6dp"
+        app:tint="#FFFFFF" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>          
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
