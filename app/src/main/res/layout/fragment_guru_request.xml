@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#3B82F6"
+        android:background="@drawable/bg_header_gradient"
         android:orientation="vertical"
         android:paddingTop="24dp"
         android:paddingBottom="20dp"
@@ -28,7 +28,7 @@
             android:id="@+id/tv_jurusan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Jurusan: -"
+            android:text="Jurusan:"
             android:textSize="14sp"
             android:textColor="#E0E7FF"
             android:layout_marginTop="4dp" />
@@ -54,7 +54,7 @@
                 android:text="Menunggu"
                 android:textSize="13sp"
                 android:textColor="#FFFFFF"
-                android:background="#3B82F6"
+                android:background="@drawable/bg_badge_blue"
                 android:paddingHorizontal="18dp"
                 android:paddingVertical="9dp"
                 android:layout_marginEnd="8dp" />
@@ -66,7 +66,7 @@
                 android:text="Disetujui"
                 android:textSize="13sp"
                 android:textColor="#64748B"
-                android:background="#F1F5F9"
+                android:background="@drawable/bg_badge_blue"
                 android:paddingHorizontal="18dp"
                 android:paddingVertical="9dp"
                 android:layout_marginEnd="8dp" />
@@ -78,7 +78,7 @@
                 android:text="Riwayat"
                 android:textSize="13sp"
                 android:textColor="#64748B"
-                android:background="#F1F5F9"
+                android:background="@drawable/bg_badge_blue"
                 android:paddingHorizontal="18dp"
                 android:paddingVertical="9dp" />
         </LinearLayout>

@@ -14,7 +14,7 @@
         android:paddingHorizontal="20dp"
         android:paddingTop="24dp"
         android:paddingBottom="20dp"
-        android:background="@color/primary">
+        android:background="@drawable/bg_header_gradient">
 
         <TextView
             android:layout_width="wrap_content"
@@ -98,7 +98,7 @@
                     android:layout_marginStart="8dp"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
-                    app:cardBackgroundColor="#8B5CF6">
+                    app:cardBackgroundColor="#1aab37">
 
                     <LinearLayout
                         android:layout_width="match_parent"

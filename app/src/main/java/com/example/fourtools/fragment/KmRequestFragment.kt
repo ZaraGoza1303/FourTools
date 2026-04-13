@@ -76,18 +76,22 @@ class KmRequestFragment : Fragment() {
     private fun setupRecyclerView() {
         val allBarang = dbHelper.getAllBarang()
         val lokasiMap = allBarang.associate { it.id to it.lokasi }
+        val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
         
         adapter = KmRequestAdapter(
             requestList = listOf(),
             lokasiMap = lokasiMap,
             onItemClick = { request ->
-                showRequestDetail(request)
+                val barang = dbHelper.getBarangById(request.barangId)
+                val gambar = barang?.gambar
+                val lokasi = lokasiMap[request.barangId]
+                val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambar, lokasi)
+                bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
             },
             onShowQrClick = { request ->
                 showQrModal(request)
             },
             onAmbilBarangClick = { request ->
-                // KM doesn't need to scan anymore, guru will scan
                 Toast.makeText(context, "Tunjukkan QR Code kepada Guru untuk scan", Toast.LENGTH_LONG).show()
             }
         )
@@ -181,8 +185,8 @@ class KmRequestFragment : Fragment() {
             allRequests
         } else {
             when (currentFilter) {
-                "approved" -> allRequests.filter { it.status == "admin_approved" }
-                "taken" -> allRequests.filter { it.status == "guru_approved" }
+                "approved" -> allRequests.filter { it.status == "admin_approved" || it.status == "guru_approved" }
+                "taken" -> allRequests.filter { it.status == "taken" }
                 else -> allRequests.filter { it.status == currentFilter }
             }
         }
@@ -257,38 +261,6 @@ class KmRequestFragment : Fragment() {
         } else {
             Toast.makeText(context, "Gagal mengkonfirmasi pengambilan", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun showRequestDetail(request: PinjamRequest) {
-        val lokasiAmbil = dbHelper.getBarangLokasi(request.barangId)
-        
-        val detailMessage = buildString {
-            appendLine("Barang: ${request.barangNama}")
-            appendLine("Jumlah: ${request.jumlah} Unit")
-            appendLine("Tanggal Pinjam: ${request.tanggalPinjam}")
-            appendLine("Tanggal Kembali: ${request.tanggalKembali}")
-            appendLine("Status: ${request.status}")
-            appendLine("Alasan: ${request.alasan}")
-            
-            if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
-                appendLine("")
-                appendLine("=== Info Pengambilan ===")
-                appendLine("Lokasi Ambil: $lokasiAmbil")
-                if (request.penanggungJawab.isNotEmpty()) {
-                    appendLine("Penanggung Jawab: ${request.penanggungJawab}")
-                }
-                if (request.statusDiambil == "sudah_ambil" && request.tanggalDiambil.isNotEmpty()) {
-                    appendLine("Tanggal Diambil: ${request.tanggalDiambil}")
-                }
-            }
-        }
-
-        android.app.AlertDialog.Builder(context)
-            .setTitle("Detail Permintaan")
-            .setMessage(detailMessage)
-            .setPositiveButton("Tutup", null)
-            .create()
-            .show()
     }
 
     override fun onResume() {
