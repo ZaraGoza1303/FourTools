@@ -4,6 +4,13 @@
 
     </style>
 
+    <!-- Splash Screen Theme -->
+    <style name="Theme.FourTools.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@drawable/fourtools_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.FourTools</item>
+    </style>
+
     <style name="CircleImage">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
