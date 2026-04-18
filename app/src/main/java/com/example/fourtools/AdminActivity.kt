@@ -17,6 +17,7 @@ import com.example.fourtools.fragment.AddBarangFragment
 import com.example.fourtools.fragment.EditBarangFragment
 import com.example.fourtools.fragment.InventoryFragment
 import com.example.fourtools.fragment.CategoryFragment
+import com.example.fourtools.fragment.SearchFragment
 import com.example.fourtools.model.Barang
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.DatabaseHelper
@@ -86,7 +87,7 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun loadRecentBarang() {
-        val recentBarang = dbHelper.getAllBarang().take(10)
+        val recentBarang = dbHelper.getAllBarang().take(5)
         barangAdapter.updateList(recentBarang)
     }
 
@@ -111,24 +112,15 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Search functionality
-        binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
-                performSearch()
-                true
-            } else {
-                false
-            }
+        // Search - click to open SearchFragment
+        binding.etSearch.setOnClickListener {
+            loadSearchFragment()
         }
-
-        //Real Time Search
-        binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) {
-                performSearch()
-            }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
+        
+        // Also open on focus (more responsive)
+        binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) loadSearchFragment()
+        }
 
         // Filter button
         binding.btnFilter.setOnClickListener {
@@ -218,6 +210,15 @@ class AdminActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_right)
             .replace(R.id.nav_host_fragment, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    private fun loadSearchFragment() {
+        val searchFragment = SearchFragment()
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_right)
+            .replace(R.id.nav_host_fragment, searchFragment)
             .addToBackStack(null)
             .commit()
     }
