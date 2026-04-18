@@ -92,19 +92,16 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun setCategoryActive(activeCategory: String?) {
-        val pills = listOf(
-            Triple(binding.categoryElectronics, binding.iconElectronics, binding.labelElectronics),
-            Triple(binding.category, binding.iconSports, binding.labelSports),
-            Triple(binding.categoryLab, binding.iconLab, binding.labelLab)
+        val categories = listOf(
+            Pair(binding.categoryElectronics, binding.labelElectronics),
+            Pair(binding.categorySports, binding.labelSports),
+            Pair(binding.categoryLab, binding.labelLab)
         )
-        val categories = listOf("Elektronik", "Olahraga", "Lab")
+        val categoryNames = listOf("Elektronik", "Olahraga", "Lab")
 
-        pills.forEachIndexed { index, (pill, icon, label) ->
-            val isActive = categories[index] == activeCategory
+        categories.forEachIndexed { index, (pill, label) ->
+            val isActive = categoryNames[index] == activeCategory
             pill.isSelected = isActive
-            icon.imageTintList = android.content.res.ColorStateList.valueOf(
-                if (isActive) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#64748B")
-            )
             label.setTextColor(
                 if (isActive) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#334155")
             )
@@ -133,7 +130,7 @@ class AdminActivity : AppCompatActivity() {
             filterByCategory("Elektronik")
         }
 
-        binding.category.setOnClickListener {
+        binding.categorySports.setOnClickListener {
             setCategoryActive("Olahraga")
             filterByCategory("Olahraga")
         }

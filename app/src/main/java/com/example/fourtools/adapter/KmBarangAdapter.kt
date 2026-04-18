@@ -21,11 +21,10 @@ class KmBarangAdapter(
 ) : RecyclerView.Adapter<KmBarangAdapter.BarangViewHolder>() {
 
     inner class BarangViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val cardIcon: CardView = itemView.findViewById(R.id.card_icon)
         val ivIcon: ImageView = itemView.findViewById(R.id.iv_barang_icon)
         val tvNama: TextView = itemView.findViewById(R.id.tv_nama_barang)
+        val tvStatus: TextView = itemView.findViewById(R.id.tv_status)
         val tvKategori: TextView = itemView.findViewById(R.id.tv_kategori)
-        val tvLokasi: TextView = itemView.findViewById(R.id.tv_lokasi)
         val tvStok: TextView = itemView.findViewById(R.id.tv_stok_count)
         val progressStok: ProgressBar = itemView.findViewById(R.id.progress_stok)
         val btnBorrow: CardView = itemView.findViewById(R.id.btn_borrow)
@@ -33,46 +32,46 @@ class KmBarangAdapter(
         fun bind(barang: Barang) {
             tvNama.text = barang.nama
             tvKategori.text = barang.kategori
-            tvLokasi.text = barang.lokasi
-            tvStok.text = "${barang.jumlahTersedia}/${barang.jumlahTotal} Unit"
 
-            // Progress bar logic
             val percentage = if (barang.jumlahTotal > 0) {
                 (barang.jumlahTersedia.toFloat() / barang.jumlahTotal.toFloat() * 100).toInt()
             } else {
                 0
             }
+
+            tvStok.text = "${barang.jumlahTersedia}/${barang.jumlahTotal}"
             progressStok.progress = percentage
 
-            // Change progress bar color based on stock
             if (percentage < 20) {
                 progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
             } else {
                 progressStok.progressTintList = ColorStateList.valueOf(Color.parseColor("#3B82F6"))
             }
 
-            // Load image
+            if (barang.jumlahTersedia > 0) {
+                tvStatus.text = "IN STOCK"
+                tvStatus.setTextColor(Color.parseColor("#16A34A"))
+                tvStatus.setBackgroundResource(R.drawable.bg_badge_green)
+            } else {
+                tvStatus.text = "OUT OF STOCK"
+                tvStatus.setTextColor(Color.parseColor("#EF4444"))
+                tvStatus.setBackgroundResource(R.drawable.bg_badge_red)
+            }
+
             val gambarFileName = barang.gambar
-
             if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null" && gambarFileName != "") {
-                val bitmap = ImageHelper.loadImageFromInternalStorage(
-                    itemView.context,
-                    gambarFileName
-                )
-
+                val bitmap = ImageHelper.loadImageFromInternalStorage(itemView.context, gambarFileName)
                 if (bitmap != null) {
                     ivIcon.setImageBitmap(bitmap)
                     ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
                     ivIcon.clearColorFilter()
-                    cardIcon.setCardBackgroundColor(Color.WHITE)
                 } else {
-                    setDefaultIcon(barang.kategori)
+                    setDefaultImage(barang.kategori)
                 }
             } else {
-                setDefaultIcon(barang.kategori)
+                setDefaultImage(barang.kategori)
             }
 
-            // Disable borrow button if stock is 0
             if (barang.jumlahTersedia <= 0) {
                 btnBorrow.isEnabled = false
                 btnBorrow.alpha = 0.5f
@@ -81,16 +80,15 @@ class KmBarangAdapter(
                 btnBorrow.alpha = 1.0f
             }
 
-            // Click listeners
             itemView.setOnClickListener { onItemClick(barang) }
-            btnBorrow.setOnClickListener { 
+            btnBorrow.setOnClickListener {
                 if (barang.jumlahTersedia > 0) {
-                    onBorrowClick(barang) 
+                    onBorrowClick(barang)
                 }
             }
         }
 
-        private fun setDefaultIcon(kategori: String) {
+        private fun setDefaultImage(kategori: String) {
             val iconRes = when (kategori) {
                 "Elektronik" -> android.R.drawable.ic_menu_myplaces
                 "Olahraga" -> android.R.drawable.ic_menu_compass
@@ -105,17 +103,9 @@ class KmBarangAdapter(
                 else -> Color.parseColor("#64748B")
             }
 
-            val bgColor = when (kategori) {
-                "Elektronik" -> Color.parseColor("#EFF6FF")
-                "Olahraga" -> Color.parseColor("#F0FDF4")
-                "Lab" -> Color.parseColor("#F5F3FF")
-                else -> Color.parseColor("#F1F5F9")
-            }
-
             ivIcon.setImageResource(iconRes)
             ivIcon.setColorFilter(iconColor)
             ivIcon.scaleType = ImageView.ScaleType.FIT_CENTER
-            cardIcon.setCardBackgroundColor(bgColor)
         }
     }
 

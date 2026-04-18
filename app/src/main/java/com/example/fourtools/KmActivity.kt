@@ -13,6 +13,7 @@ import com.example.fourtools.fragment.KmRequestFragment
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.adapter.KmBarangAdapter
 import com.example.fourtools.fragment.FormPinjamFragment
+import com.example.fourtools.fragment.SearchFragment
 import com.example.fourtools.util.DatabaseHelper
 
 class KmActivity : AppCompatActivity() {
@@ -39,6 +40,38 @@ class KmActivity : AppCompatActivity() {
     private fun setupUI() {
         window.statusBarColor = getColor(R.color.primary)
         setupRecentItemsRecyclerView()
+        setCategoryActive(null)
+    }
+
+    private fun setCategoryActive(activeCategory: String?) {
+        val categoryMap = listOf(
+            Pair(binding.categoryAll, "Semua"),
+            Pair(binding.categoryElectronics, "Elektronik"),
+            Pair(binding.categorySports, "Olahraga"),
+            Pair(binding.categoryLab, "Lab")
+        )
+
+        categoryMap.forEach { (cardView, categoryName) ->
+            val isActive = (categoryName == activeCategory) || (activeCategory == null && categoryName == "Semua")
+            
+            if (isActive) {
+                cardView.setCardBackgroundColor(0xFF3B82F6.toInt())
+            } else {
+                cardView.setCardBackgroundColor(0xFFFFFFFF.toInt())
+            }
+            
+            val textView = cardView.getChildAt(0) as? android.widget.TextView
+            textView?.setTextColor(if (isActive) 0xFFFFFFFF.toInt() else 0xFF64748B.toInt())
+        }
+    }
+
+    private fun openSearchFragment() {
+        val searchFragment = SearchFragment.newInstance(isKmMode = true)
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_right)
+            .replace(R.id.nav_host_fragment_ketua, searchFragment)
+            .addToBackStack(null)
+            .commit()
     }
 
     private fun setupRecentItemsRecyclerView() {
@@ -87,31 +120,38 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
-                performSearch()
-                true
-            } else {
-                false
-            }
+        binding.etSearch.setOnClickListener {
+            openSearchFragment()
         }
 
-        binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) { performSearch() }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
+        binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                openSearchFragment()
+            }
+        }
 
         binding.btnFilter.setOnClickListener { }
 
         binding.categoryAll.setOnClickListener {
             binding.etSearch.text?.clear()
+            setCategoryActive(null)
             loadRecentItems()
         }
 
-        binding.categoryElectronics.setOnClickListener { filterByCategory("Elektronik") }
-        binding.categorySports.setOnClickListener { filterByCategory("Olahraga") }
-        binding.categoryLab.setOnClickListener { filterByCategory("Lab") }
+        binding.categoryElectronics.setOnClickListener {
+            setCategoryActive("Elektronik")
+            filterByCategory("Elektronik")
+        }
+
+        binding.categorySports.setOnClickListener {
+            setCategoryActive("Olahraga")
+            filterByCategory("Olahraga")
+        }
+
+        binding.categoryLab.setOnClickListener {
+            setCategoryActive("Lab")
+            filterByCategory("Lab")
+        }
 
         binding.tvSeeAll.setOnClickListener {
             loadFragment(KmInventoryFragment.newInstance(null))

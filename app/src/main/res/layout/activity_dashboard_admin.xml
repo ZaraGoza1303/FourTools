@@ -54,8 +54,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Selamat Datang,"
-                        android:textColor="#94A3B8"
-                        android:textSize="12sp" />
+                        android:textColor="#788492"
+                        android:textSize="12sp"
+                        android:fontFamily="@font/inter_18pt_bold"/>
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -63,7 +64,8 @@
                         android:text="Dashboard Admin"
                         android:textColor="#0F172A"
                         android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:fontFamily="@font/inter_24pt_black"/>
                 </LinearLayout>
 
                 <androidx.cardview.widget.CardView
@@ -128,7 +130,8 @@
                         android:text="Inventory Overview"
                         android:textColor="#FFFFFF"
                         android:textSize="24sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:fontFamily="@font/inter_24pt_black"/>
 
                     <!-- Search Bar embedded in hero -->
                     <LinearLayout
@@ -195,9 +198,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="TOTAL"
-                        android:textColor="#6f7987"
+                        android:textColor="#515C64"
                         android:textSize="10sp"
-                        android:letterSpacing="0.1" />
+                        android:letterSpacing="0.1"
+                        android:fontFamily="@font/inter_18pt_medium" />
 
                     <TextView
                         android:id="@+id/tv_total_items"
@@ -207,7 +211,8 @@
                         android:text="24"
                         android:textColor="#2563EB"
                         android:textSize="28sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:fontFamily="@font/inter_24pt_black"/>
                 </LinearLayout>
 
                 <LinearLayout
@@ -223,9 +228,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="PENDING"
-                        android:textColor="#6f7987"
+                        android:textColor="#515C64"
                         android:textSize="10sp"
-                        android:letterSpacing="0.1" />
+                        android:letterSpacing="0.1"
+                        android:fontFamily="@font/inter_18pt_medium"/>
 
                     <TextView
                         android:id="@+id/tv_pending_requests"
@@ -235,7 +241,8 @@
                         android:text="12"
                         android:textColor="#0F172A"
                         android:textSize="28sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        fontfamily="@font/inter_24pt_black"/>
                 </LinearLayout>
 
                 <LinearLayout
@@ -251,9 +258,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="APPROVED"
-                        android:textColor="#6f7987"
+                        android:textColor="#515C64"
                         android:textSize="10sp"
-                        android:letterSpacing="0.1" />
+                        android:letterSpacing="0.1"
+                        android:fontFamily="@font/inter_18pt_medium"/>
 
                     <TextView
                         android:id="@+id/tv_approved"
@@ -263,7 +271,8 @@
                         android:text="36"
                         android:textColor="#60f05b"
                         android:textSize="28sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:fontFamily="@font/inter_24pt_black"/>
                 </LinearLayout>
             </LinearLayout>
 
@@ -283,7 +292,8 @@
                     android:text="Kategori"
                     android:textColor="#0F172A"
                     android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    fontfamily="@font/inter_18pt_bold"/>
 
                 <TextView
                     android:id="@+id/tv_see_all_categories"
@@ -323,14 +333,6 @@
                         android:orientation="horizontal"
                         android:paddingHorizontal="18dp">
 
-                        <ImageView
-                            android:id="@+id/icon_electronics"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginEnd="6dp"
-                            android:src="@android:drawable/ic_menu_gallery"
-                            app:tint="#64748B" />
-
                         <TextView
                             android:id="@+id/label_electronics"
                             android:layout_width="wrap_content"
@@ -341,7 +343,7 @@
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/category"
+                        android:id="@+id/categorySports"
                         android:layout_width="wrap_content"
                         android:layout_height="42dp"
                         android:layout_marginEnd="10dp"
@@ -352,14 +354,6 @@
                         android:gravity="center"
                         android:orientation="horizontal"
                         android:paddingHorizontal="18dp">
-
-                        <ImageView
-                            android:id="@+id/icon_sports"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginEnd="6dp"
-                            android:src="@android:drawable/ic_menu_compass"
-                            app:tint="#64748B" />
 
                         <TextView
                             android:id="@+id/label_sports"
@@ -381,14 +375,6 @@
                         android:gravity="center"
                         android:orientation="horizontal"
                         android:paddingHorizontal="18dp">
-
-                        <ImageView
-                            android:id="@+id/icon_lab"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginEnd="6dp"
-                            android:src="@android:drawable/ic_menu_info_details"
-                            app:tint="#64748B" />
 
                         <TextView
                             android:id="@+id/label_lab"
@@ -417,7 +403,8 @@
                     android:text="Barang Terbaru"
                     android:textColor="#0F172A"
                     android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    fontfamily="@font/inter_18pt_bold"/>
 
                 <TextView
                     android:id="@+id/tv_see_all_items"

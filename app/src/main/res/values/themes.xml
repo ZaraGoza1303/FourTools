@@ -1,4 +1,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Inter Font Styles -->
+    <style name="InterFont" parent="android:Widget.TextView">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="InterFont.Bold" parent="InterFont">
+        <item name="android:fontWeight">700</item>
+    </style>
+
+    <style name="InterFont.SemiBold" parent="InterFont">
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <style name="InterFont.Medium" parent="InterFont">
+        <item name="android:fontWeight">500</item>
+    </style>
+
     <!-- Base application theme. -->
     <style name="Base.Theme.FourTools" parent="Theme.Material3.DayNight.NoActionBar">
 
@@ -14,6 +32,11 @@
     <style name="CircleImage">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="RoundedImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
     <style name="ProfileMenuItem">

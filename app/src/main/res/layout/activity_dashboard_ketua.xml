@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:background="#FFFFFF">
 
-    <!-- Main Content -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -16,252 +15,247 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Simple Header -->
+            <!-- ========== HEADER ========== -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="20dp"
                 android:background="#FFFFFF">
 
-                <!-- Profile Row -->
+                <!-- Greeting Row: teks kiri, avatar kanan -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <!-- Avatar -->
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        app:cardCornerRadius="26dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#3B82F6">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="center"
-                            android:src="@android:drawable/ic_menu_manage"
-                            app:tint="#FFFFFF" />
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Greeting -->
+                    <!-- Greeting text -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
+                        android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Halo, Ketua Kelas"
-                            android:textSize="14sp"
-                            android:textColor="#64748B" />
+                            android:textSize="24sp"
+                            android:textColor="#1E293B"
+                            android:fontFamily="@font/inter_28pt_black"
+                             />
 
                         <TextView
                             android:id="@+id/tv_class_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="XI RPL 1"
-                            android:textSize="20sp"
-                            android:textColor="#1E293B"
-                            android:textStyle="bold"
-                            android:layout_marginTop="2dp" />
+                            android:textSize="14sp"
+                            android:textColor="#64748B"
+                            android:fontFamily="@font/inter"
+                            android:fontWeight="500"
+                            android:layout_marginTop="4dp" />
                     </LinearLayout>
 
-                    <!-- Notification Bell -->
+                    <!-- Avatar bulat kanan -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/btn_notification"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        app:cardCornerRadius="23dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        app:cardCornerRadius="24dp"
                         app:cardElevation="0dp"
-                        app:cardBackgroundColor="#F1F5F9"
+                        app:cardBackgroundColor="#3B82F6"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless">
 
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent">
-
-                            <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:layout_gravity="center"
-                                android:src="@android:drawable/ic_popup_reminder"
-                                app:tint="#64748B" />
-
-                            <!-- Badge -->
-                            <View
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="end|top"
-                                android:layout_marginTop="10dp"
-                                android:layout_marginEnd="10dp"
-                                android:background="#EF4444" />
-                        </FrameLayout>
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_profile"
+                            app:tint="#FFFFFF" />
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
 
-                <!-- Quick Stats - Horizontal Scroll -->
-                <HorizontalScrollView
+                <!-- ========== STAT CARDS ========== -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:scrollbars="none">
+                    android:orientation="horizontal"
+                    android:layout_marginTop="24dp">
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
+                    <!-- Card: Dipinjam -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#F8FAFC">
 
-                        <!-- Stat Card 1: Active -->
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="160dp"
-                            android:layout_height="90dp"
-                            android:layout_marginEnd="12dp"
-                            app:cardCornerRadius="20dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#DBEAFE">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="14dp">
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:orientation="vertical"
-                                android:padding="16dp">
+                            <!-- Icon bulat biru -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardCornerRadius="18dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#DBEAFE">
 
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@android:drawable/ic_menu_today"
+                                    app:tint="#3B82F6" />
+                            </androidx.cardview.widget.CardView>
 
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        android:text="Dipinjam"
-                                        android:textSize="13sp"
-                                        android:textColor="#1E40AF" />
+                            <TextView
+                                android:id="@+id/tv_active_count"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="12"
+                                android:textSize="28sp"
+                                android:textColor="#1E293B"
+                                android:fontFamily="@font/inter_28pt_black"
+                                android:fontWeight="700"
+                                android:layout_marginTop="8dp" />
 
-                                    <View
-                                        android:layout_width="8dp"
-                                        android:layout_height="8dp"
-                                        android:background="#3B82F6" />
-                                </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="DIPINJAM"
+                                android:textSize="11sp"
+                                android:textColor="#788492"
+                                android:fontFamily="@font/inter_18pt_bold"
+                                android:letterSpacing="0.06"
+                                android:layout_marginTop="4dp" />
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
 
-                                <TextView
-                                    android:id="@+id/tv_active_count"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="3"
-                                    android:textSize="32sp"
-                                    android:textColor="#1E40AF"
-                                    android:textStyle="bold"
-                                    android:layout_marginTop="8dp" />
-                            </LinearLayout>
-                        </androidx.cardview.widget.CardView>
+                    <!-- Card: Pending -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#F8FAFC">
 
-                        <!-- Stat Card 2: Pending -->
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="160dp"
-                            android:layout_height="90dp"
-                            android:layout_marginEnd="12dp"
-                            app:cardCornerRadius="20dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#FEF3C7">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="14dp">
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:orientation="vertical"
-                                android:padding="16dp">
+                            <!-- Icon bulat oranye -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardCornerRadius="18dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#DBEAFE">
 
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@android:drawable/ic_menu_recent_history"
+                                    app:tint="#3B82F6" />
+                            </androidx.cardview.widget.CardView>
 
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        android:text="Pending"
-                                        android:textSize="13sp"
-                                        android:textColor="#92400E" />
+                            <TextView
+                                android:id="@+id/tv_pending_count"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="5"
+                                android:textSize="28sp"
+                                android:textColor="#1E293B"
+                                android:fontFamily="@font/inter_28pt_black"
+                                android:fontWeight="700"
+                                android:layout_marginTop="8dp" />
 
-                                    <View
-                                        android:layout_width="8dp"
-                                        android:layout_height="8dp"
-                                        android:background="#F59E0B" />
-                                </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PENDING"
+                                android:textSize="11sp"
+                                android:textColor="#788492"
+                                android:fontFamily="@font/inter_28pt_semibold"
+                                android:fontWeight="600"
+                                android:letterSpacing="0.06"
+                                android:layout_marginTop="4dp" />
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
 
-                                <TextView
-                                    android:id="@+id/tv_pending_count"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="1"
-                                    android:textSize="32sp"
-                                    android:textColor="#92400E"
-                                    android:textStyle="bold"
-                                    android:layout_marginTop="8dp" />
-                            </LinearLayout>
-                        </androidx.cardview.widget.CardView>
+                    <!-- Card: Tersedia -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#F8FAFC">
 
-                        <!-- Stat Card 3: History -->
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="160dp"
-                            android:layout_height="90dp"
-                            app:cardCornerRadius="20dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="#D1FAE5">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="14dp">
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:orientation="vertical"
-                                android:padding="16dp">
+                            <!-- Icon bulat biru muda -->
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                app:cardCornerRadius="18dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#E0F2FE">
 
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_inventory"
+                                    app:tint="#3B82F6" />
+                            </androidx.cardview.widget.CardView>
 
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        android:text="Riwayat"
-                                        android:textSize="13sp"
-                                        android:textColor="#065F46" />
+                            <TextView
+                                android:id="@+id/tv_history_count"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="45"
+                                android:textSize="28sp"
+                                android:textColor="#1E293B"
+                                android:fontFamily="@font/inter_28pt_black"
+                                android:fontWeight="700"
+                                android:layout_marginTop="8dp" />
 
-                                    <View
-                                        android:layout_width="8dp"
-                                        android:layout_height="8dp"
-                                        android:background="#10B981" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:id="@+id/tv_history_count"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="12"
-                                    android:textSize="32sp"
-                                    android:textColor="#065F46"
-                                    android:textStyle="bold"
-                                    android:layout_marginTop="8dp" />
-                            </LinearLayout>
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
-                </HorizontalScrollView>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TERSEDIA"
+                                android:textSize="11sp"
+                                android:textColor="#788492"
+                                android:fontFamily="@font/inter_28pt_semibold"
+                                android:fontWeight="600"
+                                android:letterSpacing="0.06"
+                                android:layout_marginTop="4dp" />
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
             </LinearLayout>
+            <!-- ========== END HEADER ========== -->
 
             <!-- Search Section -->
             <LinearLayout
@@ -301,6 +295,8 @@
                             android:textSize="14sp"
                             android:textColorHint="#94A3B8"
                             android:textColor="#1E293B"
+                            android:fontFamily="@font/inter"
+                            android:fontWeight="400"
                             android:background="@android:color/transparent"
                             android:inputType="text"
                             android:maxLines="1" />
@@ -322,7 +318,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#F8FAFC"
+                android:background="#FFFFFF"
                 android:paddingTop="20dp"
                 android:paddingBottom="16dp">
 
@@ -333,9 +329,9 @@
                     android:text="Kategori"
                     android:textSize="18sp"
                     android:textColor="#1E293B"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/inter_18pt_bold"
+                    android:fontWeight="700" />
 
-                <!-- Categories Horizontal Scroll — TASK 3: Hapus semua icon/ImageView -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -348,7 +344,6 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <!-- Category: All -->
                         <androidx.cardview.widget.CardView
                             android:id="@+id/category_all"
                             android:layout_width="wrap_content"
@@ -367,12 +362,12 @@
                                 android:text="Semua"
                                 android:textSize="14sp"
                                 android:textColor="#FFFFFF"
-                                android:textStyle="bold"
+                                android:fontFamily="@font/inter_18pt_medium"
+                                android:fontWeight="600"
                                 android:paddingHorizontal="20dp"
                                 android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
-                        <!-- Category: Electronics -->
                         <androidx.cardview.widget.CardView
                             android:id="@+id/category_electronics"
                             android:layout_width="wrap_content"
@@ -391,11 +386,12 @@
                                 android:text="Elektronik"
                                 android:textSize="14sp"
                                 android:textColor="#64748B"
+                                android:fontFamily="@font/inter"
+                                android:fontWeight="500"
                                 android:paddingHorizontal="20dp"
                                 android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
-                        <!-- Category: Sports -->
                         <androidx.cardview.widget.CardView
                             android:id="@+id/category_sports"
                             android:layout_width="wrap_content"
@@ -414,11 +410,12 @@
                                 android:text="Olahraga"
                                 android:textSize="14sp"
                                 android:textColor="#64748B"
+                                android:fontFamily="@font/inter"
+                                android:fontWeight="500"
                                 android:paddingHorizontal="20dp"
                                 android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
 
-                        <!-- Category: Lab -->
                         <androidx.cardview.widget.CardView
                             android:id="@+id/category_lab"
                             android:layout_width="wrap_content"
@@ -437,6 +434,8 @@
                                 android:text="Lab"
                                 android:textSize="14sp"
                                 android:textColor="#64748B"
+                                android:fontFamily="@font/inter"
+                                android:fontWeight="500"
                                 android:paddingHorizontal="20dp"
                                 android:paddingVertical="12dp" />
                         </androidx.cardview.widget.CardView>
@@ -465,7 +464,8 @@
                         android:text="Barang Tersedia"
                         android:textSize="18sp"
                         android:textColor="#1E293B"
-                        android:textStyle="bold" />
+                        android:fontFamily="@font/inter_18pt_bold"
+                        android:fontWeight="700" />
 
                     <TextView
                         android:id="@+id/tv_see_all"
@@ -474,12 +474,12 @@
                         android:text="Lihat Semua →"
                         android:textSize="13sp"
                         android:textColor="#3B82F6"
-                        android:textStyle="bold"
+                        android:fontFamily="@font/inter"
+                        android:fontWeight="600"
                         android:clickable="true"
                         android:focusable="true" />
                 </LinearLayout>
 
-                <!-- RecyclerView for Recent Items -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_recent_items"
                     android:layout_width="match_parent"
@@ -489,7 +489,6 @@
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="false" />
 
-                <!-- Empty State -->
                 <LinearLayout
                     android:id="@+id/empty_state_dashboard"
                     android:layout_width="match_parent"
@@ -512,13 +511,14 @@
                         android:text="Belum ada barang"
                         android:textSize="14sp"
                         android:textColor="#64748B"
+                        android:fontFamily="@font/inter"
+                        android:fontWeight="400"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Fragment Container -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment_ketua"
         android:layout_width="match_parent"
@@ -527,7 +527,6 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph" />
 
-    <!-- Bottom Navigation -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation_ketua"
         android:layout_width="match_parent"
