@@ -74,7 +74,6 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
             behavior.peekHeight = maxHeight
             behavior.isHideable = true
-            behavior.isFitToContents = true
 
             behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
                 override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -117,6 +116,15 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
         binding.spinnerGuru.setAdapter(adapter)
         
+        // Set nilai awal dari currentBarang di sini, setelah adapter ready
+        currentBarang?.let { barang ->
+            if (!barang.guruNama.isNullOrEmpty()) {
+                binding.spinnerGuru.setText(barang.guruNama, false)
+            }
+            selectedGuruId = barang.guruId
+            selectedGuruNama = barang.guruNama ?: ""
+        }
+        
         binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
             val selectedGuru = guruList[position]
             selectedGuruId = selectedGuru.id
@@ -131,13 +139,6 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
             binding.etLokasi.setText(barang.lokasi)
             binding.etDeskripsi.setText(barang.deskripsi)
             binding.spinnerKategori.setText(barang.kategori, false)
-            
-            // Set current guru
-            selectedGuruId = barang.guruId
-            selectedGuruNama = barang.guruNama
-            if (barang.guruNama.isNotEmpty()) {
-                binding.spinnerGuru.setText(barang.guruNama, false)
-            }
 
             // Jika ada gambar, tampilkan preview-nya
             if (!barang.gambar.isNullOrEmpty()) {
@@ -168,6 +169,13 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
             return
         }
 
+        // Cari guru dari list berdasarkan teks yang ada di box
+        val guruObject = guruList.find { it.nama == guruDipilih }
+        
+        // Gunakan ID dari guru yang ditemukan, atau tetap gunakan yang lama
+        val finalGuruId = guruObject?.id ?: selectedGuruId
+        val finalGuruNama = guruObject?.nama ?: selectedGuruNama
+
         try {
             val jml = jmlStr.toInt()
             var status = "Tersedia"
@@ -190,8 +198,8 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
                 kategori = kategori,
                 deskripsi = deskripsi,
                 gambar = newImageFileName ?: currentBarang?.gambar,
-                guruId = selectedGuruId,
-                guruNama = selectedGuruNama
+                guruId = finalGuruId,
+                guruNama = finalGuruNama
             )
 
             if (updatedBarang != null && dbHelper.updateBarang(updatedBarang)) {

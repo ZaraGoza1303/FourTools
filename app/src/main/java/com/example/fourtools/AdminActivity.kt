@@ -72,8 +72,17 @@ class AdminActivity : AppCompatActivity() {
         binding.rvBarang.layoutManager = LinearLayoutManager(this)
     }
 
+    @Suppress("DEPRECATION")
     private fun setupUI() {
-        window.statusBarColor = getColor(R.color.primary)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        )
     }
 
     private fun loadStatistics() {

@@ -39,17 +39,17 @@
 
         <activity
             android:name=".AdminActivity"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="adjustPan|stateHidden"
             android:exported="false" />
 
         <activity
             android:name=".KmActivity"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="adjustPan|stateHidden"
             android:exported="false" />
 
         <activity
             android:name=".GuruActivity"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="adjustPan|stateHidden"
             android:exported="false" />
 
     </application>

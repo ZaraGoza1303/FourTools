@@ -69,6 +69,9 @@ class GuruRequestFragment : Fragment() {
             },
             onReturnClick = { request ->
                 handleReturn(request)
+            },
+            onItemClick = { request ->
+                showRequestDetail(request)
             }
         )
         
@@ -177,6 +180,15 @@ class GuruRequestFragment : Fragment() {
         } else {
             Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun showRequestDetail(request: PinjamRequest) {
+        val barang = dbHelper.getBarangById(request.barangId)
+        val gambar = barang?.gambar
+        val lokasi = barang?.lokasi
+
+        val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambar, lokasi)
+        bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
     }
 
     override fun onResume() {

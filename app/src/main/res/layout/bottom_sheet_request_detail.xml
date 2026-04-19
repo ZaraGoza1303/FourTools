@@ -29,17 +29,18 @@
         <!-- Icon -->
         <androidx.cardview.widget.CardView
             android:id="@+id/card_icon_detail"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="#EFF6FF">
 
             <ImageView
                 android:id="@+id/iv_barang_icon_detail"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:layout_gravity="center"
+                android:scaleType="centerCrop"
                 android:src="@android:drawable/ic_menu_myplaces" />
         </androidx.cardview.widget.CardView>
 
@@ -98,6 +99,86 @@
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="16dp">
+
+        <!-- Peminjam -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="130dp"
+                android:layout_height="wrap_content"
+                android:text="Peminjam"
+                android:textSize="13sp"
+                android:textColor="#94A3B8" />
+
+            <TextView
+                android:id="@+id/tv_detail_peminjam"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="-"
+                android:textSize="13sp"
+                android:textColor="#1E293B"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Jurusan -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="130dp"
+                android:layout_height="wrap_content"
+                android:text="Jurusan"
+                android:textSize="13sp"
+                android:textColor="#94A3B8" />
+
+            <TextView
+                android:id="@+id/tv_detail_jurusan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="-"
+                android:textSize="13sp"
+                android:textColor="#1E293B"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Guru Penanggung Jawab -->
+        <LinearLayout
+            android:id="@+id/layout_guru"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="130dp"
+                android:layout_height="wrap_content"
+                android:text="Guru"
+                android:textSize="13sp"
+                android:textColor="#94A3B8" />
+
+            <TextView
+                android:id="@+id/tv_detail_guru"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="-"
+                android:textSize="13sp"
+                android:textColor="#1E293B"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <!-- Tanggal Pinjam - Kembali -->
         <LinearLayout

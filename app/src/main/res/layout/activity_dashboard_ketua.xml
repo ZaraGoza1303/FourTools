@@ -5,10 +5,17 @@
     android:layout_height="match_parent"
     android:background="#FFFFFF">
 
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/bg_km_gradient"
+        android:scaleType="fitXY" />
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:background="@android:color/transparent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,16 +30,15 @@
                 android:paddingHorizontal="20dp"
                 android:paddingTop="24dp"
                 android:paddingBottom="20dp"
-                android:background="#FFFFFF">
+                android:background="@android:color/transparent">
 
-                <!-- Greeting Row: teks kiri, avatar kanan -->
+                <!-- Greeting Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <!-- Greeting text -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -45,8 +51,7 @@
                             android:text="Halo, Ketua Kelas"
                             android:textSize="24sp"
                             android:textColor="#1E293B"
-                            android:fontFamily="@font/inter_28pt_black"
-                             />
+                            android:fontFamily="@font/inter_28pt_black" />
 
                         <TextView
                             android:id="@+id/tv_class_name"
@@ -60,7 +65,6 @@
                             android:layout_marginTop="4dp" />
                     </LinearLayout>
 
-                    <!-- Avatar bulat kanan -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/btn_notification"
                         android:layout_width="48dp"
@@ -104,7 +108,6 @@
                             android:orientation="vertical"
                             android:padding="14dp">
 
-                            <!-- Icon bulat biru -->
                             <androidx.cardview.widget.CardView
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
@@ -159,7 +162,6 @@
                             android:orientation="vertical"
                             android:padding="14dp">
 
-                            <!-- Icon bulat oranye -->
                             <androidx.cardview.widget.CardView
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
@@ -214,7 +216,6 @@
                             android:orientation="vertical"
                             android:padding="14dp">
 
-                            <!-- Icon bulat biru muda -->
                             <androidx.cardview.widget.CardView
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
@@ -263,7 +264,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="16dp"
+                android:background="@android:color/transparent">
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -318,7 +320,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#FFFFFF"
+                android:background="@android:color/transparent"
                 android:paddingTop="20dp"
                 android:paddingBottom="16dp">
 
@@ -449,7 +451,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="20dp"
-                android:paddingBottom="100dp">
+                android:paddingBottom="100dp"
+                android:background="@android:color/transparent">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -538,4 +541,5 @@
         app:itemTextColor="@color/bottom_nav_color"
         app:labelVisibilityMode="labeled"
         app:elevation="8dp" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -20,6 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Request Barang"
+            android:fontFamily="@font/inter_18pt_bold"
             android:textSize="24sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -28,6 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Barang"
+            android:fontFamily="@font/inter_18pt_medium"
             android:textSize="14sp"
             android:textColor="#E0E7FF"
             android:layout_marginTop="4dp" />
@@ -49,74 +51,74 @@
             android:orientation="horizontal"
             android:clipChildren="false">
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_all"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:text="Semua"
-                android:textSize="13sp"
+                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:background="@drawable/bg_badge_blue"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="9dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#3B82F6"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginEnd="8dp" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_pending"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:text="Pending"
-                android:textSize="13sp"
+                android:textAllCaps="false"
                 android:textColor="#64748B"
-                android:background="@drawable/bg_badge_blue"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="9dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#E2E8F0"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginEnd="8dp" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_approved"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:text="Disetujui"
-                android:textSize="13sp"
+                android:textAllCaps="false"
                 android:textColor="#64748B"
-                android:background="@drawable/bg_badge_blue"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="9dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#E2E8F0"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginEnd="8dp" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_taken"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:text="Diambil"
-                android:textSize="13sp"
+                android:textAllCaps="false"
                 android:textColor="#64748B"
-                android:background="@drawable/bg_badge_blue"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="9dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#E2E8F0"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginEnd="8dp" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_rejected"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:text="Ditolak"
-                android:textSize="13sp"
+                android:textAllCaps="false"
                 android:textColor="#64748B"
-                android:background="@drawable/bg_badge_blue"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="9dp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#E2E8F0"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp" />
         </LinearLayout>
     </HorizontalScrollView>
 

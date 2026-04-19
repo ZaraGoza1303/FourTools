@@ -43,6 +43,7 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 putString("tgl_diambil", request.tanggalDiambil)
                 putString("status_ambil", request.statusDiambil)
                 putString("qr_code", request.qrCode)
+                putString("guru_nama", request.guruNama)
                 putString(ARG_GAMBAR, gambar)
                 putString(ARG_LOKASI, lokasi)
             }
@@ -74,7 +75,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 penanggungJawab = args.getString("pj") ?: "",
                 tanggalDiambil = args.getString("tgl_diambil") ?: "",
                 statusDiambil = args.getString("status_ambil") ?: "belum_ambil",
-                qrCode = args.getString("qr_code") ?: ""
+                qrCode = args.getString("qr_code") ?: "",
+                guruNama = args.getString("guru_nama") ?: ""
             )
         }
     }
@@ -106,11 +108,22 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         val tvPj = view.findViewById<TextView>(R.id.tv_detail_pj)
         val layoutTglDiambil = view.findViewById<LinearLayout>(R.id.layout_tanggal_diambil)
         val tvTglDiambil = view.findViewById<TextView>(R.id.tv_detail_tgl_diambil)
+        val tvPeminjam = view.findViewById<TextView>(R.id.tv_detail_peminjam)
+        val tvJurusan = view.findViewById<TextView>(R.id.tv_detail_jurusan)
+        val layoutGuru = view.findViewById<LinearLayout>(R.id.layout_guru)
+        val tvGuru = view.findViewById<TextView>(R.id.tv_detail_guru)
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
         tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
         tvAlasan.text = if (request.alasan.isEmpty()) "-" else request.alasan
+        tvPeminjam.text = request.username
+        tvJurusan.text = request.jurisdictionPeminjam.ifEmpty { "-" }
+
+        if (request.guruNama.isNotEmpty()) {
+            layoutGuru.visibility = View.VISIBLE
+            tvGuru.text = request.guruNama
+        }
 
         val (statusText, bgColor, textColor) = when (request.status) {
             "pending" -> Triple("Pending", "#FEF3C7", "#92400E")

@@ -4,7 +4,7 @@
         android:id="@+id/nav_borrow"
         android:title="Pinjam"
         android:titleTextAppearance="@style/InterFont"
-        android:icon="@android:drawable/ic_menu_myplaces" />
+        android:icon="@drawable/ic_inventory" />
 
     <item
         android:id="@+id/nav_history"

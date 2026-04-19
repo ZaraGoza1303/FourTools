@@ -29,17 +29,18 @@
         <!-- Icon -->
         <androidx.cardview.widget.CardView
             android:id="@+id/card_icon_detail"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="#EFF6FF">
 
             <ImageView
                 android:id="@+id/iv_barang_icon_detail"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:layout_gravity="center"
+                android:scaleType="centerCrop"
                 android:src="@android:drawable/ic_menu_myplaces" />
         </androidx.cardview.widget.CardView>
 

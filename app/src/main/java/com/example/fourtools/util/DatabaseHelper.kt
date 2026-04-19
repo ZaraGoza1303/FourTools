@@ -209,8 +209,28 @@ class DatabaseHelper(context: Context) :
                 db.insert(TABLE_USER, null, values)
             }
 
-            // Insert sample pinjam requests - will go to respective guru
-            val pinjamRequests = listOf(
+            // Insert sample barang untuk dimintai
+            val barangList = listOf(
+                Triple("Proyektor LCD Epson", "Elektronik", 3),
+                Triple("Laptop Acer Aspire 5", "Elektronik", 2),
+                Triple("Kamera DSLR Canon", "Elektronik", 1)
+            )
+
+            barangList.forEachIndexed { index, (nama, kategori, jumlah) ->
+                val barangValues = ContentValues().apply {
+                    put("nama", nama)
+                    put("kategori", kategori)
+                    put("jumlah_total", jumlah)
+                    put("jumlah_tersedia", jumlah)
+                    put("status", "Tersedia")
+                    put("lokasi", "Lab Komputer ${index + 1}")
+                    put("deskripsi", "Barang untuk kegiatan belajar")
+                }
+                db.insert("barang", null, barangValues)
+            }
+
+            // Insert sample pinjam requests dengan QR code (sudah approved)
+            val approvedRequests = listOf(
                 PinjamRequest(
                     barangId = 1,
                     userId = 2,
@@ -218,10 +238,12 @@ class DatabaseHelper(context: Context) :
                     username = "Budi Santoso",
                     jurisdictionPeminjam = "Rekayasa Perangkat Lunak",
                     jumlah = 1,
-                    tanggalPinjam = "2024-01-15",
-                    tanggalKembali = "2024-01-20",
-                    status = "pending",
-                    alasan = "Untuk presentasi project akhir"
+                    tanggalPinjam = "2025-04-20",
+                    tanggalKembali = "2025-04-25",
+                    status = "guru_approved",
+                    alasan = "Untuk presentasi project akhir",
+                    penanggungJawab = "Bpk. Ahmad Wijaya",
+                    qrCode = "FOURTOOLS-1"
                 ),
                 PinjamRequest(
                     barangId = 2,
@@ -230,14 +252,16 @@ class DatabaseHelper(context: Context) :
                     username = "Budi Santoso",
                     jurisdictionPeminjam = "Rekayasa Perangkat Lunak",
                     jumlah = 1,
-                    tanggalPinjam = "2024-01-10",
-                    tanggalKembali = "2024-01-17",
-                    status = "pending",
-                    alasan = "Mengerjakan tugas pemrograman"
+                    tanggalPinjam = "2025-04-22",
+                    tanggalKembali = "2025-04-27",
+                    status = "guru_approved",
+                    alasan = "Mengerjakan tugas pemrograman",
+                    penanggungJawab = "Bpk. Suparman",
+                    qrCode = "FOURTOOLS-2"
                 )
             )
 
-            pinjamRequests.forEach { request ->
+            approvedRequests.forEach { request ->
                 val values = ContentValues().apply {
                     put(P_BARANG_ID, request.barangId)
                     put(P_USER_ID, request.userId)
@@ -250,13 +274,33 @@ class DatabaseHelper(context: Context) :
                     put(P_STATUS, request.status)
                     put(P_ALASAN, request.alasan)
                     put(P_PENANGGUNG_JAWAB, request.penanggungJawab)
-                    put(P_ADMIN_APPROVED, if (request.adminApproved) 1 else 0)
-                    put(P_GURU_ID, request.guruId)
-                    put(P_GURU_NAMA, request.guruNama)
+                    put(P_GURU_ID, 1)
+                    put(P_GURU_NAMA, "Bpk. Ahmad Wijaya")
+                    put(P_QR_CODE, request.qrCode)
                 }
                 db.insert(TABLE_PINJAM, null, values)
             }
-        } catch (e: Exception) {
+
+            // Insert sample pinjam request status pending
+            val pendingRequest = ContentValues().apply {
+                put(P_BARANG_ID, 3)
+                put(P_USER_ID, 2)
+                put(P_BARANG_NAMA, "Kamera DSLR Canon")
+                put(P_USERNAME, "Budi Santoso")
+                put(P_JURUSAN_PEMINJAM, "Rekayasa Perangkat Lunak")
+                put(P_JUMLAH, 1)
+                put(P_TANGGAL_PINJAM, "2025-04-25")
+                put(P_TANGGAL_KEMBALI, "2025-04-30")
+                put(P_STATUS, "pending")
+                put(P_ALASAN, "Untuk photoshoot kegiatan sekolah")
+                put(P_PENANGGUNG_JAWAB, "")
+                put(P_GURU_ID, 3)
+                put(P_GURU_NAMA, "Ibu Diana")
+                put(P_QR_CODE, "")
+            }
+            db.insert(TABLE_PINJAM, null, pendingRequest)
+
+            } catch (e: Exception) {
             e.printStackTrace()
         }
     }

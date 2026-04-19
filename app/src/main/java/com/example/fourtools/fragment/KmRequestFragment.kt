@@ -156,10 +156,10 @@ class KmRequestFragment : Fragment() {
     }
 
     private fun updateChipUI() {
-        val selectedBg = Color.parseColor("#3B82F6")
-        val unselectedBg = Color.parseColor("#F1F5F9")
+        val selectedBg = Color.parseColor("#1D4ED8")
+        val unselectedBg = Color.parseColor("#DBEAFE")
         val selectedText = Color.WHITE
-        val unselectedText = Color.parseColor("#64748B")
+        val unselectedText = Color.parseColor("#475569")
 
         listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected).forEach { chip ->
             chip.setBackgroundColor(unselectedBg)

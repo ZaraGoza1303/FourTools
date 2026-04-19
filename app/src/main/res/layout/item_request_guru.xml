@@ -157,7 +157,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginBottom="6dp">
 
                 <TextView
                     android:layout_width="80dp"
@@ -175,6 +176,29 @@
                     android:textSize="13sp"
                     android:textColor="#1E293B" />
             </LinearLayout>
+
+            <!-- Alasan -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:text="Alasan"
+                    android:textSize="13sp"
+                    android:textColor="#94A3B8" />
+
+                <TextView
+                    android:id="@+id/tv_alasan"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Untuk presentasi"
+                    android:textSize="13sp"
+                    android:textColor="#1E293B" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Action Buttons -->
@@ -186,29 +210,28 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
-            <androidx.appcompat.widget.AppCompatButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_reject"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
+                android:minHeight="40dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="#FEE2E2"
                 android:text="Tolak"
-                android:textAllCaps="false"
-                android:textColor="#EF4444"
-                android:textStyle="bold" />
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#EF4444"
+                app:cornerRadius="8dp" />
 
-            <androidx.appcompat.widget.AppCompatButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_approve"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginStart="8dp"
+                android:minHeight="40dp"
                 android:layout_weight="1"
-                android:background="#10B981"
-                android:text="Setuju &amp; QR"
-                android:textAllCaps="false"
+                app:backgroundTint="#10B981"
+                android:text="Setuju"
                 android:textColor="#FFFFFF"
-                android:textStyle="bold" />
+                app:cornerRadius="8dp" />
         </LinearLayout>
 
         <!-- QR Code Section -->
@@ -221,16 +244,15 @@
             android:layout_marginTop="16dp"
             android:gravity="center">
 
-            <androidx.appcompat.widget.AppCompatButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_show_qr"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:background="#3B82F6"
                 android:text="Tampilkan QR Code"
-                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:paddingHorizontal="20dp" />
+                app:backgroundTint="#3B82F6"
+                app:cornerRadius="8dp"
+                app:rippleColor="#2563EB" />
 
             <ImageView
                 android:id="@+id/iv_qr_code"

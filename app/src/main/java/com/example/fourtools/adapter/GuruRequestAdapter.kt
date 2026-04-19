@@ -20,7 +20,8 @@ class GuruRequestAdapter(
     private var requestList: List<PinjamRequest>,
     private val onApproveClick: (PinjamRequest) -> Unit,
     private val onRejectClick: (PinjamRequest) -> Unit,
-    private val onReturnClick: (PinjamRequest) -> Unit
+    private val onReturnClick: (PinjamRequest) -> Unit,
+    private val onItemClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<GuruRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -35,6 +36,7 @@ class GuruRequestAdapter(
         val btnApprove: Button = itemView.findViewById(R.id.btn_approve)
         val btnReject: Button = itemView.findViewById(R.id.btn_reject)
         val tvLokasi: TextView = itemView.findViewById(R.id.tv_lokasi)
+        val tvAlasan: TextView = itemView.findViewById(R.id.tv_alasan)
         
         // QR Section
         val layoutQr: LinearLayout = itemView.findViewById(R.id.layout_qr)
@@ -47,6 +49,7 @@ class GuruRequestAdapter(
             tvJurusan.text = request.jurisdictionPeminjam
             tvJumlah.text = "${request.jumlah} Unit"
             tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
+            tvAlasan.text = request.alasan.ifEmpty { "-" }
             
             // Tampilkan status
             tvStatus.text = when (request.status) {
@@ -74,7 +77,7 @@ class GuruRequestAdapter(
             // Show/hide approve/reject buttons based on status
             if (request.status == "pending") {
                 layoutActions.visibility = View.VISIBLE
-                btnApprove.text = "Setuju & Generate QR"
+                btnApprove.text = "Setuju"
                 btnReject.text = "Tolak"
             } else if (request.status == "taken") {
                 layoutActions.visibility = View.VISIBLE
@@ -95,6 +98,9 @@ class GuruRequestAdapter(
                 }
             }
             btnReject.setOnClickListener { onRejectClick(request) }
+
+            // Item click listener
+            itemView.setOnClickListener { onItemClick(request) }
         }
         
         private fun generateQrCode(content: String): Bitmap? {
