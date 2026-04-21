@@ -249,7 +249,6 @@ class AdminActivity : AppCompatActivity() {
     private fun deleteBarang(barang: Barang) {
         lifecycleScope.launch {
             try {
-                barang.gambar?.let { SupabaseImageManager.deleteImage(it) }
                 val result = BarangRepository.deleteBarang(barang.id)
                 if (result.isSuccess) {
                     Toast.makeText(this@AdminActivity, "Berhasil hapus", Toast.LENGTH_SHORT).show()

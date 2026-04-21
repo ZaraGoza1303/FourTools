@@ -3,6 +3,7 @@ package com.example.fourtools.repository
 import com.example.fourtools.model.Barang
 import com.example.fourtools.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -121,6 +122,19 @@ object BarangRepository {
                 filter { eq("id", barang.id) }
             }.decodeSingle<Barang>()
             
+            val oldImageUrl = existing.gambar
+            val newImageUrl = barang.gambar
+            
+            if (!oldImageUrl.isNullOrEmpty() && oldImageUrl != newImageUrl) {
+                val fileName = oldImageUrl.substringAfterLast("/")
+                try {
+                    supabase.storage.from("barang-images").delete(fileName)
+                    android.util.Log.d("BarangRepository", "Gambar lama dihapus: $fileName")
+                } catch (e: Exception) {
+                    android.util.Log.w("BarangRepository", "Gagal hapus gambar lama: ${e.message}")
+                }
+            }
+            
             val updated = existing.copy(
                 nama = barang.nama,
                 lokasi = barang.lokasi,
@@ -146,13 +160,27 @@ object BarangRepository {
 
     suspend fun deleteBarang(id: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            supabase.from("barang").delete {
-                filter {
-                    eq("id", id)
+            val barang = supabase.from("barang").select {
+                filter { eq("id", id) }
+            }.decodeSingle<Barang>()
+
+            val gambarUrl = barang.gambar
+            if (!gambarUrl.isNullOrEmpty()) {
+                val fileName = gambarUrl.substringAfterLast("/")
+                try {
+                    supabase.storage.from("barang-images").delete(fileName)
+                } catch (e: Exception) {
+                    android.util.Log.w("BarangRepository", "Gagal hapus gambar: ${e.message}")
                 }
             }
+
+            supabase.from("barang").delete {
+                filter { eq("id", id) }
+            }
+
             Result.success(Unit)
         } catch (e: Exception) {
+            android.util.Log.e("BarangRepository", "Error deleteBarang: ${e.message}")
             Result.failure(e)
         }
     }
