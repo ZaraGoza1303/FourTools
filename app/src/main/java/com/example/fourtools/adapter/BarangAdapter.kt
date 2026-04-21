@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.ImageHelper
@@ -62,21 +63,16 @@ class BarangAdapter(
         holder.pbTersedia.progress = percent
 
         // Load gambar
-        val gambarFileName = barang.gambar
+        val gambarUrl = barang.gambar
 
-        if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null") {
-            val bitmap = ImageHelper.loadImageFromInternalStorage(
-                holder.itemView.context,
-                gambarFileName
-            )
-
-            if (bitmap != null) {
-                holder.ivIcon.setImageBitmap(bitmap)
-                holder.ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                holder.ivIcon.clearColorFilter()
-            } else {
-                setIconDefault(holder, barang.kategori)
+        if (!gambarUrl.isNullOrEmpty() && gambarUrl != "null") {
+            holder.ivIcon.load(gambarUrl) {
+                crossfade(true)
+                error(android.R.drawable.ic_menu_gallery)
+                fallback(android.R.drawable.ic_menu_gallery)
             }
+            holder.ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+            holder.ivIcon.clearColorFilter()
         } else {
             setIconDefault(holder, barang.kategori)
         }

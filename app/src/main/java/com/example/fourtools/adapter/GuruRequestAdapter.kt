@@ -48,8 +48,8 @@ class GuruRequestAdapter(
             tvBorrower.text = request.username
             tvJurusan.text = request.jurisdictionPeminjam
             tvJumlah.text = "${request.jumlah} Unit"
-            tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
-            tvAlasan.text = request.alasan.ifEmpty { "-" }
+            tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali ?: "-"}"
+            tvAlasan.text = request.alasan ?: "-"
             
             // Tampilkan status
             tvStatus.text = when (request.status) {

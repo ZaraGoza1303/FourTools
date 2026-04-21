@@ -12,25 +12,24 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.adapter.AdminBarangAdapter
 import com.example.fourtools.model.Barang
-import com.example.fourtools.util.DatabaseHelper
-import com.example.fourtools.util.ImageHelper
-import com.example.fourtools.fragment.BarangDetailBottomSheet
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.supabase.SupabaseImageManager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 
 class InventoryFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var rvBarang: RecyclerView
     private lateinit var adapter: AdminBarangAdapter
     private lateinit var etSearch: EditText
     private lateinit var fabAdd: FloatingActionButton
     private lateinit var tvEmpty: TextView
-
     private lateinit var chipAll: TextView
     private lateinit var chipElektronik: TextView
     private lateinit var chipLab: TextView
@@ -42,30 +41,17 @@ class InventoryFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_inventory, container, false)
-
-        dbHelper = DatabaseHelper(requireContext())
         initViews(view)
         setupRecyclerView()
         setupListeners()
         loadData()
-
         return view
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         val category = arguments?.getString("category_name")
-
-        if (category != null) {
-            val data = dbHelper.getBarangByCategory(category)
-            adapter.updateList(data)
-            checkEmptyState(data, category, "")
-        } else {
-            val data = dbHelper.getAllBarang()
-            adapter.updateList(data)
-            checkEmptyState(data, null, "")
-        }
+        category?.let { setFilter(it) }
     }
 
     private fun initViews(view: View) {
@@ -73,7 +59,6 @@ class InventoryFragment : Fragment() {
         etSearch = view.findViewById(R.id.et_search_barang)
         fabAdd = view.findViewById(R.id.fab_add_barang)
         tvEmpty = view.findViewById(R.id.tv_empty)
-
         chipAll = view.findViewById(R.id.chip_all)
         chipElektronik = view.findViewById(R.id.chip_elektronik)
         chipLab = view.findViewById(R.id.chip_lab)
@@ -113,11 +98,7 @@ class InventoryFragment : Fragment() {
     }
 
     private fun updateChipUI(activeCategory: String?) {
-        val chips = mapOf(
-            null to chipAll,
-            "Elektronik" to chipElektronik,
-            "Lab" to chipLab
-        )
+        val chips = mapOf(null to chipAll, "Elektronik" to chipElektronik, "Lab" to chipLab)
         chips.forEach { (category, chip) ->
             if (category == activeCategory) {
                 chip.setBackgroundResource(R.drawable.bg_chip_active)
@@ -130,18 +111,24 @@ class InventoryFragment : Fragment() {
     }
 
     private fun loadData(query: String = "") {
-        var list = if (query.isEmpty()) {
-            dbHelper.getAllBarang()
-        } else {
-            dbHelper.searchBarang(query)
-        }
+        lifecycleScope.launch {
+            try {
+                var list = if (query.isEmpty()) {
+                    BarangRepository.getAllBarang()
+                } else {
+                    BarangRepository.searchBarang(query)
+                }
 
-        if (currentFilterCategory != null) {
-            list = list.filter { it.kategori.equals(currentFilterCategory, ignoreCase = true) }
-        }
+                if (currentFilterCategory != null) {
+                    list = list.filter { it.kategori.equals(currentFilterCategory, ignoreCase = true) }
+                }
 
-        adapter.updateList(list)
-        checkEmptyState(list, currentFilterCategory, query)
+                adapter.updateList(list)
+                checkEmptyState(list, currentFilterCategory, query)
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun checkEmptyState(list: List<Barang>, category: String?, query: String) {
@@ -168,7 +155,7 @@ class InventoryFragment : Fragment() {
                 R.id.menu_delete -> {
                     AlertDialog.Builder(requireContext())
                         .setTitle("Hapus Barang")
-                        .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
+                        .setMessage("Hapus ${barang.nama}?")
                         .setPositiveButton("Hapus") { _, _ -> deleteBarang(barang) }
                         .setNegativeButton("Batal", null)
                         .show()
@@ -187,11 +174,19 @@ class InventoryFragment : Fragment() {
     }
 
     private fun deleteBarang(barang: Barang) {
-        barang.gambar?.let { ImageHelper.deleteImageFromInternalStorage(requireContext(), it) }
-        val result = dbHelper.deleteBarang(barang.id)
-        if (result) {
-            Toast.makeText(requireContext(), "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
-            loadData()
+        lifecycleScope.launch {
+            try {
+                barang.gambar?.let { SupabaseImageManager.deleteImage(it) }
+                val result = BarangRepository.deleteBarang(barang.id)
+                if (result.isSuccess) {
+                    Toast.makeText(requireContext(), "Berhasil hapus", Toast.LENGTH_SHORT).show()
+                    loadData()
+                } else {
+                    Toast.makeText(requireContext(), "Gagal hapus", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

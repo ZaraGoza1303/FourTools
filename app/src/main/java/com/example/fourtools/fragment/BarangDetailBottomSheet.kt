@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.cardview.widget.CardView
+import coil.load
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.ImageHelper
@@ -41,7 +42,7 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
             val fragment = BarangDetailBottomSheet()
             val args = Bundle().apply {
                 putString(ARG_MODE, mode)
-                putInt(ARG_BARANG_ID, barang.id)
+                putString(ARG_BARANG_ID, barang.id)
                 putString(ARG_NAMA, barang.nama)
                 putString(ARG_KATEGORI, barang.kategori)
                 putString(ARG_LOKASI, barang.lokasi)
@@ -62,7 +63,7 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
         arguments?.let {
             mode = it.getString(ARG_MODE, "user")
             barang = Barang(
-                id = it.getInt(ARG_BARANG_ID),
+                id = it.getString(ARG_BARANG_ID) ?: "",
                 gambar = it.getString(ARG_GAMBAR),
                 nama = it.getString(ARG_NAMA) ?: "",
                 lokasi = it.getString(ARG_LOKASI) ?: "",
@@ -105,7 +106,7 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
         tvKategori.text = barang.kategori
         tvLokasi.text = barang.lokasi
         tvStok.text = "${barang.jumlahTersedia} / ${barang.jumlahTotal} Unit Tersedia"
-        tvDeskripsi.text = if (barang.deskripsi.isEmpty()) "Tidak ada deskripsi." else barang.deskripsi
+        tvDeskripsi.text = if (barang.deskripsi.isNullOrEmpty()) "Tidak ada deskripsi." else barang.deskripsi
 
         // Status badge
         val isAvailable = barang.jumlahTersedia > 0
@@ -124,15 +125,14 @@ class BarangDetailBottomSheet : BottomSheetDialogFragment() {
 
         // Load gambar
         if (!barang.gambar.isNullOrEmpty() && barang.gambar != "null") {
-            val bitmap = ImageHelper.loadImageFromInternalStorage(requireContext(), barang.gambar!!)
-            if (bitmap != null) {
-                ivIcon.setImageBitmap(bitmap)
-                ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                ivIcon.clearColorFilter()
-                cardIcon.setCardBackgroundColor(Color.WHITE)
-            } else {
-                setDefaultIcon(ivIcon, cardIcon, barang.kategori)
+            ivIcon.load(barang.gambar) {
+                crossfade(true)
+                error(android.R.drawable.ic_menu_gallery)
+                fallback(android.R.drawable.ic_menu_gallery)
             }
+            ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+            ivIcon.clearColorFilter()
+            cardIcon.setCardBackgroundColor(Color.WHITE)
         } else {
             setDefaultIcon(ivIcon, cardIcon, barang.kategori)
         }

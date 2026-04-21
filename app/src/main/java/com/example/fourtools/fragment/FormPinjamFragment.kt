@@ -1,8 +1,8 @@
 package com.example.fourtools.fragment
 
-import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,20 +11,21 @@ import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentFormPinjamBinding
 import com.example.fourtools.model.Barang
 import com.example.fourtools.model.PinjamRequest
-import com.example.fourtools.util.DatabaseHelper
-import com.example.fourtools.util.ImageHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.repository.PinjamRequestRepository
 import com.example.fourtools.util.PreferenceHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
+import coil.ImageLoader
+import coil.request.ImageRequest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
 
 class FormPinjamFragment : BottomSheetDialogFragment() {
 
     private var _binding: FragmentFormPinjamBinding? = null
     private val binding get() = _binding!!
-    private lateinit var dbHelper: DatabaseHelper
     private var currentBarang: Barang? = null
 
     fun setBarangData(barang: Barang) {
@@ -39,22 +40,17 @@ class FormPinjamFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        dbHelper = DatabaseHelper(requireContext())
-
-        // Tampilkan data ke UI
         currentBarang?.let { barang ->
             binding.tvNamaBarang.text = barang.nama
             binding.tvKategoriBarang.text = barang.kategori
 
-            // Preview Foto (Jika ada URI fotonya)
             if (!barang.gambar.isNullOrEmpty()) {
-                val bitmap = ImageHelper.loadImageFromInternalStorage(requireContext(), barang.gambar)
-
-                if (bitmap != null) {
-                    binding.ivPreviewBarang.setImageBitmap(bitmap)
-                } else {
-                    binding.ivPreviewBarang.setImageResource(R.drawable.smkn4)
-                }
+                val imageLoader = ImageLoader(requireContext())
+                val request = ImageRequest.Builder(requireContext())
+                    .data(barang.gambar)
+                    .target(binding.ivPreviewBarang)
+                    .build()
+                imageLoader.enqueue(request)
             } else {
                 binding.ivPreviewBarang.setImageResource(R.drawable.smkn4)
             }
@@ -69,59 +65,62 @@ class FormPinjamFragment : BottomSheetDialogFragment() {
         val jumlahInput = binding.etJumlah.text.toString()
         val alasanInput = binding.etKeperluan.text.toString()
 
-        val barang = dbHelper.getBarangById(currentBarang?.id ?: 0)
-        val jumlahTersedia = barang?.jumlahTersedia
-
-        // Validasi
         if (jumlahInput.isEmpty() || alasanInput.isEmpty()) {
             Toast.makeText(requireContext(), "Lengkapi semua data!", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (jumlahTersedia != null) {
-            if (jumlahInput.toInt() > jumlahTersedia){
-                Toast.makeText(requireContext(), "Jumlah barang tidak mencukupi!", Toast.LENGTH_SHORT).show()
-                return
-            }
-        }
+        lifecycleScope.launch {
+            try {
+                val barang = currentBarang ?: return@launch
+                val jumlahTersedia = barang.jumlahTersedia
 
-        // 2. Ambil data User dari SharedPreferences
-        val savedUser = PreferenceHelper.getUser(requireContext())
-        val userId = savedUser.id
-        val username = savedUser.nama
-        val jurusanPeminjam = savedUser.jurusan
+                if (jumlahInput.toInt() > jumlahTersedia) {
+                    Toast.makeText(requireContext(), "Jumlah tidak mencukupi!", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
 
-        // 3. Ambil Tanggal Hari Ini
-        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-        val tanggalSekarang = sdf.format(Date())
+                val savedUser = PreferenceHelper.getUser(requireContext())
 
-        // 4. Susun Objek PinjamRequest
-        currentBarang?.let { barang ->
-            val request = PinjamRequest(
-                barangId = barang.id,
-                userId = userId,
-                barangNama = barang.nama,
-                username = username,
-                jurisdictionPeminjam = savedUser.jurusan,
-                jumlah = jumlahInput.toInt(),
-                tanggalPinjam = tanggalSekarang,
-                tanggalKembali = "",
-                status = "pending",
-                statusDiambil = "belum_ambil",
-                alasan = alasanInput,
-                guruId = barang.guruId,
-                guruNama = barang.guruNama,
-                penanggungJawab = barang.guruNama
-            )
+                if (barang.id.isEmpty() || barang.id == "0") {
+                    Toast.makeText(requireContext(), "Data barang tidak valid", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
 
-            // 5. Eksekusi Insert
-            val result = dbHelper.insertPinjamRequest(request)
+                if (savedUser.id.isEmpty() || savedUser.id == "0") {
+                    Toast.makeText(requireContext(), "Sesi login tidak valid. Silakan login ulang.", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
 
-            if (result != -1L) {
-                Toast.makeText(requireContext(), "Permohonan Berhasil Dikirim ke ${barang.guruNama}!", Toast.LENGTH_LONG).show()
-                dismiss() // Tutup BottomSheet
-            } else {
-                Toast.makeText(requireContext(), "Gagal memproses peminjaman", Toast.LENGTH_SHORT).show()
+                val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+                val tanggalSekarang = sdf.format(Date())
+
+                val request = PinjamRequest(
+                    barangId = barang.id,
+                    userId = savedUser.id,
+                    barangNama = barang.nama,
+                    username = savedUser.nama,
+                    jurisdictionPeminjam = savedUser.jurisdiction,
+                    jumlah = jumlahInput.toInt(),
+                    tanggalPinjam = tanggalSekarang,
+                    tanggalKembali = null,
+                    status = "pending",
+                    statusDiambil = "belum_ambil",
+                    alasan = alasanInput,
+                    guruId = barang.guruId,
+                    guruNama = barang.guruNama,
+                    penanggungJawab = barang.guruNama
+                )
+
+                val result = PinjamRequestRepository.insertPinjamRequest(request)
+                if (result.isSuccess) {
+                    Toast.makeText(requireContext(), "Dikirim ke ${barang.guruNama}!", Toast.LENGTH_LONG).show()
+                    dismiss()
+                } else {
+                    Toast.makeText(requireContext(), "Gagal", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }

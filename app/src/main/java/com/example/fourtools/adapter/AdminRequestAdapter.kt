@@ -15,12 +15,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.model.User
-import com.example.fourtools.util.DatabaseHelper
 
 class AdminRequestAdapter(
     private var requestList: List<PinjamRequest>,
     private var guruList: List<User>,
-    private val onApproveWithGuru: (PinjamRequest, Int, String) -> Unit,
+    private val onApproveWithGuru: (PinjamRequest, String, String) -> Unit,
     private val onActionClick: (PinjamRequest, String) -> Unit,
     private val onCompleteClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<AdminRequestAdapter.RequestViewHolder>() {
@@ -57,7 +56,7 @@ class AdminRequestAdapter(
             tvStatus.text = displayStatus
 
             // Tampilkan info penanggung jawab jika ada
-            if (request.penanggungJawab.isNotEmpty()) {
+            if (!request.penanggungJawab.isNullOrEmpty()) {
                 layoutPenanggungJawab.visibility = View.VISIBLE
                 tvPenanggungJawab.text = "Guru: ${request.penanggungJawab}"
             } else {
@@ -116,7 +115,7 @@ class AdminRequestAdapter(
             val spinner = Spinner(context)
             
             val filteredGuru = if (guruList.isNotEmpty()) {
-                guruList.filter { it.jurusan == request.jurisdictionPeminjam }
+                guruList.filter { it.jurisdiction == request.jurisdictionPeminjam }
             } else {
                 guruList
             }

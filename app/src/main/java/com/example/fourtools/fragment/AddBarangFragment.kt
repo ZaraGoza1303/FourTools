@@ -11,27 +11,28 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
 import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentAddBarangBinding
 import com.example.fourtools.model.Barang
 import com.example.fourtools.model.User
-import com.example.fourtools.util.DatabaseHelper
-import com.example.fourtools.util.ImageHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.repository.UserRepository
+import com.example.fourtools.supabase.SupabaseImageManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
 
 class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDialogFragment() {
 
     private var _binding: FragmentAddBarangBinding? = null
     private val binding get() = _binding!!
-    private lateinit var dbHelper: DatabaseHelper
     private var selectedImageUri: Uri? = null
     private var guruList: List<User> = emptyList()
-    private var selectedGuruId: Int = 0
+    private var selectedGuruId: String = ""
     private var selectedGuruNama: String = ""
 
-    // Launcher untuk buka Galeri
     private val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             selectedImageUri = it
@@ -39,10 +40,6 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
                 visibility = View.VISIBLE
                 setImageURI(it)
                 binding.placeholderImage.visibility = View.GONE
-                animate()
-                    .alpha(1f)
-                    .setDuration(300)
-                    .setListener(null)
             }
         }
     }
@@ -65,20 +62,15 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         super.onStart()
         val dialog = dialog as? BottomSheetDialog
         val bottomSheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-
         bottomSheet?.let {
             val behavior = BottomSheetBehavior.from(it)
             val displayMetrics = resources.displayMetrics
             val screenHeight = displayMetrics.heightPixels
-
-            // Wrap content untuk allow scroll
             it.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
             behavior.peekHeight = screenHeight
             behavior.isHideable = true
             behavior.isFitToContents = true
-            behavior.isFitToContents = true
-
             behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
                 override fun onSlide(bottomSheet: View, slideOffset: Float) {
                     if (slideOffset < 0) {
@@ -86,11 +78,8 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
                         dialog?.window?.setDimAmount(0.5f * alpha)
                     }
                 }
-
                 override fun onStateChanged(bottomSheet: View, newState: Int) {
-                    if (newState == BottomSheetBehavior.STATE_HIDDEN) {
-                        dismiss()
-                    }
+                    if (newState == BottomSheetBehavior.STATE_HIDDEN) dismiss()
                 }
             })
         }
@@ -98,11 +87,8 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        dbHelper = DatabaseHelper(requireContext())
-
         setupKategoriSpinner()
         setupGuruSpinner()
-
         binding.btnSelectImage.setOnClickListener { getImage.launch("image/*") }
         binding.btnSimpan.setOnClickListener { saveBarang() }
     }
@@ -115,28 +101,33 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
     }
 
     private fun setupGuruSpinner() {
-        guruList = dbHelper.getAllGuru()
-        
-        if (guruList.isEmpty()) {
-            Toast.makeText(context, "Belum ada data guru. Tambahkan guru terlebih dahulu.", Toast.LENGTH_LONG).show()
-            binding.spinnerGuru.isEnabled = false
-            return
-        }
-        
-        val guruNames = guruList.map { it.nama }
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
-        binding.spinnerGuru.setAdapter(adapter)
-        
-        binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
-            val selectedGuru = guruList[position]
-            selectedGuruId = selectedGuru.id
-            selectedGuruNama = selectedGuru.nama
-        }
-        
-        if (guruNames.isNotEmpty()) {
-            binding.spinnerGuru.setText(guruNames[0], false)
-            selectedGuruId = guruList[0].id
-            selectedGuruNama = guruList[0].nama
+        lifecycleScope.launch {
+            try {
+                guruList = UserRepository.getAllGuru()
+                if (guruList.isEmpty()) {
+                    Toast.makeText(context, "Belum ada data guru.", Toast.LENGTH_LONG).show()
+                    binding.spinnerGuru.isEnabled = false
+                    return@launch
+                }
+
+                val guruNames = guruList.map { it.nama }
+                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
+                binding.spinnerGuru.setAdapter(adapter)
+
+                binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
+                    val selectedGuru = guruList[position]
+                    selectedGuruId = selectedGuru.id
+                    selectedGuruNama = selectedGuru.nama
+                }
+
+                if (guruNames.isNotEmpty()) {
+                    binding.spinnerGuru.setText(guruNames[0], false)
+                    selectedGuruId = guruList[0].id
+                    selectedGuruNama = guruList[0].nama
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -148,7 +139,6 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         val deskripsi = binding.etDeskripsi.text.toString().trim()
         val guruDipilih = binding.spinnerGuru.text.toString().trim()
 
-        // Validasi dengan error per field
         var isValid = true
 
         if (nama.isEmpty()) {
@@ -181,46 +171,42 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
 
         if (!isValid) return
 
-        try {
-            val jml = jmlStr.toInt()
+        lifecycleScope.launch {
+            try {
+                val jml = jmlStr.toInt()
+                var imageUrl: String? = null
 
-            // Simpan gambar ke internal storage (jika ada)
-            val savedFileName = selectedImageUri?.let { uri ->
-                android.util.Log.d("AddBarang", "URI selected: $uri")
-                val fileName = ImageHelper.saveImageToInternalStorage(requireContext(), uri)
-                android.util.Log.d("AddBarang", "Saved as: $fileName")
-                fileName
+                selectedImageUri?.let { uri ->
+                    imageUrl = SupabaseImageManager.uploadImage(requireContext(), uri)
+                }
+
+                val barang = Barang(
+                    id = "",
+                    gambar = imageUrl,
+                    nama = nama,
+                    lokasi = lok,
+                    jumlahTotal = jml,
+                    jumlahTersedia = jml,
+                    status = "tersedia",
+                    kategori = kategori,
+                    deskripsi = deskripsi,
+                    guruId = selectedGuruId,
+                    guruNama = selectedGuruNama
+                )
+
+                val result = BarangRepository.insertBarang(barang)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Berhasil menambah $nama", Toast.LENGTH_SHORT).show()
+                    onBarangAdded()
+                    dismiss()
+                } else {
+                    Toast.makeText(context, "Gagal menyimpan", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: NumberFormatException) {
+                Toast.makeText(context, "Jumlah harus angka!", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-
-            android.util.Log.d("AddBarang", "Final gambar value: $savedFileName")
-
-            val barang = Barang(
-                id = 0,
-                gambar = savedFileName,
-                nama = nama,
-                lokasi = lok,
-                jumlahTotal = jml,
-                jumlahTersedia = jml,
-                status = "tersedia",
-                kategori = kategori,
-                deskripsi = deskripsi,
-                guruId = selectedGuruId,
-                guruNama = selectedGuruNama
-            )
-
-            val success = dbHelper.insertBarang(barang)
-            if (success != -1L) {
-                Toast.makeText(context, "Berhasil menambah $nama${if(savedFileName != null) " dengan gambar" else ""}", Toast.LENGTH_SHORT).show()
-                onBarangAdded()
-                dismiss()
-            } else {
-                Toast.makeText(context, "Gagal menyimpan barang", Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: NumberFormatException) {
-            Toast.makeText(context, "Jumlah harus berupa angka!", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            android.util.Log.e("AddBarang", "Error saving: ${e.message}", e)
-            Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 

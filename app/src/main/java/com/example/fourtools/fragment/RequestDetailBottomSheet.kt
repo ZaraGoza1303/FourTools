@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
+import coil.load
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.ImageHelper
@@ -28,9 +29,9 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         fun newInstance(request: PinjamRequest, gambar: String?, lokasi: String?): RequestDetailBottomSheet {
             val fragment = RequestDetailBottomSheet()
             val args = Bundle().apply {
-                putInt("id", request.id)
-                putInt("barang_id", request.barangId)
-                putInt("user_id", request.userId)
+                putString("id", request.id)
+                putString("barang_id", request.barangId)
+                putString("user_id", request.userId)
                 putString("barang_nama", request.barangNama)
                 putString("username", request.username)
                 putString("jurisdiction", request.jurisdictionPeminjam)
@@ -61,9 +62,9 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             lokasiAmbil = args.getString(ARG_LOKASI)
             
             pinjamRequest = PinjamRequest(
-                id = args.getInt("id"),
-                barangId = args.getInt("barang_id"),
-                userId = args.getInt("user_id"),
+                id = args.getString("id") ?: "",
+                barangId = args.getString("barang_id") ?: "",
+                userId = args.getString("user_id") ?: "",
                 barangNama = args.getString("barang_nama") ?: "",
                 username = args.getString("username") ?: "",
                 jurisdictionPeminjam = args.getString("jurisdiction") ?: "",
@@ -115,12 +116,12 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
-        tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
-        tvAlasan.text = if (request.alasan.isEmpty()) "-" else request.alasan
+        tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali ?: "-"}"
+        tvAlasan.text = request.alasan ?: "-"
         tvPeminjam.text = request.username
         tvJurusan.text = request.jurisdictionPeminjam.ifEmpty { "-" }
 
-        if (request.guruNama.isNotEmpty()) {
+        if (!request.guruNama.isNullOrEmpty()) {
             layoutGuru.visibility = View.VISIBLE
             tvGuru.text = request.guruNama
         }
@@ -145,26 +146,25 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 tvLokasi.text = lokasiAmbil
             }
             
-            if (request.penanggungJawab.isNotEmpty()) {
+            if (!request.penanggungJawab.isNullOrEmpty()) {
                 layoutPj.visibility = View.VISIBLE
                 tvPj.text = request.penanggungJawab
             }
         }
 
-        if (request.statusDiambil == "sudah_ambil" && request.tanggalDiambil.isNotEmpty()) {
+        if (request.statusDiambil == "sudah_ambil" && !request.tanggalDiambil.isNullOrEmpty()) {
             layoutTglDiambil.visibility = View.VISIBLE
             tvTglDiambil.text = request.tanggalDiambil
         }
 
         if (!barangGambar.isNullOrEmpty() && barangGambar != "null") {
-            val bitmap = ImageHelper.loadImageFromInternalStorage(requireContext(), barangGambar!!)
-            if (bitmap != null) {
-                ivIcon.setImageBitmap(bitmap)
-                ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                cardIcon.setCardBackgroundColor(Color.WHITE)
-            } else {
-                setDefaultIcon(ivIcon, cardIcon)
+            ivIcon.load(barangGambar) {
+                crossfade(true)
+                error(android.R.drawable.ic_menu_myplaces)
+                fallback(android.R.drawable.ic_menu_myplaces)
             }
+            ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+            cardIcon.setCardBackgroundColor(Color.WHITE)
         } else {
             setDefaultIcon(ivIcon, cardIcon)
         }

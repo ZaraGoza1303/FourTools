@@ -23,16 +23,22 @@ object PreferenceHelper {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
-    // Fungsi Ambil Data user
+// Fungsi Ambil Data user
     fun getUser(context: Context): User {
         val sharedPref = getPreferences(context)
 
+        val userId = try {
+            sharedPref.getString(KEY_ID, "") ?: ""
+        } catch (e: ClassCastException) {
+            sharedPref.getInt(KEY_ID, 0).toString()
+        }
+
         val dataUser = User(
-            id = sharedPref.getInt(KEY_ID, 0),
+            id = userId,
             nama = sharedPref.getString(KEY_NAMA, "") ?: "",
             nis = sharedPref.getString(KEY_NIS, "") ?: "",
             role = sharedPref.getString(KEY_ROLE, "") ?: "",
-            jurusan = sharedPref.getString(KEY_JURUSAN, "") ?: ""
+            jurisdiction = sharedPref.getString(KEY_JURUSAN, "") ?: ""
         )
 
         return dataUser
@@ -41,11 +47,11 @@ object PreferenceHelper {
     // Fungsi Simpan Data user
     fun saveUser(context: Context, user: User, rememberMe: Boolean) {
         val editor = getEditorPreferences(context)
-        editor.putInt(KEY_ID, user.id)
+        editor.putString(KEY_ID, user.id)
         editor.putString(KEY_NAMA, user.nama)
         editor.putString(KEY_NIS, user.nis)
         editor.putString(KEY_ROLE, user.role)
-        editor.putString(KEY_JURUSAN, user.jurusan)
+        editor.putString(KEY_JURUSAN, user.jurisdiction)
         editor.putBoolean(KEY_IS_REMEMBERED, rememberMe)
         editor.apply()
     }

@@ -1,19 +1,20 @@
 package com.example.fourtools
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.CheckBox
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.UserRepository
 import com.example.fourtools.model.User
 import com.example.fourtools.util.PreferenceHelper
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
-
-    private lateinit var dbHelper: DatabaseHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,7 +31,6 @@ class LoginActivity : AppCompatActivity() {
         )
 
         isRemembered()
-        dbHelper = DatabaseHelper(this)
 
         val etNis = findViewById<TextInputEditText>(R.id.etNis)
         val etPassword = findViewById<TextInputEditText>(R.id.etPassword)
@@ -46,16 +46,34 @@ class LoginActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val user = dbHelper.getUser(nis, pass)
+            btnLogin.isEnabled = false
+            btnLogin.text = "Loading..."
 
-            if (user != null) {
-                saveSession(user, cbRememberMe.isChecked)
+            lifecycleScope.launch {
+                try {
+                    val user = UserRepository.getUser(nis, pass)
 
-                Toast.makeText(this, "Selamat Datang, ${user.nama}!", Toast.LENGTH_SHORT).show()
+                    if (user != null) {
+                        saveSession(user, cbRememberMe.isChecked)
 
-                moveByRole(user.role)
-            } else {
-                Toast.makeText(this, "NIS atau Password salah!", Toast.LENGTH_SHORT).show()
+                        runOnUiThread {
+                            Toast.makeText(this@LoginActivity, "Selamat Datang, ${user.nama}!", Toast.LENGTH_SHORT).show()
+                            moveByRole(user.role)
+                        }
+                    } else {
+                        runOnUiThread {
+                            Toast.makeText(this@LoginActivity, "NIS atau Password salah!", Toast.LENGTH_SHORT).show()
+                            btnLogin.isEnabled = true
+                            btnLogin.text = "Login"
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        Toast.makeText(this@LoginActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                        btnLogin.isEnabled = true
+                        btnLogin.text = "Login"
+                    }
+                }
             }
         }
     }
@@ -74,7 +92,7 @@ class LoginActivity : AppCompatActivity() {
         finish()
     }
 
-    private fun isRemembered(){
+    private fun isRemembered() {
         val savedUser = PreferenceHelper.getUser(this)
         val isRememberMe = PreferenceHelper.isRemembered(this)
 
@@ -83,5 +101,4 @@ class LoginActivity : AppCompatActivity() {
             return
         }
     }
-
 }

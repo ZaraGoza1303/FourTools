@@ -7,7 +7,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.fourtools.databinding.ActivityMainBinding
-import com.example.fourtools.util.DatabaseHelper
 import android.widget.Toast
 
 class MainActivity : AppCompatActivity() {
@@ -31,11 +30,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        var dbhelper = DatabaseHelper(this)
-        dbhelper.writableDatabase
-
         binding.btnAllUser.setOnClickListener {
-            Toast.makeText(this, "Data berhasil di simpan", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "App ready", Toast.LENGTH_LONG).show()
         }
     }
 }

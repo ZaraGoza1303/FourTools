@@ -14,7 +14,7 @@ import com.example.fourtools.util.PreferenceHelper
 class GuruActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDashboardGuruBinding
-    private var currentUserId: Int = 0
+    private var currentUserId: String = ""
     private var currentUserName: String = ""
     private var currentJurusan: String = ""
 
@@ -45,7 +45,7 @@ class GuruActivity : AppCompatActivity() {
         val user = PreferenceHelper.getUser(this)
         currentUserId = user.id
         currentUserName = user.nama
-        currentJurusan = user.jurusan
+        currentJurusan = user.jurisdiction
     }
 
     private fun setupBottomNavigation() {
@@ -81,7 +81,7 @@ class GuruActivity : AppCompatActivity() {
             .commit()
     }
 
-    fun getGuruId(): Int = currentUserId
+    fun getGuruId(): String = currentUserId
     fun getGuruName(): String = currentUserName
     fun getGuruJurusan(): String = currentJurusan
 }

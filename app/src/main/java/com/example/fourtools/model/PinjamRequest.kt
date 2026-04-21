@@ -1,23 +1,28 @@
 package com.example.fourtools.model
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class PinjamRequest(
-    val id: Int = 0,
-    val barangId: Int,
-    val userId: Int,
-    val barangNama: String,
-    val username: String,
-    val jurisdictionPeminjam: String = "",
-    val jumlah: Int,
-    val tanggalPinjam: String,
-    val tanggalKembali: String,
-    val status: String,
-    val alasan: String,
-    val penanggungJawab: String = "",
-    val tanggalDiambil: String = "",
-    val statusDiambil: String = "belum_ambil",
-    val adminApproved: Boolean = false,
-    val guruApproved: Boolean = false,
-    val guruId: Int = 0,
-    val guruNama: String = "",
-    val qrCode: String = ""
+    val id: String = "",
+    @SerialName("barang_id") val barangId: String = "",
+    @SerialName("user_id") val userId: String = "",
+    @SerialName("barang_nama") val barangNama: String = "",
+    @SerialName("username") val username: String = "",
+    @SerialName("jurusan_peminjam") val jurisdictionPeminjam: String = "",
+    @SerialName("jumlah") val jumlah: Int = 0,
+    @SerialName("tanggal_peminjam") val tanggalPinjam: String = "",
+    @SerialName("tanggal_kembali") val tanggalKembali: String? = null,
+    @SerialName("status") val status: String = "",
+    @SerialName("alasan") val alasan: String? = null,
+    @SerialName("penanggung_jawab") val penanggungJawab: String? = null,
+    @SerialName("tanggal_diambil") val tanggalDiambil: String? = null,
+    @SerialName("status_diambil") val statusDiambil: String? = null,
+    @SerialName("admin_approved") val adminApproved: Boolean? = null,
+    @SerialName("guru_approved") val guruApproved: Boolean? = null,
+    @SerialName("guru_id") val guruId: String? = null,
+    @SerialName("guru_nama") val guruNama: String? = null,
+    @SerialName("qr_code") val qrCode: String? = null,
+    @SerialName("created_at") val createdAt: String? = null
 )

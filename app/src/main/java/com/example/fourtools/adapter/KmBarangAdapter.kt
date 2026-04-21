@@ -10,6 +10,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.ImageHelper
@@ -58,16 +59,15 @@ class KmBarangAdapter(
                 tvStatus.setBackgroundResource(R.drawable.bg_badge_red)
             }
 
-            val gambarFileName = barang.gambar
-            if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null" && gambarFileName != "") {
-                val bitmap = ImageHelper.loadImageFromInternalStorage(itemView.context, gambarFileName)
-                if (bitmap != null) {
-                    ivIcon.setImageBitmap(bitmap)
-                    ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                    ivIcon.clearColorFilter()
-                } else {
-                    setDefaultImage(barang.kategori)
+            val gambarUrl = barang.gambar
+            if (!gambarUrl.isNullOrEmpty() && gambarUrl != "null" && gambarUrl != "") {
+                ivIcon.load(gambarUrl) {
+                    crossfade(true)
+                    error(android.R.drawable.ic_menu_myplaces)
+                    fallback(android.R.drawable.ic_menu_myplaces)
                 }
+                ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                ivIcon.clearColorFilter()
             } else {
                 setDefaultImage(barang.kategori)
             }

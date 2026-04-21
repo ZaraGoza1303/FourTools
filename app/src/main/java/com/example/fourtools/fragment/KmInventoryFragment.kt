@@ -1,28 +1,26 @@
 package com.example.fourtools.fragment
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.adapter.KmBarangAdapter
 import com.example.fourtools.model.Barang
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.BarangRepository
+import kotlinx.coroutines.launch
 
 class KmInventoryFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var rvBarang: RecyclerView
     private lateinit var adapter: KmBarangAdapter
     private lateinit var llEmptyState: LinearLayout
-
     private var currentCategory: String? = null
 
     companion object {
@@ -47,12 +45,9 @@ class KmInventoryFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_km_inventory, container, false)
-
-        dbHelper = DatabaseHelper(requireContext())
         initViews(view)
         setupRecyclerView()
         loadData()
-
         return view
     }
 
@@ -64,40 +59,42 @@ class KmInventoryFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = KmBarangAdapter(
             barangList = listOf(),
-            onItemClick = { barang ->
-                showBarangDetailBottomSheet(barang)
-            },
-            onBorrowClick = { barang ->
-                showFormPinjam(barang)
-            }
+            onItemClick = { barang -> showBarangDetailBottomSheet(barang) },
+            onBorrowClick = { barang -> showFormPinjam(barang) }
         )
         rvBarang.layoutManager = LinearLayoutManager(context)
         rvBarang.adapter = adapter
     }
 
     private fun loadData(query: String = "") {
-        var list = if (query.isEmpty()) {
-            if (currentCategory != null) {
-                dbHelper.getBarangByCategory(currentCategory!!)
-            } else {
-                dbHelper.getAllBarang()
+        lifecycleScope.launch {
+            try {
+                var list = if (query.isEmpty()) {
+                    if (currentCategory != null) {
+                        BarangRepository.getBarangByCategory(currentCategory!!)
+                    } else {
+                        BarangRepository.getAllBarang()
+                    }
+                } else {
+                    BarangRepository.searchBarang(query)
+                }
+
+                if (currentCategory != null && query.isNotEmpty()) {
+                    list = list.filter { it.kategori.equals(currentCategory, ignoreCase = true) }
+                }
+
+                adapter.updateList(list)
+
+                if (list.isEmpty()) {
+                    rvBarang.visibility = View.GONE
+                    llEmptyState.visibility = View.VISIBLE
+                } else {
+                    rvBarang.visibility = View.VISIBLE
+                    llEmptyState.visibility = View.GONE
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-        } else {
-            dbHelper.searchBarang(query)
-        }
-
-        if (currentCategory != null && query.isNotEmpty()) {
-            list = list.filter { it.kategori.equals(currentCategory, ignoreCase = true) }
-        }
-
-        adapter.updateList(list)
-
-        if (list.isEmpty()) {
-            rvBarang.visibility = View.GONE
-            llEmptyState.visibility = View.VISIBLE
-        } else {
-            rvBarang.visibility = View.VISIBLE
-            llEmptyState.visibility = View.GONE
         }
     }
 
@@ -105,9 +102,6 @@ class KmInventoryFragment : Fragment() {
         loadData(query)
     }
 
-    // =====================================================================
-    // TASK 1: Detail barang menggunakan BottomSheetDialogFragment
-    // =====================================================================
     private fun showBarangDetailBottomSheet(barang: Barang) {
         val bottomSheet = BarangDetailBottomSheet.newInstance(barang)
         bottomSheet.show(childFragmentManager, "BarangDetailSheet")

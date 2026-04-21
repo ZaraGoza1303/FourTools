@@ -8,15 +8,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.adapter.AdminRequestAdapter
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.PinjamRequestRepository
+import com.example.fourtools.repository.UserRepository
+import kotlinx.coroutines.launch
 
 class RequestFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var rvRequests: RecyclerView
     private lateinit var adapter: AdminRequestAdapter
     private lateinit var btnFilterPending: TextView
@@ -40,30 +42,36 @@ class RequestFragment : Fragment() {
         btnFilterHistory = view.findViewById(R.id.filter_history)
         tvEmpty = view.findViewById(R.id.tv_empty)
 
-        dbHelper = DatabaseHelper(requireContext())
-
-        val guruList = dbHelper.getAllGuru()
-
-        adapter = AdminRequestAdapter(
-            requestList = listOf(),
-            guruList = guruList,
-            onApproveWithGuru = { request, guruId, guruNama ->
-                handleApproveWithGuru(request.id, guruId, guruNama)
-            },
-            onActionClick = { request, action ->
-                handleRequestAction(request.id, action)
-            },
-            onCompleteClick = { request ->
-                handleCompleteAction(request.id)
-            }
-        )
-        rvRequests.layoutManager = LinearLayoutManager(context)
-        rvRequests.adapter = adapter
-
+        setupRecyclerView()
         setupFilters()
         loadData()
 
         return view
+    }
+
+    private fun setupRecyclerView() {
+        lifecycleScope.launch {
+            try {
+                val guruList = UserRepository.getAllGuru()
+                adapter = AdminRequestAdapter(
+                    requestList = listOf(),
+                    guruList = guruList,
+                    onApproveWithGuru = { request, guruId, guruNama ->
+                        handleApproveWithGuru(request.id, guruId, guruNama)
+                    },
+                    onActionClick = { request, action ->
+                        handleRequestAction(request.id, action)
+                    },
+                    onCompleteClick = { request ->
+                        handleCompleteAction(request.id)
+                    }
+                )
+                rvRequests.layoutManager = LinearLayoutManager(context)
+                rvRequests.adapter = adapter
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupFilters() {
@@ -112,62 +120,74 @@ class RequestFragment : Fragment() {
     }
 
     private fun loadData() {
-        val allRequests = dbHelper.getAllPinjamRequests()
+        lifecycleScope.launch {
+            try {
+                val allRequests = PinjamRequestRepository.getAllPinjamRequests()
 
-        val filteredList = when (currentFilter) {
-            "pending" -> allRequests.filter { it.status == "pending" }
-            "approved" -> allRequests.filter { it.status == "admin_approved" }
-            "taken" -> allRequests.filter { it.status == "taken" || it.status == "guru_approved" }
-            "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
-            else -> allRequests
-        }
+                val filteredList = when (currentFilter) {
+                    "pending" -> allRequests.filter { it.status == "pending" }
+                    "approved" -> allRequests.filter { it.status == "admin_approved" }
+                    "taken" -> allRequests.filter { it.status == "taken" || it.status == "guru_approved" }
+                    "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
+                    else -> allRequests
+                }
 
-        adapter.updateList(filteredList)
+                adapter.updateList(filteredList)
 
-        if (filteredList.isEmpty()) {
-            rvRequests.visibility = View.GONE
-            tvEmpty.visibility = View.VISIBLE
-            tvEmpty.text = when (currentFilter) {
-                "pending" -> "Tidak ada permintaan pending"
-                "approved" -> "Tidak ada permintaan menunggu persetujuan guru"
-                "taken" -> "Tidak ada barang diambil"
-                "history" -> "Belum ada riwayat"
-                else -> "Tidak ada data"
+                if (filteredList.isEmpty()) {
+                    rvRequests.visibility = View.GONE
+                    tvEmpty.visibility = View.VISIBLE
+                    tvEmpty.text = when (currentFilter) {
+                        "pending" -> "Tidak ada permintaan pending"
+                        "approved" -> "Menunggu persetujuan guru"
+                        "taken" -> "Tidak ada barang diambil"
+                        "history" -> "Belum ada riwayat"
+                        else -> "Tidak ada data"
+                    }
+                } else {
+                    rvRequests.visibility = View.VISIBLE
+                    tvEmpty.visibility = View.GONE
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-        } else {
-            rvRequests.visibility = View.VISIBLE
-            tvEmpty.visibility = View.GONE
         }
     }
 
-    private fun handleApproveWithGuru(requestId: Int, guruId: Int, guruNama: String) {
-        val success = dbHelper.approveByAdminWithGuru(requestId, guruId, guruNama)
-        if (success) {
-            Toast.makeText(context, "Permintaan disetujui! Request masuk ke $guruNama", Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+    private fun handleApproveWithGuru(requestId: String, guruId: String, guruNama: String) {
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.approveByAdminWithGuru(requestId, guruId, guruNama)
+            if (result.isSuccess) {
+                Toast.makeText(context, "Disetujui! Ke $guruNama", Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
-    private fun handleRequestAction(requestId: Int, status: String) {
-        val success = dbHelper.updateRequestStatus(requestId, status)
-        if (success) {
-            val message = if (status == "approved") "Permintaan disetujui" else "Permintaan ditolak"
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+    private fun handleRequestAction(requestId: String, status: String) {
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.updateRequestStatus(requestId, status)
+            if (result.isSuccess) {
+                val message = if (status == "approved") "Disetujui" else "Ditolak"
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
-    private fun handleCompleteAction(requestId: Int) {
-        val success = dbHelper.updateRequestStatus(requestId, "returned")
-        if (success) {
-            Toast.makeText(context, "Barang telah dikembalikan", Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+    private fun handleCompleteAction(requestId: String) {
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.updateRequestStatus(requestId, "returned")
+            if (result.isSuccess) {
+                Toast.makeText(context, "Dikembalikan", Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

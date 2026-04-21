@@ -7,9 +7,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentAdminStatsBinding
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.repository.PinjamRequestRepository
 import com.github.mikephil.charting.animation.Easing
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
@@ -21,11 +23,11 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.PercentFormatter
+import kotlinx.coroutines.launch
 
 class AdminStatsFragment : Fragment() {
     private var _binding: FragmentAdminStatsBinding? = null
     private val binding get() = _binding!!
-    private lateinit var dbHelper: DatabaseHelper
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAdminStatsBinding.inflate(inflater, container, false)
@@ -34,7 +36,6 @@ class AdminStatsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        dbHelper = DatabaseHelper(requireContext())
         setupPieChart()
         setupBarChart()
         loadStatistics()
@@ -79,54 +80,50 @@ class AdminStatsFragment : Fragment() {
             setDrawValueAboveBar(true)
             setFitBars(true)
             animateY(1500)
-            
             legend.isEnabled = false
-            
             xAxis.apply {
                 position = XAxis.XAxisPosition.BOTTOM
                 setDrawGridLines(false)
                 granularity = 1f
                 textColor = ContextCompat.getColor(requireContext(), R.color.gray_600)
             }
-            
             axisLeft.apply {
                 setDrawGridLines(true)
                 axisMinimum = 0f
                 textColor = ContextCompat.getColor(requireContext(), R.color.gray_600)
             }
-            
             axisRight.isEnabled = false
         }
     }
 
     private fun loadStatistics() {
-        val totalBarang = dbHelper.getTotalBarangCount()
-        val pendingRequests = dbHelper.getPinjamRequestsByStatus("pending").size
-        val approvedRequests = dbHelper.getPinjamRequestsByStatus("approved").size
-        val takenRequests = dbHelper.getPinjamRequestsByStatus("taken").size
-        val returnedRequests = dbHelper.getPinjamRequestsByStatus("returned").size
-        val rejectedRequests = dbHelper.getPinjamRequestsByStatus("rejected").size
+        lifecycleScope.launch {
+            try {
+                val totalBarang = BarangRepository.getTotalBarangCount()
+                val pendingRequests = PinjamRequestRepository.getPinjamRequestsByStatus("pending").size
+                val approvedRequests = PinjamRequestRepository.getPinjamRequestsByStatus("approved").size
+                val takenRequests = PinjamRequestRepository.getPinjamRequestsByStatus("taken").size
+                val returnedRequests = PinjamRequestRepository.getPinjamRequestsByStatus("returned").size
+                val rejectedRequests = PinjamRequestRepository.getPinjamRequestsByStatus("rejected").size
 
-        binding.tvTotalItems.text = totalBarang.toString()
-        binding.tvTaken.text = takenRequests.toString()
+                binding.tvTotalItems.text = totalBarang.toString()
+                binding.tvTaken.text = takenRequests.toString()
 
-        updatePieChart()
-        updateBarChart(pendingRequests, approvedRequests, takenRequests, returnedRequests, rejectedRequests)
+                updatePieChart(pendingRequests, approvedRequests, takenRequests, returnedRequests, rejectedRequests)
+                updateBarChart()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
-    private fun updatePieChart() {
-        val pendingRequests = dbHelper.getPinjamRequestsByStatus("pending").size
-        val approvedRequests = dbHelper.getPinjamRequestsByStatus("approved").size
-        val takenRequests = dbHelper.getPinjamRequestsByStatus("taken").size
-        val returnedRequests = dbHelper.getPinjamRequestsByStatus("returned").size
-        val rejectedRequests = dbHelper.getPinjamRequestsByStatus("rejected").size
-
+    private fun updatePieChart(pending: Int, approved: Int, taken: Int, returned: Int, rejected: Int) {
         val entries = ArrayList<PieEntry>()
-        if (pendingRequests > 0) entries.add(PieEntry(pendingRequests.toFloat(), "Pending"))
-        if (approvedRequests > 0) entries.add(PieEntry(approvedRequests.toFloat(), "Approved"))
-        if (takenRequests > 0) entries.add(PieEntry(takenRequests.toFloat(), "Taken"))
-        if (returnedRequests > 0) entries.add(PieEntry(returnedRequests.toFloat(), "Returned"))
-        if (rejectedRequests > 0) entries.add(PieEntry(rejectedRequests.toFloat(), "Rejected"))
+        if (pending > 0) entries.add(PieEntry(pending.toFloat(), "Pending"))
+        if (approved > 0) entries.add(PieEntry(approved.toFloat(), "Approved"))
+        if (taken > 0) entries.add(PieEntry(taken.toFloat(), "Taken"))
+        if (returned > 0) entries.add(PieEntry(returned.toFloat(), "Returned"))
+        if (rejected > 0) entries.add(PieEntry(rejected.toFloat(), "Rejected"))
 
         if (entries.isEmpty()) {
             entries.add(PieEntry(1f, "No Data"))
@@ -155,37 +152,42 @@ class AdminStatsFragment : Fragment() {
         }
     }
 
-    private fun updateBarChart(pending: Int, approved: Int, taken: Int, returned: Int, rejected: Int) {
-        val elektronik = dbHelper.getCountBarangByCategory("Elektronik").toFloat()
-        val olahraga = dbHelper.getCountBarangByCategory("Olahraga").toFloat()
-        val lab = dbHelper.getCountBarangByCategory("Lab").toFloat()
-        val alatTulis = dbHelper.getCountBarangByCategory("Alat Tulis").toFloat()
+    private fun updateBarChart() {
+        lifecycleScope.launch {
+            try {
+                val elektronik = BarangRepository.getCountBarangByCategory("Elektronik").toFloat()
+                val olahraga = BarangRepository.getCountBarangByCategory("Olahraga").toFloat()
+                val lab = BarangRepository.getCountBarangByCategory("Lab").toFloat()
+                val alatTulis = BarangRepository.getCountBarangByCategory("Alat Tulis").toFloat()
 
-        val entries = ArrayList<BarEntry>()
-        entries.add(BarEntry(0f, elektronik))
-        entries.add(BarEntry(1f, olahraga))
-        entries.add(BarEntry(2f, lab))
-        entries.add(BarEntry(3f, alatTulis))
+                val entries = ArrayList<BarEntry>()
+                entries.add(BarEntry(0f, elektronik))
+                entries.add(BarEntry(1f, olahraga))
+                entries.add(BarEntry(2f, lab))
+                entries.add(BarEntry(3f, alatTulis))
 
-        val colors = ArrayList<Int>()
-        colors.add(ContextCompat.getColor(requireContext(), R.color.primary))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.success))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.warning))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.error))
+                val colors = ArrayList<Int>()
+                colors.add(ContextCompat.getColor(requireContext(), R.color.primary))
+                colors.add(ContextCompat.getColor(requireContext(), R.color.success))
+                colors.add(ContextCompat.getColor(requireContext(), R.color.warning))
+                colors.add(ContextCompat.getColor(requireContext(), R.color.error))
 
-        val dataSet = BarDataSet(entries, "Categories").apply {
-            setColors(colors)
-            valueTextColor = ContextCompat.getColor(requireContext(), R.color.gray_800)
-            valueTextSize = 12f
-        }
+                val dataSet = BarDataSet(entries, "Categories").apply {
+                    setColors(colors)
+                    valueTextColor = ContextCompat.getColor(requireContext(), R.color.gray_800)
+                    valueTextSize = 12f
+                }
 
-        val labels = arrayOf("Elektronik", "Olahraga", "Lab", "Alat Tulis")
-
-        binding.barChart.apply {
-            xAxis.valueFormatter = IndexAxisValueFormatter(labels)
-            xAxis.labelCount = labels.size
-            data = BarData(dataSet)
-            invalidate()
+                val labels = arrayOf("Elektronik", "Olahraga", "Lab", "Alat Tulis")
+                binding.barChart.apply {
+                    xAxis.valueFormatter = IndexAxisValueFormatter(labels)
+                    xAxis.labelCount = labels.size
+                    data = BarData(dataSet)
+                    invalidate()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

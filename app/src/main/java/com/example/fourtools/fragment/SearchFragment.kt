@@ -12,18 +12,19 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.adapter.KmBarangAdapter
 import com.example.fourtools.model.Barang
-import com.example.fourtools.util.DatabaseHelper
-import com.example.fourtools.util.ImageHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.supabase.SupabaseImageManager
+import kotlinx.coroutines.launch
 
 class SearchFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private var adapter: RecyclerView.Adapter<*>? = null
     private var isKmMode: Boolean = false
 
@@ -56,12 +57,9 @@ class SearchFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_search, container, false)
-
-        dbHelper = DatabaseHelper(requireContext())
         initViews(view)
         setupRecyclerView()
         setupListeners()
-
         return view
     }
 
@@ -96,23 +94,14 @@ class SearchFragment : Fragment() {
     }
 
     private fun setupListeners() {
-        btnBack.setOnClickListener {
-            parentFragmentManager.popBackStack()
-        }
-
-        btnCari.setOnClickListener {
-            performSearch()
-        }
-
+        btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        btnCari.setOnClickListener { performSearch() }
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 performSearch()
                 true
-            } else {
-                false
-            }
+            } else false
         }
-
         etSearch.requestFocus()
     }
 
@@ -120,25 +109,31 @@ class SearchFragment : Fragment() {
         val query = etSearch.text.toString().trim()
         
         if (query.isEmpty()) {
-            Toast.makeText(context, "Masukkan kata kunci terlebih dahulu", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Masukkan kata kunci", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val results = dbHelper.searchBarang(query)
-        
-        if (results.isEmpty()) {
-            rvResults.visibility = View.GONE
-            emptyState.visibility = View.GONE
-            noResultsState.visibility = View.VISIBLE
-        } else {
-            rvResults.visibility = View.VISIBLE
-            emptyState.visibility = View.GONE
-            noResultsState.visibility = View.GONE
+        lifecycleScope.launch {
+            try {
+                val results = BarangRepository.searchBarang(query)
+                
+                if (results.isEmpty()) {
+                    rvResults.visibility = View.GONE
+                    emptyState.visibility = View.GONE
+                    noResultsState.visibility = View.VISIBLE
+                } else {
+                    rvResults.visibility = View.VISIBLE
+                    emptyState.visibility = View.GONE
+                    noResultsState.visibility = View.GONE
 
-            if (isKmMode) {
-                (adapter as? KmBarangAdapter)?.updateList(results)
-            } else {
-                (adapter as? BarangAdapter)?.updateList(results)
+                    if (isKmMode) {
+                        (adapter as? KmBarangAdapter)?.updateList(results)
+                    } else {
+                        (adapter as? BarangAdapter)?.updateList(results)
+                    }
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -150,7 +145,7 @@ class SearchFragment : Fragment() {
     }
 
     private fun showFormPinjam(barang: Barang) {
-        val formPinjam = com.example.fourtools.fragment.FormPinjamFragment()
+        val formPinjam = FormPinjamFragment()
         formPinjam.setBarangData(barang)
         formPinjam.show(parentFragmentManager, "FormPinjamSheet")
     }
@@ -166,35 +161,40 @@ class SearchFragment : Fragment() {
     private fun showBarangOptionsMenu(barang: Barang, view: View) {
         val popup = PopupMenu(requireContext(), view)
         popup.menuInflater.inflate(R.menu.barang_options_menu, popup.menu)
-
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                R.id.menu_edit -> {
-                    editBarang(barang)
-                    true
-                }
+                R.id.menu_edit -> { editBarang(barang); true }
                 R.id.menu_delete -> {
                     AlertDialog.Builder(requireContext())
                         .setTitle("Hapus Barang")
-                        .setMessage("Apakah Anda yakin ingin menghapus ${barang.nama}?")
+                        .setMessage("Hapus ${barang.nama}?")
                         .setPositiveButton("Hapus") { _, _ ->
-                            barang.gambar?.let { ImageHelper.deleteImageFromInternalStorage(requireContext(), it) }
-                            val result = dbHelper.deleteBarang(barang.id)
-                            if (result) {
-                                Toast.makeText(context, "Berhasil hapus barang", Toast.LENGTH_SHORT).show()
-                                performSearch()
-                            }
+                            deleteBarang(barang)
                         }
                         .setNegativeButton("Batal", null)
                         .show()
-                    true
-                }
-                R.id.menu_view_requests -> {
                     true
                 }
                 else -> false
             }
         }
         popup.show()
+    }
+
+    private fun deleteBarang(barang: Barang) {
+        lifecycleScope.launch {
+            try {
+                barang.gambar?.let { SupabaseImageManager.deleteImage(it) }
+                val result = BarangRepository.deleteBarang(barang.id)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Berhasil hapus", Toast.LENGTH_SHORT).show()
+                    performSearch()
+                } else {
+                    Toast.makeText(context, "Gagal hapus", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

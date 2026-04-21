@@ -17,7 +17,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 
 class KmRequestAdapter(
     private var requestList: List<PinjamRequest>,
-    private val lokasiMap: Map<Int, String>,
+    private val lokasiMap: Map<String, String>,
     private val onItemClick: (PinjamRequest) -> Unit,
     private val onShowQrClick: (PinjamRequest) -> Unit,
     private val onAmbilBarangClick: (PinjamRequest) -> Unit
@@ -76,7 +76,7 @@ class KmRequestAdapter(
 
             // Tampilkan info penanggung jawab jika status approved atau lebih
             if (request.status == "admin_approved" || request.status == "guru_approved" || request.status == "taken" || request.status == "returned") {
-                if (request.penanggungJawab.isNotEmpty()) {
+                if (!request.penanggungJawab.isNullOrEmpty()) {
                     layoutGuruPj.visibility = View.VISIBLE
                     tvGuruPj.text = request.penanggungJawab
                 }
@@ -87,13 +87,13 @@ class KmRequestAdapter(
             }
 
             // Tampilkan tanggal diambil jika sudah diambil
-            if (request.statusDiambil == "sudah_ambil" && request.tanggalDiambil.isNotEmpty()) {
+            if (request.statusDiambil == "sudah_ambil" && !request.tanggalDiambil.isNullOrEmpty()) {
                 layoutTanggalDiambil.visibility = View.VISIBLE
                 tvTanggalDiambil.text = request.tanggalDiambil
             }
 
             // Tampilkan QR Code section untuk KM jika status guru_approved
-            if (request.status == "guru_approved" && request.qrCode.isNotEmpty()) {
+            if (request.status == "guru_approved" && !request.qrCode.isNullOrEmpty()) {
                 layoutQrKm.visibility = View.VISIBLE
                 btnShowQr.setOnClickListener {
                     onShowQrClick(request)

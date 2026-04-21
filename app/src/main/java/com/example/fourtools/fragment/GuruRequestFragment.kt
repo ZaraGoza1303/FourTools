@@ -9,21 +9,22 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.GuruActivity
 import com.example.fourtools.R
 import com.example.fourtools.adapter.GuruRequestAdapter
 import com.example.fourtools.model.PinjamRequest
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.repository.PinjamRequestRepository
+import kotlinx.coroutines.launch
 
 class GuruRequestFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var rvRequests: RecyclerView
     private lateinit var adapter: GuruRequestAdapter
     private lateinit var tvEmpty: LinearLayout
-    
     private lateinit var chipPending: TextView
     private lateinit var chipApproved: TextView
     private lateinit var chipHistory: TextView
@@ -35,20 +36,16 @@ class GuruRequestFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_guru_request, container, false)
-
-        dbHelper = DatabaseHelper(requireContext())
         initViews(view)
         setupRecyclerView()
         setupChips()
         loadData()
-
         return view
     }
 
     private fun initViews(view: View) {
         rvRequests = view.findViewById(R.id.rv_requests)
         tvEmpty = view.findViewById(R.id.tv_empty)
-        
         chipPending = view.findViewById(R.id.chip_pending)
         chipApproved = view.findViewById(R.id.chip_approved)
         chipHistory = view.findViewById(R.id.chip_history)
@@ -58,26 +55,18 @@ class GuruRequestFragment : Fragment() {
         val guruActivity = activity as GuruActivity
         val guruName = guruActivity.getGuruName()
         val guruJurusan = guruActivity.getGuruJurusan()
-        
+
         adapter = GuruRequestAdapter(
             requestList = listOf(),
-            onApproveClick = { request ->
-                handleApprove(request)
-            },
-            onRejectClick = { request ->
-                handleReject(request)
-            },
-            onReturnClick = { request ->
-                handleReturn(request)
-            },
-            onItemClick = { request ->
-                showRequestDetail(request)
-            }
+            onApproveClick = { request -> handleApprove(request) },
+            onRejectClick = { request -> handleReject(request) },
+            onReturnClick = { request -> handleReturn(request) },
+            onItemClick = { request -> showRequestDetail(request) }
         )
-        
+
         rvRequests.layoutManager = LinearLayoutManager(context)
         rvRequests.adapter = adapter
-        
+
         (view?.findViewById(R.id.tv_jurusan) as? TextView)?.text = "$guruName - $guruJurusan"
     }
 
@@ -87,13 +76,11 @@ class GuruRequestFragment : Fragment() {
             updateChipUI()
             loadData()
         }
-        
         chipApproved.setOnClickListener {
             currentFilter = "approved"
             updateChipUI()
             loadData()
         }
-        
         chipHistory.setOnClickListener {
             currentFilter = "history"
             updateChipUI()
@@ -125,24 +112,30 @@ class GuruRequestFragment : Fragment() {
     private fun loadData() {
         val guruActivity = activity as GuruActivity
         val guruId = guruActivity.getGuruId()
-        
-        val allRequests = dbHelper.getRequestsByGuruId(guruId)
-        
-        val filteredList = when (currentFilter) {
-            "pending" -> allRequests.filter { it.status == "pending" && it.guruId == guruId }
-            "approved" -> allRequests.filter { it.status == "guru_approved" || it.status == "taken" }
-            "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
-            else -> allRequests
-        }
 
-        adapter.updateList(filteredList)
+        lifecycleScope.launch {
+            try {
+                val allRequests = PinjamRequestRepository.getRequestsByGuruId(guruId)
 
-        if (filteredList.isEmpty()) {
-            rvRequests.visibility = View.GONE
-            tvEmpty.visibility = View.VISIBLE
-        } else {
-            rvRequests.visibility = View.VISIBLE
-            tvEmpty.visibility = View.GONE
+                val filteredList = when (currentFilter) {
+                    "pending" -> allRequests.filter { it.status == "pending" && it.guruId == guruId }
+                    "approved" -> allRequests.filter { it.status == "guru_approved" || it.status == "taken" }
+                    "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
+                    else -> allRequests
+                }
+
+                adapter.updateList(filteredList)
+
+                if (filteredList.isEmpty()) {
+                    rvRequests.visibility = View.GONE
+                    tvEmpty.visibility = View.VISIBLE
+                } else {
+                    rvRequests.visibility = View.VISIBLE
+                    tvEmpty.visibility = View.GONE
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -151,44 +144,51 @@ class GuruRequestFragment : Fragment() {
         val guruId = guruActivity.getGuruId()
         val guruName = guruActivity.getGuruName()
         val qrCode = "FOURTOOLS-${request.id}"
-        
-        val success = dbHelper.approveByGuru(request.id, guruId, guruName, qrCode)
-        
-        if (success) {
-            Toast.makeText(context, "Request disetujui! QR Code generated.", Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.approveByGuru(request.id, guruId, guruName, qrCode)
+            if (result.isSuccess) {
+                Toast.makeText(context, "Disetujui! QR generated.", Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun handleReject(request: PinjamRequest) {
-        val success = dbHelper.updateRequestStatus(request.id, "rejected")
-        if (success) {
-            Toast.makeText(context, "Request ditolak", Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.updateRequestStatus(request.id, "rejected")
+            if (result.isSuccess) {
+                Toast.makeText(context, "Ditolak", Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun handleReturn(request: PinjamRequest) {
-        val success = dbHelper.updateRequestStatus(request.id, "returned")
-        if (success) {
-            Toast.makeText(context, "Barang telah dikembalikan", Toast.LENGTH_SHORT).show()
-            loadData()
-        } else {
-            Toast.makeText(context, "Gagal memproses permintaan", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val result = PinjamRequestRepository.updateRequestStatus(request.id, "returned")
+            if (result.isSuccess) {
+                Toast.makeText(context, "Dikembalikan", Toast.LENGTH_SHORT).show()
+                loadData()
+            } else {
+                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun showRequestDetail(request: PinjamRequest) {
-        val barang = dbHelper.getBarangById(request.barangId)
-        val gambar = barang?.gambar
-        val lokasi = barang?.lokasi
+        lifecycleScope.launch {
+            val barang = BarangRepository.getBarangById(request.barangId)
+            val gambar = barang?.gambar
+            val lokasi = barang?.lokasi
 
-        val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambar, lokasi)
-        bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
+            val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambar, lokasi)
+            bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
+        }
     }
 
     override fun onResume() {

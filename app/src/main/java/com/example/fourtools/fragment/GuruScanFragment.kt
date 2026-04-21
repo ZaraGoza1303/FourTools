@@ -11,19 +11,20 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.PinjamRequestRepository
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.journeyapps.barcodescanner.DecoratedBarcodeView
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
 class GuruScanFragment : Fragment() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private var onQrScanned: ((String) -> Unit)? = null
     private var barcodeView: DecoratedBarcodeView? = null
     private var isScannerReady = false
@@ -42,7 +43,7 @@ class GuruScanFragment : Fragment() {
         if (isGranted) {
             startScanner()
         } else {
-            Toast.makeText(context, "Camera permission diperlukan untuk scan QR", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Camera permission diperlukan", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -52,11 +53,7 @@ class GuruScanFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        dbHelper = DatabaseHelper(requireContext())
-
         barcodeView = view.findViewById(R.id.barcode_view)
-
-        // Check camera permission first
         checkCameraPermission()
     }
 
@@ -93,20 +90,24 @@ class GuruScanFragment : Fragment() {
     }
 
     private fun handleQrScan(qrCode: String) {
-        // Direct query by QR code - more reliable
-        val request = dbHelper.getRequestByQrCode(qrCode)
-        
-        if (request != null && request.status == "guru_approved") {
-            showConfirmationDialog(request)
-        } else if (request != null) {
-            Toast.makeText(context, 
-                "Request found but status: ${request.status}", 
-                Toast.LENGTH_LONG).show()
-        } else {
-            // Debug - check what QR was scanned
-            Toast.makeText(context, 
-                "QR tidak ditemukan di database!\nScanned: $qrCode", 
-                Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                val request = PinjamRequestRepository.getRequestByQrCode(qrCode)
+                
+                if (request != null && request.status == "guru_approved") {
+                    showConfirmationDialog(request)
+                } else if (request != null) {
+                    Toast.makeText(context, 
+                        "Request found but status: ${request.status}", 
+                        Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, 
+                        "QR tidak ditemukan!\nScanned: $qrCode", 
+                        Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -114,15 +115,13 @@ class GuruScanFragment : Fragment() {
         AlertDialog.Builder(requireContext())
             .setTitle("Konfirmasi Pengambilan")
             .setMessage("Barang: ${request.barangNama}\nPeminjam: ${request.username}\n\nApakah barang sudah diambil?")
-            .setPositiveButton("Ya, Sudah Diambil") { _, _ ->
+            .setPositiveButton("Ya") { _, _ ->
                 konfirmasiPengambilan(request)
             }
             .setNegativeButton("Batal") { _, _ ->
-                // Resume scanner after dialog dismissed
                 if (isScannerReady) barcodeView?.resume()
             }
             .setOnDismissListener {
-                // Resume scanner when dialog dismissed
                 if (isScannerReady) barcodeView?.resume()
             }
             .show()
@@ -131,17 +130,22 @@ class GuruScanFragment : Fragment() {
     private fun konfirmasiPengambilan(request: PinjamRequest) {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Calendar.getInstance().time)
         
-        val success = dbHelper.updateStatusDiambil(request.id, today)
-        
-        if (success) {
-            Toast.makeText(context, "Barang berhasil dikonfirmasi diambil!", Toast.LENGTH_SHORT).show()
-            onQrScanned?.invoke(request.qrCode)
-        } else {
-            Toast.makeText(context, "Gagal mengkonfirmasi pengambilan", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val result = PinjamRequestRepository.updateStatusDiambil(request.id, today)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Berhasil dikonfirmasi!", Toast.LENGTH_SHORT).show()
+                    onQrScanned?.invoke(request.qrCode ?: "")
+                } else {
+                    Toast.makeText(context, "Gagal mengkonfirmasi", Toast.LENGTH_SHORT).show()
+                }
+                
+                if (isScannerReady) barcodeView?.resume()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                if (isScannerReady) barcodeView?.resume()
+            }
         }
-        
-        // Resume scanner after confirmation
-        if (isScannerReady) barcodeView?.resume()
     }
 
     override fun onResume() {

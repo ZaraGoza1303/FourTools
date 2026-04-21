@@ -2,10 +2,10 @@ package com.example.fourtools
 
 import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.databinding.ActivityDashboardKetuaBinding
 import com.example.fourtools.fragment.BarangDetailBottomSheet
@@ -15,19 +15,18 @@ import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.adapter.KmBarangAdapter
 import com.example.fourtools.fragment.FormPinjamFragment
 import com.example.fourtools.fragment.SearchFragment
-import com.example.fourtools.util.DatabaseHelper
+import com.example.fourtools.repository.BarangRepository
+import com.example.fourtools.repository.PinjamRequestRepository
+import kotlinx.coroutines.launch
 
 class KmActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDashboardKetuaBinding
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var recentItemsAdapter: KmBarangAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDashboardKetuaBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        dbHelper = DatabaseHelper(this)
 
         setupUI()
         loadStatistics()
@@ -89,7 +88,6 @@ class KmActivity : AppCompatActivity() {
         recentItemsAdapter = KmBarangAdapter(
             barangList = listOf(),
             onItemClick = { barang ->
-                // TASK 1: Buka BottomSheet detail saat item diklik
                 val bottomSheet = BarangDetailBottomSheet.newInstance(barang)
                 bottomSheet.show(supportFragmentManager, "BarangDetailSheet")
             },
@@ -106,42 +104,45 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun loadRecentItems() {
-        val allItems = dbHelper.getAllBarang()
-        val recentItems = allItems.take(10)
+        lifecycleScope.launch {
+            try {
+                val allItems = BarangRepository.getAllBarang()
+                val recentItems = allItems.take(10)
 
-        recentItemsAdapter.updateList(recentItems)
+                recentItemsAdapter.updateList(recentItems)
 
-        if (recentItems.isEmpty()) {
-            binding.rvRecentItems.visibility = View.GONE
-            binding.emptyStateDashboard.visibility = View.VISIBLE
-        } else {
-            binding.rvRecentItems.visibility = View.VISIBLE
-            binding.emptyStateDashboard.visibility = View.GONE
+                if (recentItems.isEmpty()) {
+                    binding.rvRecentItems.visibility = View.GONE
+                    binding.emptyStateDashboard.visibility = View.VISIBLE
+                } else {
+                    binding.rvRecentItems.visibility = View.VISIBLE
+                    binding.emptyStateDashboard.visibility = View.GONE
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun loadStatistics() {
-        val approvedRequests = dbHelper.getApprovedRequestsCount()
-        val pendingRequests = dbHelper.getPendingRequestsCount()
-        val allRequests = dbHelper.getAllPinjamRequests()
+        lifecycleScope.launch {
+            try {
+                val approvedRequests = PinjamRequestRepository.getApprovedRequestsCount()
+                val pendingRequests = PinjamRequestRepository.getPendingRequestsCount()
+                val allRequests = PinjamRequestRepository.getAllPinjamRequests()
 
-        binding.tvActiveCount.text = approvedRequests.toString()
-        binding.tvPendingCount.text = pendingRequests.toString()
-        binding.tvHistoryCount.text = allRequests.size.toString()
+                binding.tvActiveCount.text = approvedRequests.toString()
+                binding.tvPendingCount.text = pendingRequests.toString()
+                binding.tvHistoryCount.text = allRequests.size.toString()
+            } catch (e: Exception) {
+                Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupListeners() {
-        binding.etSearch.setOnClickListener {
-            openSearchFragment()
-        }
-
-        binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                openSearchFragment()
-            }
-        }
-
-        binding.btnFilter.setOnClickListener { }
+        binding.etSearch.setOnClickListener { openSearchFragment() }
+        binding.etSearch.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) openSearchFragment() }
 
         binding.categoryAll.setOnClickListener {
             binding.etSearch.text?.clear()
@@ -177,27 +178,20 @@ class KmActivity : AppCompatActivity() {
                 when (item.itemId) {
                     R.id.nav_borrow -> {
                         val currentFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_ketua)
-                        if (currentFragment != null) {
+                        currentFragment?.let {
                             supportFragmentManager.beginTransaction()
                                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                                .remove(currentFragment)
+                                .remove(it)
                                 .commit()
                         }
                         showMainDashboard()
                         true
                     }
-                    R.id.nav_history -> {
-                        loadFragment(KmRequestFragment())
-                        true
-                    }
-                    R.id.nav_profile -> {
-                        loadFragment(ProfileFragment())
-                        true
-                    }
+                    R.id.nav_history -> { loadFragment(KmRequestFragment()); true }
+                    R.id.nav_profile -> { loadFragment(ProfileFragment()); true }
                     else -> false
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
                 false
             }
@@ -217,8 +211,7 @@ class KmActivity : AppCompatActivity() {
                 .replace(R.id.nav_host_fragment_ketua, fragment)
                 .commitAllowingStateLoss()
         } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "Error loading fragment: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -226,15 +219,21 @@ class KmActivity : AppCompatActivity() {
         val query = binding.etSearch.text.toString().trim()
 
         if (query.isNotEmpty()) {
-            val results = dbHelper.searchBarang(query)
-            recentItemsAdapter.updateList(results)
+            lifecycleScope.launch {
+                try {
+                    val results = BarangRepository.searchBarang(query)
+                    recentItemsAdapter.updateList(results)
 
-            if (results.isEmpty()) {
-                binding.rvRecentItems.visibility = View.GONE
-                binding.emptyStateDashboard.visibility = View.VISIBLE
-            } else {
-                binding.rvRecentItems.visibility = View.VISIBLE
-                binding.emptyStateDashboard.visibility = View.GONE
+                    if (results.isEmpty()) {
+                        binding.rvRecentItems.visibility = View.GONE
+                        binding.emptyStateDashboard.visibility = View.VISIBLE
+                    } else {
+                        binding.rvRecentItems.visibility = View.VISIBLE
+                        binding.emptyStateDashboard.visibility = View.GONE
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
             }
         } else {
             loadRecentItems()
@@ -242,11 +241,17 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun filterByCategory(kategori: String) {
-        val results = dbHelper.getBarangByCategory(kategori)
-        recentItemsAdapter.updateList(results)
+        lifecycleScope.launch {
+            try {
+                val results = BarangRepository.getBarangByCategory(kategori)
+                recentItemsAdapter.updateList(results)
 
-        if (results.isEmpty()) {
-            Toast.makeText(this, "Tidak ada barang di kategori $kategori", Toast.LENGTH_SHORT).show()
+                if (results.isEmpty()) {
+                    Toast.makeText(this@KmActivity, "Tidak ada barang di kategori $kategori", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

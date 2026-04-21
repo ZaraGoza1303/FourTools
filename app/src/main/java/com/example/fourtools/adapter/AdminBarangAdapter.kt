@@ -10,6 +10,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import coil.transform.RoundedCornersTransformation
 import com.example.fourtools.R
 import com.example.fourtools.model.Barang
 import com.example.fourtools.util.ImageHelper
@@ -52,35 +54,25 @@ class AdminBarangAdapter(
             }
 
             // ========== LOAD GAMBAR BARANG ==========
-            val gambarFileName = barang.gambar
+            val gambarUrl = barang.gambar
 
             android.util.Log.d("AdminBarangAdapter", "=== BINDING ITEM ===")
             android.util.Log.d("AdminBarangAdapter", "Nama: ${barang.nama}")
-            android.util.Log.d("AdminBarangAdapter", "Gambar: '$gambarFileName'")
+            android.util.Log.d("AdminBarangAdapter", "Gambar: '$gambarUrl'")
 
-            if (!gambarFileName.isNullOrEmpty() && gambarFileName != "null" && gambarFileName != "") {
-                // Ada gambar, coba load
-                val bitmap = ImageHelper.loadImageFromInternalStorage(
-                    itemView.context,
-                    gambarFileName
-                )
-
-                if (bitmap != null) {
-                    // Berhasil load gambar
-                    android.util.Log.d("AdminBarangAdapter", "✅ BITMAP LOADED")
-
-                    ivIcon.setImageBitmap(bitmap)
-                    ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                    ivIcon.clearColorFilter()
-                    cardIcon.setCardBackgroundColor(Color.WHITE)
-
-                } else {
-                    // Gagal load, pakai icon default
-                    android.util.Log.e("AdminBarangAdapter", "❌ BITMAP NULL")
-                    setDefaultIcon(barang.kategori)
+            if (!gambarUrl.isNullOrEmpty() && gambarUrl != "null" && gambarUrl != "") {
+                // Ada gambar - load dari Supabase URL menggunakan Coil
+                ivIcon.load(gambarUrl) {
+                    crossfade(true)
+                    error(android.R.drawable.ic_menu_gallery)
+                    fallback(android.R.drawable.ic_menu_gallery)
                 }
+                ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                ivIcon.clearColorFilter()
+                cardIcon.setCardBackgroundColor(Color.WHITE)
+                android.util.Log.d("AdminBarangAdapter", "✅ LOADED FROM URL")
             } else {
-                // Tidak ada gambar
+                // Tidak ada gambar, pakai icon default
                 android.util.Log.d("AdminBarangAdapter", "ℹ️ NO IMAGE")
                 setDefaultIcon(barang.kategori)
             }
