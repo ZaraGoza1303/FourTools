@@ -120,11 +120,7 @@ class AdminRequestFragment : Fragment() {
     }
 
     private fun onItemLongPressed(request: PinjamRequest) {
-        if (adapter.isItemDeletable(request)) {
-            enterSelectionMode(request.id)
-        } else {
-            Toast.makeText(context, "Hanya request rejected/returned yang bisa dihapus", Toast.LENGTH_SHORT).show()
-        }
+        enterSelectionMode(request.id)
     }
 
     private fun showDeleteConfirmation(requestIds: List<String>) {

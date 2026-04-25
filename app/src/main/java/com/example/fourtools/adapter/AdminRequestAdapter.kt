@@ -131,9 +131,7 @@ class AdminRequestAdapter(
         notifyDataSetChanged()
     }
 
-    fun isItemDeletable(request: PinjamRequest): Boolean {
-        return request.status.lowercase() in listOf("rejected", "returned")
-    }
+    fun isItemDeletable(request: PinjamRequest): Boolean = true
 
     fun selectItemById(id: String) {
         if (!selectedIds.contains(id)) {
