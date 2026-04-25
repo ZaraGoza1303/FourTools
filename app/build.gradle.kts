@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
     
     // Supabase BOM
     implementation(platform("io.github.jan-tennert.supabase:bom:3.1.4"))

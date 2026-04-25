@@ -1,6 +1,5 @@
 package com.example.fourtools.adapter
 
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
@@ -12,15 +11,12 @@ import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.qrcode.QRCodeWriter
+import com.example.fourtools.util.DateTimeUtils
 
 class KmRequestAdapter(
     private var requestList: List<PinjamRequest>,
     private val lokasiMap: Map<String, String>,
-    private val onItemClick: (PinjamRequest) -> Unit,
-    private val onShowQrClick: (PinjamRequest) -> Unit,
-    private val onAmbilBarangClick: (PinjamRequest) -> Unit
+    private val onItemClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<KmRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -38,10 +34,8 @@ class KmRequestAdapter(
         val layoutTanggalDiambil: LinearLayout = itemView.findViewById(R.id.layout_tanggal_diambil)
         val tvTanggalDiambil: TextView = itemView.findViewById(R.id.tv_tanggal_diambil)
         
-        // QR Components
         val layoutQrKm: LinearLayout = itemView.findViewById(R.id.layout_qr_km)
         val btnShowQr: CardView = itemView.findViewById(R.id.btn_show_qr)
-        val ivQrKm: ImageView = itemView.findViewById(R.id.iv_qr_km)
         val btnAmbilBarang: CardView = itemView.findViewById(R.id.btn_ambil_barang)
 
         fun bind(request: PinjamRequest) {
@@ -50,21 +44,30 @@ class KmRequestAdapter(
             tvJurusan.text = request.jurisdictionPeminjam
             tvJumlah.text = "${request.jumlah} Unit"
             tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
-            tvStatus.text = when (request.status) {
-                "pending" -> "Pending"
+
+            val statusText = when (request.status) {
+                "pending" -> "Menunggu"
                 "admin_approved" -> "Menunggu Guru"
-                "guru_approved" -> "QR Ready"
+                "guru_approved" -> {
+                    if (request.tokenExpiresAt.isNullOrEmpty()) "Menunggu"
+                    else if (DateTimeUtils.isExpired(request.tokenExpiresAt)) "Token Expired" 
+                    else "Siap Diambil"
+                }
                 "taken" -> "Diambil"
                 "rejected" -> "Ditolak"
                 "returned" -> "Dikembalikan"
                 else -> request.status
             }
+            tvStatus.text = statusText
 
-            // Set status badge color
             val (bgColor, textColor) = when (request.status) {
                 "pending" -> Pair("#FEF3C7", "#92400E")
                 "admin_approved" -> Pair("#DBEAFE", "#1E40AF")
-                "guru_approved" -> Pair("#D1FAE5", "#065F46")
+                "guru_approved" -> {
+                    if (request.tokenExpiresAt.isNullOrEmpty()) Pair("#DBEAFE", "#1E40AF")
+                    else if (DateTimeUtils.isExpired(request.tokenExpiresAt)) Pair("#FEE2E2", "#991B1B") 
+                    else Pair("#D1FAE5", "#065F46")
+                }
                 "rejected" -> Pair("#FEE2E2", "#991B1B")
                 "taken" -> Pair("#3B82F6", "#FFFFFF")
                 "returned" -> Pair("#10B981", "#FFFFFF")
@@ -74,55 +77,49 @@ class KmRequestAdapter(
             cardStatus.setCardBackgroundColor(Color.parseColor(bgColor))
             tvStatus.setTextColor(Color.parseColor(textColor))
 
-            // Tampilkan info penanggung jawab jika status approved atau lebih
+            // Tampilkan penanggung jawab
             if (request.status == "admin_approved" || request.status == "guru_approved" || request.status == "taken" || request.status == "returned") {
                 if (!request.penanggungJawab.isNullOrEmpty()) {
                     layoutGuruPj.visibility = View.VISIBLE
                     tvGuruPj.text = request.penanggungJawab
                 }
-
-                // Tampilkan lokasi ambil
                 layoutLokasiAmbil.visibility = View.VISIBLE
                 tvLokasiAmbil.text = lokasiMap[request.barangId] ?: "Tunggu persetujuan"
             }
 
-            // Tampilkan tanggal diambil jika sudah diambil
+            // Tampilkan tanggal diambil
             if (request.statusDiambil == "sudah_ambil" && !request.tanggalDiambil.isNullOrEmpty()) {
                 layoutTanggalDiambil.visibility = View.VISIBLE
                 tvTanggalDiambil.text = request.tanggalDiambil
             }
 
-            // Tampilkan QR Code section untuk KM jika status guru_approved
-            if (request.status == "guru_approved" && !request.qrCode.isNullOrEmpty()) {
+            // Tampilkan instruksi scan - HANYA untuk guru_approved dengan token valid
+            layoutQrKm.visibility = View.GONE
+            btnAmbilBarang.visibility = View.GONE
+            
+            if (request.status == "guru_approved" && 
+                !request.tokenExpiresAt.isNullOrEmpty() && 
+                !DateTimeUtils.isExpired(request.tokenExpiresAt)) {
                 layoutQrKm.visibility = View.VISIBLE
-                btnShowQr.setOnClickListener {
-                    onShowQrClick(request)
-                }
-            } else {
-                layoutQrKm.visibility = View.GONE
-            }
-
-            // Click listener untuk item
-            itemView.setOnClickListener { onItemClick(request) }
-        }
-
-        private fun generateQrCode(content: String): Bitmap? {
-            return try {
-                val writer = QRCodeWriter()
-                val bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, 512, 512)
-                val width = bitMatrix.width
-                val height = bitMatrix.height
-                val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                btnShowQr.visibility = View.GONE
                 
-                for (x in 0 until width) {
-                    for (y in 0 until height) {
-                        bitmap.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
+                // Tampilkan text instruksi saja
+                btnAmbilBarang.visibility = View.VISIBLE
+                btnAmbilBarang.isClickable = false
+                btnAmbilBarang.setCardBackgroundColor(Color.parseColor("#FEF3C7"))
+                
+                // Set text pada button
+                for (i in 0 until btnAmbilBarang.childCount) {
+                    val child = btnAmbilBarang.getChildAt(i)
+                    if (child is TextView) {
+                        child.text = "Silakan Scan QR di header"
+                        child.setTextColor(Color.parseColor("#92400E"))
                     }
                 }
-                bitmap
-            } catch (e: Exception) {
-                null
             }
+
+            // Click untuk detail
+            itemView.setOnClickListener { onItemClick(request) }
         }
     }
 

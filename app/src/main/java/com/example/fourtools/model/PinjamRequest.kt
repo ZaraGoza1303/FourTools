@@ -24,5 +24,8 @@ data class PinjamRequest(
     @SerialName("guru_id") val guruId: String? = null,
     @SerialName("guru_nama") val guruNama: String? = null,
     @SerialName("qr_code") val qrCode: String? = null,
+    @SerialName("token_expires_at") val tokenExpiresAt: String? = null,
+    @SerialName("taken_at") val takenAt: String? = null,
+    @SerialName("taken_by") val takenBy: String? = null,
     @SerialName("created_at") val createdAt: String? = null
 )

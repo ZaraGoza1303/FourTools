@@ -192,4 +192,29 @@ object BarangRepository {
             0
         }
     }
+
+    suspend fun updateStock(barangId: String, delta: Int): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val barang = supabase.from("barang").select {
+                filter { eq("id", barangId) }
+            }.decodeSingle<Barang>()
+
+            val newStock = barang.jumlahTersedia + delta
+            if (newStock < 0) {
+                return@withContext Result.failure(Exception("Stok tidak cukup"))
+            }
+            if (newStock > barang.jumlahTotal) {
+                return@withContext Result.failure(Exception("Stok tidak boleh melebihi total"))
+            }
+
+            val updated = barang.copy(jumlahTersedia = newStock)
+            supabase.from("barang").update(updated) {
+                filter { eq("id", barangId) }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("BarangRepository", "Error updateStock: ${e.message}")
+            Result.failure(e)
+        }
+    }
 }

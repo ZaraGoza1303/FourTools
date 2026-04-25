@@ -19,21 +19,15 @@ import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 class GuruScanFragment : Fragment() {
 
-    private var onQrScanned: ((String) -> Unit)? = null
     private var barcodeView: DecoratedBarcodeView? = null
     private var isScannerReady = false
 
     companion object {
-        fun newInstance(onQrScanned: (String) -> Unit): GuruScanFragment {
-            val fragment = GuruScanFragment()
-            fragment.onQrScanned = onQrScanned
-            return fragment
+        fun newInstance(): GuruScanFragment {
+            return GuruScanFragment()
         }
     }
 
@@ -79,8 +73,7 @@ class GuruScanFragment : Fragment() {
         barcodeView?.decodeSingle(object : BarcodeCallback {
             override fun barcodeResult(result: BarcodeResult?) {
                 result?.let {
-                    val scannedText = it.text
-                    handleQrScan(scannedText)
+                    handleQrScan(it.text)
                     barcodeView?.pause()
                 }
             }
@@ -94,11 +87,11 @@ class GuruScanFragment : Fragment() {
             try {
                 val request = PinjamRequestRepository.getRequestByQrCode(qrCode)
                 
-                if (request != null && request.status == "guru_approved") {
-                    showConfirmationDialog(request)
+                if (request != null && request.status == "taken") {
+                    showReturnConfirmationDialog(request)
                 } else if (request != null) {
                     Toast.makeText(context, 
-                        "Request found but status: ${request.status}", 
+                        "Request status: ${request.status}\nQR ini bukan untuk return", 
                         Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, 
@@ -111,12 +104,12 @@ class GuruScanFragment : Fragment() {
         }
     }
 
-    private fun showConfirmationDialog(request: PinjamRequest) {
+    private fun showReturnConfirmationDialog(request: PinjamRequest) {
         AlertDialog.Builder(requireContext())
-            .setTitle("Konfirmasi Pengambilan")
-            .setMessage("Barang: ${request.barangNama}\nPeminjam: ${request.username}\n\nApakah barang sudah diambil?")
-            .setPositiveButton("Ya") { _, _ ->
-                konfirmasiPengambilan(request)
+            .setTitle("Konfirmasi Pengembalian")
+            .setMessage("Barang: ${request.barangNama}\nPeminjam: ${request.username}\n\nApakah barang sudah dikembalikan?")
+            .setPositiveButton("Ya, Dikembalikan") { _, _ ->
+                konfirmasiPengembalian(request)
             }
             .setNegativeButton("Batal") { _, _ ->
                 if (isScannerReady) barcodeView?.resume()
@@ -127,17 +120,14 @@ class GuruScanFragment : Fragment() {
             .show()
     }
 
-    private fun konfirmasiPengambilan(request: PinjamRequest) {
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Calendar.getInstance().time)
-        
+    private fun konfirmasiPengembalian(request: PinjamRequest) {
         lifecycleScope.launch {
             try {
-                val result = PinjamRequestRepository.updateStatusDiambil(request.id, today)
+                val result = PinjamRequestRepository.confirmReturn(request.id)
                 if (result.isSuccess) {
-                    Toast.makeText(context, "Berhasil dikonfirmasi!", Toast.LENGTH_SHORT).show()
-                    onQrScanned?.invoke(request.qrCode ?: "")
+                    Toast.makeText(context, "Dikembalikan!", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "Gagal mengkonfirmasi", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Gagal: ${result.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
                 }
                 
                 if (isScannerReady) barcodeView?.resume()

@@ -158,7 +158,6 @@ class AdminActivity : AppCompatActivity() {
             }
         }
         binding.bottomNavigation.selectedItemId = R.id.nav_home
-        binding.btnNotification.setOnClickListener { showNotifications() }
         binding.fabAdd.setOnClickListener { addNewBarang() }
     }
 
@@ -319,49 +318,8 @@ class AdminActivity : AppCompatActivity() {
                 .setTitle("Detail Permintaan")
                 .setMessage(detailMessage)
                 .setPositiveButton("Tutup", null)
-
-            if (request.status == "pending") {
-                dialog.setNeutralButton("Setuju") { _, _ -> showApproveDialog(request) }
-                dialog.setNegativeButton("Tolak") { _, _ -> updateRequestStatus(request.id, "rejected") }
-            } else if (request.status == "taken") {
-                dialog.setNeutralButton("Konfirmasi Kembali") { _, _ -> updateRequestStatus(request.id, "returned") }
-            }
-
-            dialog.create().show()
-        }
-    }
-
-    private fun showApproveDialog(request: PinjamRequest) {
-        val editText = android.widget.EditText(this).apply {
-            hint = "Nama guru penanggung jawab"
-            setPadding(48, 32, 48, 32)
-        }
-
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Setuju & Tambah Penanggung Jawab")
-            .setMessage("Masukkan nama guru:")
-            .setView(editText)
-            .setPositiveButton("Setuju") { _, _ ->
-                val guru = editText.text.toString().trim()
-                if (guru.isNotEmpty()) {
-                    approveRequest(request.id, guru)
-                } else {
-                    Toast.makeText(this, "Nama guru tidak boleh kosong", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    private fun approveRequest(requestId: String, guru: String) {
-        lifecycleScope.launch {
-            val result = PinjamRequestRepository.approveRequestWithGuru(requestId, guru)
-            if (result.isSuccess) {
-                Toast.makeText(this@AdminActivity, "Disetujui: $guru", Toast.LENGTH_SHORT).show()
-                refreshDashboard()
-            } else {
-                Toast.makeText(this@AdminActivity, "Gagal", Toast.LENGTH_SHORT).show()
-            }
+                .create()
+                .show()
         }
     }
 

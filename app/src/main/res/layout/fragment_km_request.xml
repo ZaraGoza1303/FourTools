@@ -16,23 +16,52 @@
         android:paddingBottom="20dp"
         android:paddingHorizontal="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Request Barang"
-            android:fontFamily="@font/inter_18pt_bold"
-            android:textSize="24sp"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Barang"
-            android:fontFamily="@font/inter_18pt_medium"
-            android:textSize="14sp"
-            android:textColor="#E0E7FF"
-            android:layout_marginTop="4dp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Request Barang"
+                    android:fontFamily="@font/inter_18pt_bold"
+                    android:textSize="24sp"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Barang"
+                    android:fontFamily="@font/inter_18pt_medium"
+                    android:textSize="14sp"
+                    android:textColor="#E0E7FF"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_scan_qr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Scan QR"
+                android:textAllCaps="false"
+                android:textColor="#3B82F6"
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#FFFFFF"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_camera"
+                app:iconTint="#3B82F6"
+                android:paddingStart="12dp"
+                android:paddingEnd="16dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Filter Chips — TASK 3: Tanpa emoji, teks bersih -->
@@ -112,6 +141,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
                 android:text="Ditolak"
+                android:textAllCaps="false"
+                android:textColor="#64748B"
+                android:fontFamily="@font/inter_18pt_medium"
+                app:backgroundTint="#E2E8F0"
+                app:cornerRadius="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginEnd="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chip_returned"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:text="Dikembalikan"
                 android:textAllCaps="false"
                 android:textColor="#64748B"
                 android:fontFamily="@font/inter_18pt_medium"

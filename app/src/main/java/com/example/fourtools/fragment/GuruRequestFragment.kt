@@ -1,5 +1,6 @@
 package com.example.fourtools.fragment
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -146,12 +147,12 @@ class GuruRequestFragment : Fragment() {
         val qrCode = "FOURTOOLS-${request.id}"
 
         lifecycleScope.launch {
-            val result = PinjamRequestRepository.approveByGuru(request.id, guruId, guruName, qrCode)
+            val result = PinjamRequestRepository.approveByGuruWithToken(request.id, guruId, guruName, qrCode)
             if (result.isSuccess) {
-                Toast.makeText(context, "Disetujui! QR generated.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Disetujui! Token aktif 24 jam.", Toast.LENGTH_SHORT).show()
                 loadData()
             } else {
-                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Gagal: ${result.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -169,13 +170,24 @@ class GuruRequestFragment : Fragment() {
     }
 
     private fun handleReturn(request: PinjamRequest) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Konfirmasi Pengembalian")
+            .setMessage("Apakah barang ${request.barangNama} sudah dikembalikan?")
+            .setPositiveButton("Ya") { _, _ ->
+                prosesReturn(request)
+            }
+            .setNegativeButton("Batal") { d, _ -> d.dismiss() }
+            .show()
+    }
+
+    private fun prosesReturn(request: PinjamRequest) {
         lifecycleScope.launch {
-            val result = PinjamRequestRepository.updateRequestStatus(request.id, "returned")
+            val result = PinjamRequestRepository.confirmReturn(request.id)
             if (result.isSuccess) {
-                Toast.makeText(context, "Dikembalikan", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Dikembalikan!", Toast.LENGTH_SHORT).show()
                 loadData()
             } else {
-                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Gagal: ${result.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }

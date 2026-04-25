@@ -6,11 +6,6 @@
         android:icon="@drawable/ic_requests" />
 
     <item
-        android:id="@+id/nav_scan"
-        android:title="Scan QR"
-        android:icon="@android:drawable/ic_menu_camera" />
-
-    <item
         android:id="@+id/nav_profile"
         android:title="Profile"
         android:icon="@drawable/ic_profile" />

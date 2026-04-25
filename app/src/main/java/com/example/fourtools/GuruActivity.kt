@@ -2,12 +2,10 @@ package com.example.fourtools
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.fourtools.databinding.ActivityDashboardGuruBinding
 import com.example.fourtools.fragment.GuruRequestFragment
-import com.example.fourtools.fragment.GuruScanFragment
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.util.PreferenceHelper
 
@@ -51,13 +49,6 @@ class GuruActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_scan -> {
-                    loadFragment(GuruScanFragment.newInstance { qrCode ->
-                        Toast.makeText(this, "QR scanned: $qrCode", Toast.LENGTH_SHORT).show()
-                        loadFragment(GuruRequestFragment())
-                    })
-                    true
-                }
                 R.id.nav_requests -> {
                     loadFragment(GuruRequestFragment())
                     true

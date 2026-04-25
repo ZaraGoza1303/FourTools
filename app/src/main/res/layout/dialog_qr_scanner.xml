@@ -22,13 +22,4 @@
         android:layout_height="280dp"
         android:background="#000000" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Atau klik 'Lewati QR' untuk skip"
-        android:textColor="#94A3B8"
-        android:textSize="12sp"
-        android:layout_gravity="center"
-        android:layout_marginTop="16dp" />
-
 </LinearLayout>
