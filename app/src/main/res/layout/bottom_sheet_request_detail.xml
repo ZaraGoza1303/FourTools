@@ -291,4 +291,27 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
+    <!-- Delete Button (visible when rejected or returned) -->
+    <LinearLayout
+        android:id="@+id/layout_delete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_delete"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="Hapus Request"
+            android:textSize="14sp"
+            app:backgroundTint="#EF4444"
+            app:cornerRadius="12dp"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
 </LinearLayout>

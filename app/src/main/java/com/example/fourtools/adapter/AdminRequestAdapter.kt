@@ -3,6 +3,7 @@ package com.example.fourtools.adapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
@@ -10,10 +11,15 @@ import com.example.fourtools.model.PinjamRequest
 
 class AdminRequestAdapter(
     private var requestList: List<PinjamRequest>,
-    private val onItemClick: (PinjamRequest) -> Unit
+    private var isSelectionMode: Boolean = false,
+    private var selectedIds: MutableSet<String> = mutableSetOf(),
+    private val onItemClick: (PinjamRequest) -> Unit,
+    private val onItemLongClick: (PinjamRequest) -> Unit,
+    private val onSelectionChanged: (Int) -> Unit
 ) : RecyclerView.Adapter<AdminRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val checkboxSelect: CheckBox = itemView.findViewById(R.id.checkbox_select)
         val tvStatusBadge: TextView = itemView.findViewById(R.id.tv_status_badge)
         val tvDate: TextView = itemView.findViewById(R.id.tv_date)
         val tvBarangName: TextView = itemView.findViewById(R.id.tv_barang_name)
@@ -38,7 +44,48 @@ class AdminRequestAdapter(
             tvStatusBadge.text = statusText
             tvStatusBadge.setBackgroundResource(statusBg)
 
-            itemView.setOnClickListener { onItemClick(request) }
+            checkboxSelect.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            checkboxSelect.isChecked = selectedIds.contains(request.id)
+
+            itemView.setOnClickListener {
+                if (isSelectionMode) {
+                    toggleSelection(request.id)
+                } else {
+                    onItemClick(request)
+                }
+            }
+
+            itemView.setOnLongClickListener {
+                if (!isSelectionMode) {
+                    onItemLongClick(request)
+                }
+                true
+            }
+
+            checkboxSelect.setOnClickListener {
+                if (isSelectionMode) {
+                    toggleSelection(request.id)
+                }
+            }
+        }
+
+        private fun toggleSelection(id: String) {
+            if (selectedIds.contains(id)) {
+                selectedIds.remove(id)
+            } else {
+                selectedIds.add(id)
+            }
+            checkboxSelect.isChecked = selectedIds.contains(id)
+            onSelectionChanged(selectedIds.size)
+            notifyDataSetChanged()
+        }
+
+        fun selectItem(id: String) {
+            if (!selectedIds.contains(id)) {
+                selectedIds.add(id)
+                onSelectionChanged(selectedIds.size)
+                notifyDataSetChanged()
+            }
         }
     }
 
@@ -57,5 +104,42 @@ class AdminRequestAdapter(
     fun updateList(newList: List<PinjamRequest>) {
         requestList = newList
         notifyDataSetChanged()
+    }
+
+    fun setSelectionMode(enabled: Boolean) {
+        isSelectionMode = enabled
+        if (!enabled) {
+            selectedIds.clear()
+        }
+        notifyDataSetChanged()
+    }
+
+    fun isSelectionModeEnabled(): Boolean = isSelectionMode
+
+    fun getSelectedIds(): Set<String> = selectedIds.toSet()
+
+    fun selectAll() {
+        selectedIds.clear()
+        selectedIds.addAll(requestList.map { it.id })
+        onSelectionChanged(selectedIds.size)
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        selectedIds.clear()
+        onSelectionChanged(0)
+        notifyDataSetChanged()
+    }
+
+    fun isItemDeletable(request: PinjamRequest): Boolean {
+        return request.status.lowercase() in listOf("rejected", "returned")
+    }
+
+    fun selectItemById(id: String) {
+        if (!selectedIds.contains(id)) {
+            selectedIds.add(id)
+            onSelectionChanged(selectedIds.size)
+            notifyDataSetChanged()
+        }
     }
 }

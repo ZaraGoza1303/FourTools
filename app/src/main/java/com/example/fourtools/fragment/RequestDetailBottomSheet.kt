@@ -23,6 +23,7 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
     private var isAdmin: Boolean = false
     private var onApproveClick: ((PinjamRequest) -> Unit)? = null
     private var onRejectClick: ((PinjamRequest) -> Unit)? = null
+    private var onDeleteClick: ((PinjamRequest) -> Unit)? = null
 
     companion object {
         private const val ARG_REQUEST = "request"
@@ -36,7 +37,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             lokasi: String?,
             isAdmin: Boolean = false,
             onApprove: ((PinjamRequest) -> Unit)? = null,
-            onReject: ((PinjamRequest) -> Unit)? = null
+            onReject: ((PinjamRequest) -> Unit)? = null,
+            onDelete: ((PinjamRequest) -> Unit)? = null
         ): RequestDetailBottomSheet {
             val fragment = RequestDetailBottomSheet()
             val args = Bundle().apply {
@@ -61,6 +63,7 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             fragment.arguments = args
             fragment.onApproveClick = onApprove
             fragment.onRejectClick = onReject
+            fragment.onDeleteClick = onDelete
             return fragment
         }
     }
@@ -123,6 +126,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         val layoutActions = view.findViewById<LinearLayout>(R.id.layout_actions)
         val btnApprove = view.findViewById<MaterialButton>(R.id.btn_approve)
         val btnReject = view.findViewById<MaterialButton>(R.id.btn_reject)
+        val layoutDelete = view.findViewById<LinearLayout>(R.id.layout_delete)
+        val btnDelete = view.findViewById<MaterialButton>(R.id.btn_delete)
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
@@ -168,6 +173,16 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             }
         } else {
             layoutActions.visibility = View.GONE
+        }
+
+        if (isAdmin && request.status.lowercase() in listOf("rejected", "returned")) {
+            layoutDelete.visibility = View.VISIBLE
+            btnDelete.setOnClickListener {
+                onDeleteClick?.invoke(request)
+                dismiss()
+            }
+        } else {
+            layoutDelete.visibility = View.GONE
         }
 
         if (!barangGambar.isNullOrEmpty() && barangGambar != "null") {

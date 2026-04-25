@@ -1,5 +1,6 @@
 package com.example.fourtools.fragment
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,9 +11,9 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.fourtools.R
 import com.example.fourtools.adapter.AdminRequestAdapter
 import com.example.fourtools.databinding.FragmentAdminRequestBinding
-import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.repository.BarangRepository
 import com.example.fourtools.repository.PinjamRequestRepository
@@ -23,6 +24,8 @@ class AdminRequestFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var adapter: AdminRequestAdapter
     private var currentFilter: String? = null
+    private var isSelectionMode = false
+    private var allRequests: List<PinjamRequest> = emptyList()
     private lateinit var chipAll: TextView
     private lateinit var chipPending: TextView
     private lateinit var chipApproved: TextView
@@ -44,6 +47,7 @@ class AdminRequestFragment : Fragment() {
         initViews(view)
         setupRecyclerView()
         setupChipListeners()
+        setupSelectionListeners()
         loadRequests()
     }
 
@@ -59,7 +63,11 @@ class AdminRequestFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = AdminRequestAdapter(
             requestList = emptyList(),
-            onItemClick = { request -> showRequestDetail(request) }
+            isSelectionMode = false,
+            selectedIds = mutableSetOf(),
+            onItemClick = { request -> showRequestDetail(request) },
+            onItemLongClick = { request -> onItemLongPressed(request) },
+            onSelectionChanged = { count -> updateSelectionUI(count) }
         )
         binding.rvRequests.layoutManager = LinearLayoutManager(context)
         binding.rvRequests.adapter = adapter
@@ -72,6 +80,94 @@ class AdminRequestFragment : Fragment() {
         chipTaken.setOnClickListener { setFilter("taken") }
         chipRejected.setOnClickListener { setFilter("rejected") }
         chipReturned.setOnClickListener { setFilter("returned") }
+    }
+
+    private fun setupSelectionListeners() {
+        binding.btnCancelSelection.setOnClickListener {
+            exitSelectionMode()
+        }
+
+        binding.btnSelectAll.setOnClickListener {
+            adapter.selectAll()
+        }
+
+        binding.btnDeleteSelected.setOnClickListener {
+            val selectedIds = adapter.getSelectedIds()
+            if (selectedIds.isNotEmpty()) {
+                showDeleteConfirmation(selectedIds.toList())
+            }
+        }
+    }
+
+    private fun enterSelectionMode(requestId: String? = null) {
+        isSelectionMode = true
+        binding.tvTitle.text = "Pilih Request"
+        binding.layoutSelectionHeader.visibility = View.VISIBLE
+        adapter.setSelectionMode(true)
+        requestId?.let { adapter.selectItemById(it) }
+    }
+
+    private fun exitSelectionMode() {
+        isSelectionMode = false
+        binding.tvTitle.text = "Requests"
+        binding.layoutSelectionHeader.visibility = View.GONE
+        adapter.setSelectionMode(false)
+        adapter.clearSelection()
+    }
+
+    private fun updateSelectionUI(count: Int) {
+        binding.tvSelectedCount.text = "$count dipilih"
+    }
+
+    private fun onItemLongPressed(request: PinjamRequest) {
+        if (adapter.isItemDeletable(request)) {
+            enterSelectionMode(request.id)
+        } else {
+            Toast.makeText(context, "Hanya request rejected/returned yang bisa dihapus", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showDeleteConfirmation(requestIds: List<String>) {
+        val count = requestIds.size
+        AlertDialog.Builder(requireContext())
+            .setTitle("Hapus Request")
+            .setMessage("Hapus $count request yang dipilih?")
+            .setPositiveButton("Hapus") { _, _ -> deleteRequests(requestIds) }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun deleteSingleRequest(requestId: String) {
+        lifecycleScope.launch {
+            try {
+                val result = PinjamRequestRepository.deletePinjamRequest(requestId)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Request dihapus", Toast.LENGTH_SHORT).show()
+                    loadRequests()
+                } else {
+                    Toast.makeText(context, "Gagal hapus", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun deleteRequests(requestIds: List<String>) {
+        lifecycleScope.launch {
+            try {
+                var successCount = 0
+                requestIds.forEach { id ->
+                    val result = PinjamRequestRepository.deletePinjamRequest(id)
+                    if (result.isSuccess) successCount++
+                }
+                Toast.makeText(context, "$successCount request dihapus", Toast.LENGTH_SHORT).show()
+                exitSelectionMode()
+                loadRequests()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setFilter(status: String?) {
@@ -102,7 +198,7 @@ class AdminRequestFragment : Fragment() {
     private fun loadRequests() {
         lifecycleScope.launch {
             try {
-                val allRequests = PinjamRequestRepository.getAllPinjamRequests()
+                allRequests = PinjamRequestRepository.getAllPinjamRequests()
                     .sortedByDescending { it.createdAt }
 
                 val filteredList = when (currentFilter) {
@@ -142,7 +238,15 @@ class AdminRequestFragment : Fragment() {
                     lokasi = lokasiAmbil,
                     isAdmin = true,
                     onApprove = { req -> showApproveDialog(req) },
-                    onReject = { req -> rejectRequest(req) }
+                    onReject = { req -> rejectRequest(req) },
+                    onDelete = { req -> 
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Hapus Request")
+                        .setMessage("Hapus request ${req.barangNama}?")
+                        .setPositiveButton("Hapus") { _, _ -> deleteSingleRequest(req.id) }
+                        .setNegativeButton("Batal", null)
+                        .show() 
+                }
                 )
                 bottomSheet.show(parentFragmentManager, "RequestDetail")
             } catch (e: Exception) {
@@ -202,8 +306,10 @@ class AdminRequestFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        updateChipUI()
-        loadRequests()
+        if (!isSelectionMode) {
+            updateChipUI()
+            loadRequests()
+        }
     }
 
     override fun onDestroyView() {
