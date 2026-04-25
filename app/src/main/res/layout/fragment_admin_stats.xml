@@ -155,6 +155,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="200dp"
                         android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/tv_no_pie_data"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:gravity="center"
+                        android:text="No Data"
+                        android:textSize="16sp"
+                        android:textColor="@color/gray_400"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

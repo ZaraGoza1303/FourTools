@@ -40,7 +40,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Barang"
+                    android:text="List request barang"
                     android:fontFamily="@font/inter_18pt_medium"
                     android:textSize="14sp"
                     android:textColor="#E0E7FF"

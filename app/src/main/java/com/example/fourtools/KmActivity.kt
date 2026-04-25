@@ -130,10 +130,11 @@ class KmActivity : AppCompatActivity() {
                 val approvedRequests = PinjamRequestRepository.getApprovedRequestsCount()
                 val pendingRequests = PinjamRequestRepository.getPendingRequestsCount()
                 val allRequests = PinjamRequestRepository.getAllPinjamRequests()
+                val totalBarang = BarangRepository.getAllBarang().size
 
                 binding.tvActiveCount.text = approvedRequests.toString()
                 binding.tvPendingCount.text = pendingRequests.toString()
-                binding.tvHistoryCount.text = allRequests.size.toString()
+                binding.tvTersediaCount.text = totalBarang.toString()
             } catch (e: Exception) {
                 Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
@@ -167,10 +168,6 @@ class KmActivity : AppCompatActivity() {
 
         binding.tvSeeAll.setOnClickListener {
             loadFragment(KmInventoryFragment.newInstance(null))
-        }
-
-        binding.btnNotification.setOnClickListener {
-            loadFragment(KmRequestFragment())
         }
 
         binding.bottomNavigationKetua.setOnNavigationItemSelectedListener { item ->

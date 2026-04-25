@@ -51,42 +51,6 @@ object UserRepository {
         }
     }
 
-    suspend fun getAllGuru(): List<User> = withContext(Dispatchers.IO) {
-        try {
-            supabase.from("users").select {
-                filter { eq("role", "guru") }
-            }.decodeList<User>()
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    suspend fun getGuruByJurusan(jur: String): List<User> = withContext(Dispatchers.IO) {
-        try {
-            supabase.from("users").select {
-                filter {
-                    eq("role", "guru")
-                    eq("jurusan", jur)
-                }
-            }.decodeList<User>()
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    suspend fun getGuruById(id: String): User? = withContext(Dispatchers.IO) {
-        try {
-            supabase.from("users").select {
-                filter {
-                    eq("id", id)
-                    eq("role", "guru")
-                }
-            }.decodeSingle<User>()
-        } catch (e: Exception) {
-            null
-        }
-    }
-
     suspend fun updateUser(user: User): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val existing = supabase.from("users").select { filter { eq("id", user.id) } }.decodeSingle<User>()

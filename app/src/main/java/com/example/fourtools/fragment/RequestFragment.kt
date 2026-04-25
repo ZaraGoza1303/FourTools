@@ -13,8 +13,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.R
 import com.example.fourtools.adapter.AdminRequestAdapter
+import com.example.fourtools.model.PinjamRequest
+import com.example.fourtools.repository.BarangRepository
 import com.example.fourtools.repository.PinjamRequestRepository
-import com.example.fourtools.repository.UserRepository
 import kotlinx.coroutines.launch
 
 class RequestFragment : Fragment() {
@@ -50,28 +51,12 @@ class RequestFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        lifecycleScope.launch {
-            try {
-                val guruList = UserRepository.getAllGuru()
-                adapter = AdminRequestAdapter(
-                    requestList = listOf(),
-                    guruList = guruList,
-                    onApproveWithGuru = { request, guruId, guruNama ->
-                        handleApproveWithGuru(request.id, guruId, guruNama)
-                    },
-                    onActionClick = { request, action ->
-                        handleRequestAction(request.id, action)
-                    },
-                    onCompleteClick = { request ->
-                        handleCompleteAction(request.id)
-                    }
-                )
-                rvRequests.layoutManager = LinearLayoutManager(context)
-                rvRequests.adapter = adapter
-            } catch (e: Exception) {
-                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
-        }
+        adapter = AdminRequestAdapter(
+            requestList = emptyList(),
+            onItemClick = { request -> showRequestDetail(request) }
+        )
+        rvRequests.layoutManager = LinearLayoutManager(context)
+        rvRequests.adapter = adapter
     }
 
     private fun setupFilters() {
@@ -126,8 +111,8 @@ class RequestFragment : Fragment() {
 
                 val filteredList = when (currentFilter) {
                     "pending" -> allRequests.filter { it.status == "pending" }
-                    "approved" -> allRequests.filter { it.status == "admin_approved" }
-                    "taken" -> allRequests.filter { it.status == "taken" || it.status == "guru_approved" }
+                    "approved" -> allRequests.filter { it.status == "approved" }
+                    "taken" -> allRequests.filter { it.status == "taken" }
                     "history" -> allRequests.filter { it.status == "rejected" || it.status == "returned" }
                     else -> allRequests
                 }
@@ -139,7 +124,7 @@ class RequestFragment : Fragment() {
                     tvEmpty.visibility = View.VISIBLE
                     tvEmpty.text = when (currentFilter) {
                         "pending" -> "Tidak ada permintaan pending"
-                        "approved" -> "Menunggu persetujuan guru"
+                        "approved" -> "Tidak ada permintaan disetujui"
                         "taken" -> "Tidak ada barang diambil"
                         "history" -> "Belum ada riwayat"
                         else -> "Tidak ada data"
@@ -154,41 +139,75 @@ class RequestFragment : Fragment() {
         }
     }
 
-    private fun handleApproveWithGuru(requestId: String, guruId: String, guruNama: String) {
+    private fun showRequestDetail(request: PinjamRequest) {
         lifecycleScope.launch {
-            val result = PinjamRequestRepository.approveByAdminWithGuru(requestId, guruId, guruNama)
-            if (result.isSuccess) {
-                Toast.makeText(context, "Disetujui! Ke $guruNama", Toast.LENGTH_SHORT).show()
-                loadData()
-            } else {
-                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            try {
+                val barang = BarangRepository.getBarangById(request.barangId)
+                val gambar = barang?.gambar
+                val lokasiAmbil = barang?.lokasi ?: ""
+
+                val bottomSheet = RequestDetailBottomSheet.newInstance(
+                    request = request,
+                    gambar = gambar,
+                    lokasi = lokasiAmbil,
+                    isAdmin = true,
+                    onApprove = { req -> showApproveDialog(req) },
+                    onReject = { req -> rejectRequest(req) }
+                )
+                bottomSheet.show(parentFragmentManager, "RequestDetail")
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun handleRequestAction(requestId: String, status: String) {
+    private fun showApproveDialog(request: PinjamRequest) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Setujui Permintaan")
+            .setMessage("Barang: ${request.barangNama}\nPeminjam: ${request.username}\nJumlah: ${request.jumlah}\n\nQR Token akan di-generate dan berlaku 24 jam.")
+            .setPositiveButton("Setuju") { _, _ -> approveRequest(request.id) }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun approveRequest(requestId: String) {
         lifecycleScope.launch {
-            val result = PinjamRequestRepository.updateRequestStatus(requestId, status)
-            if (result.isSuccess) {
-                val message = if (status == "approved") "Disetujui" else "Ditolak"
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                loadData()
-            } else {
-                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+            try {
+                val qrCode = "QR-${requestId.substring(0, 8)}-${System.currentTimeMillis()}"
+                val result = PinjamRequestRepository.approveRequest(requestId, qrCode)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Disetujui. QR Token di-generate.", Toast.LENGTH_SHORT).show()
+                    loadData()
+                } else {
+                    Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun handleCompleteAction(requestId: String) {
-        lifecycleScope.launch {
-            val result = PinjamRequestRepository.updateRequestStatus(requestId, "returned")
-            if (result.isSuccess) {
-                Toast.makeText(context, "Dikembalikan", Toast.LENGTH_SHORT).show()
-                loadData()
-            } else {
-                Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+    private fun rejectRequest(request: PinjamRequest) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Tolak Permintaan")
+            .setMessage("Tolak ${request.barangNama}?")
+            .setPositiveButton("Tolak") { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        val result = PinjamRequestRepository.rejectRequest(request.id)
+                        if (result.isSuccess) {
+                            Toast.makeText(context, "Ditolak", Toast.LENGTH_SHORT).show()
+                            loadData()
+                        } else {
+                            Toast.makeText(context, "Gagal", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
-        }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     override fun onResume() {

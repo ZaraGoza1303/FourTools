@@ -176,32 +176,6 @@
                     android:textColor="#1E293B" />
             </LinearLayout>
 
-            <!-- Penanggung Jawab -->
-            <LinearLayout
-                android:id="@+id/layout_guru_pj"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="6dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="100dp"
-                    android:layout_height="wrap_content"
-                    android:text="Penanggung Jawab"
-                    android:textSize="13sp"
-                    android:textColor="#94A3B8" />
-
-                <TextView
-                    android:id="@+id/tv_guru_pj"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Bpk. Hasan"
-                    android:textSize="13sp"
-                    android:textColor="#1E293B" />
-            </LinearLayout>
-
             <!-- Tanggal Diambil -->
             <LinearLayout
                 android:id="@+id/layout_tanggal_diambil"

@@ -4,7 +4,6 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
@@ -15,7 +14,7 @@ import com.example.fourtools.util.DateTimeUtils
 
 class KmRequestAdapter(
     private var requestList: List<PinjamRequest>,
-    private val lokasiMap: Map<String, String>,
+    private var lokasiMap: Map<String, String>,
     private val onItemClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<KmRequestAdapter.RequestViewHolder>() {
 
@@ -29,8 +28,6 @@ class KmRequestAdapter(
         val cardStatus: CardView = itemView.findViewById(R.id.card_status)
         val layoutLokasiAmbil: LinearLayout = itemView.findViewById(R.id.layout_lokasi_ambil)
         val tvLokasiAmbil: TextView = itemView.findViewById(R.id.tv_lokasi_ambil)
-        val layoutGuruPj: LinearLayout = itemView.findViewById(R.id.layout_guru_pj)
-        val tvGuruPj: TextView = itemView.findViewById(R.id.tv_guru_pj)
         val layoutTanggalDiambil: LinearLayout = itemView.findViewById(R.id.layout_tanggal_diambil)
         val tvTanggalDiambil: TextView = itemView.findViewById(R.id.tv_tanggal_diambil)
         
@@ -47,8 +44,7 @@ class KmRequestAdapter(
 
             val statusText = when (request.status) {
                 "pending" -> "Menunggu"
-                "admin_approved" -> "Menunggu Guru"
-                "guru_approved" -> {
+                "approved" -> {
                     if (request.tokenExpiresAt.isNullOrEmpty()) "Menunggu"
                     else if (DateTimeUtils.isExpired(request.tokenExpiresAt)) "Token Expired" 
                     else "Siap Diambil"
@@ -62,8 +58,7 @@ class KmRequestAdapter(
 
             val (bgColor, textColor) = when (request.status) {
                 "pending" -> Pair("#FEF3C7", "#92400E")
-                "admin_approved" -> Pair("#DBEAFE", "#1E40AF")
-                "guru_approved" -> {
+                "approved" -> {
                     if (request.tokenExpiresAt.isNullOrEmpty()) Pair("#DBEAFE", "#1E40AF")
                     else if (DateTimeUtils.isExpired(request.tokenExpiresAt)) Pair("#FEE2E2", "#991B1B") 
                     else Pair("#D1FAE5", "#065F46")
@@ -77,38 +72,28 @@ class KmRequestAdapter(
             cardStatus.setCardBackgroundColor(Color.parseColor(bgColor))
             tvStatus.setTextColor(Color.parseColor(textColor))
 
-            // Tampilkan penanggung jawab
-            if (request.status == "admin_approved" || request.status == "guru_approved" || request.status == "taken" || request.status == "returned") {
-                if (!request.penanggungJawab.isNullOrEmpty()) {
-                    layoutGuruPj.visibility = View.VISIBLE
-                    tvGuruPj.text = request.penanggungJawab
-                }
+            if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
                 layoutLokasiAmbil.visibility = View.VISIBLE
                 tvLokasiAmbil.text = lokasiMap[request.barangId] ?: "Tunggu persetujuan"
             }
 
-            // Tampilkan tanggal diambil
             if (request.statusDiambil == "sudah_ambil" && !request.tanggalDiambil.isNullOrEmpty()) {
                 layoutTanggalDiambil.visibility = View.VISIBLE
                 tvTanggalDiambil.text = request.tanggalDiambil
             }
 
-            // Tampilkan instruksi scan - HANYA untuk guru_approved dengan token valid
             layoutQrKm.visibility = View.GONE
             btnAmbilBarang.visibility = View.GONE
             
-            if (request.status == "guru_approved" && 
+            if (request.status == "approved" && 
                 !request.tokenExpiresAt.isNullOrEmpty() && 
                 !DateTimeUtils.isExpired(request.tokenExpiresAt)) {
                 layoutQrKm.visibility = View.VISIBLE
                 btnShowQr.visibility = View.GONE
-                
-                // Tampilkan text instruksi saja
                 btnAmbilBarang.visibility = View.VISIBLE
                 btnAmbilBarang.isClickable = false
                 btnAmbilBarang.setCardBackgroundColor(Color.parseColor("#FEF3C7"))
                 
-                // Set text pada button
                 for (i in 0 until btnAmbilBarang.childCount) {
                     val child = btnAmbilBarang.getChildAt(i)
                     if (child is TextView) {
@@ -118,7 +103,6 @@ class KmRequestAdapter(
                 }
             }
 
-            // Click untuk detail
             itemView.setOnClickListener { onItemClick(request) }
         }
     }
@@ -136,6 +120,11 @@ class KmRequestAdapter(
 
     fun updateList(newList: List<PinjamRequest>) {
         requestList = newList
+        notifyDataSetChanged()
+    }
+
+    fun updateLokasiMap(newLokasiMap: Map<String, String>) {
+        lokasiMap = newLokasiMap
         notifyDataSetChanged()
     }
 }

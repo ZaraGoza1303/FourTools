@@ -15,9 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentEditBarangBinding
 import com.example.fourtools.model.Barang
-import com.example.fourtools.model.User
 import com.example.fourtools.repository.BarangRepository
-import com.example.fourtools.repository.UserRepository
 import com.example.fourtools.supabase.SupabaseImageManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -31,9 +29,6 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
     private val binding get() = _binding!!
     private var selectedImageUri: Uri? = null
     private var currentBarang: Barang? = null
-    private var guruList: List<User> = emptyList()
-    private var selectedGuruId: String = ""
-    private var selectedGuruNama: String = ""
 
     private val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
@@ -92,41 +87,9 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupKategoriSpinner()
-        setupGuruSpinner()
         displayExistingData()
         binding.btnSelectImage.setOnClickListener { getImage.launch("image/*") }
         binding.btnSimpan.setOnClickListener { updateDataBarang() }
-    }
-
-    private fun setupGuruSpinner() {
-        lifecycleScope.launch {
-            try {
-                guruList = UserRepository.getAllGuru()
-                if (guruList.isEmpty()) {
-                    binding.spinnerGuru.isEnabled = false
-                    return@launch
-                }
-                val guruNames = guruList.map { it.nama }
-                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
-                binding.spinnerGuru.setAdapter(adapter)
-
-                currentBarang?.let { barang ->
-                    if (!barang.guruNama.isNullOrEmpty()) {
-                        binding.spinnerGuru.setText(barang.guruNama, false)
-                    }
-                    selectedGuruId = barang.guruId ?: ""
-                    selectedGuruNama = barang.guruNama ?: ""
-                }
-
-                binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
-                    val selectedGuru = guruList[position]
-                    selectedGuruId = selectedGuru.id
-                    selectedGuruNama = selectedGuru.nama
-                }
-            } catch (e: Exception) {
-                Toast.makeText(context, "Error loading guru: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     private fun displayExistingData() {
@@ -162,16 +125,11 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
         val lok = binding.etLokasi.text.toString().trim()
         val kategori = binding.spinnerKategori.text.toString()
         val deskripsi = binding.etDeskripsi.text.toString().trim()
-        val guruDipilih = binding.spinnerGuru.text.toString().trim()
 
-        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty() || guruDipilih.isEmpty()) {
+        if (nama.isEmpty() || jmlStr.isEmpty() || lok.isEmpty()) {
             Toast.makeText(context, "Lengkapi data yang kosong!", Toast.LENGTH_SHORT).show()
             return
         }
-
-        val guruObject = guruList.find { it.nama == guruDipilih }
-        val finalGuruId = guruObject?.id ?: selectedGuruId
-        val finalGuruNama = guruObject?.nama ?: selectedGuruNama
 
         lifecycleScope.launch {
             try {
@@ -192,9 +150,7 @@ class EditBarangFragment(private val onBarangUpdated: () -> Unit) : BottomSheetD
                     status = status,
                     kategori = kategori,
                     deskripsi = deskripsi,
-                    gambar = imageUrl,
-                    guruId = finalGuruId,
-                    guruNama = finalGuruNama
+                    gambar = imageUrl
                 )
 
                 if (updatedBarang != null) {

@@ -83,24 +83,33 @@ class KmRequestFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
+        adapter = KmRequestAdapter(
+            requestList = emptyList(),
+            lokasiMap = emptyMap(),
+            onItemClick = { request ->
+                lifecycleScope.launch {
+                    try {
+                        val allBarang = BarangRepository.getAllBarang()
+                        val lokasiMap = allBarang.associate { it.id to it.lokasi }
+                        val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
+                        val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambarMap[request.barangId], lokasiMap[request.barangId])
+                        bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
+        rvRequests.layoutManager = LinearLayoutManager(context)
+        rvRequests.adapter = adapter
+
         lifecycleScope.launch {
             try {
                 val allBarang = BarangRepository.getAllBarang()
                 val lokasiMap = allBarang.associate { it.id to it.lokasi }
-                val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
-
-                adapter = KmRequestAdapter(
-                    requestList = listOf(),
-                    lokasiMap = lokasiMap,
-                    onItemClick = { request ->
-                        val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambarMap[request.barangId], lokasiMap[request.barangId])
-                        bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
-                    }
-                )
-                rvRequests.layoutManager = LinearLayoutManager(context)
-                rvRequests.adapter = adapter
+                adapter.updateLokasiMap(lokasiMap)
             } catch (e: Exception) {
-                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                // Handle silently
             }
         }
     }
@@ -108,7 +117,7 @@ class KmRequestFragment : Fragment() {
     private fun setupListeners() {
         chipAll.setOnClickListener { setFilter(null) }
         chipPending.setOnClickListener { setFilter("pending") }
-        chipApproved.setOnClickListener { setFilter("guru_approved") }
+        chipApproved.setOnClickListener { setFilter("approved") }
         chipTaken.setOnClickListener { setFilter("taken") }
         chipRejected.setOnClickListener { setFilter("rejected") }
         chipReturned.setOnClickListener { setFilter("returned") }
@@ -180,7 +189,7 @@ class KmRequestFragment : Fragment() {
                     
                     val requests = PinjamRequestRepository.getPinjamRequestsByUserId(currentUserId)
                         .filter { 
-                            it.status == "guru_approved" && 
+                            it.status == "approved" && 
                             !it.tokenExpiresAt.isNullOrEmpty() && 
                             !DateTimeUtils.isExpired(it.tokenExpiresAt) 
                         }
@@ -220,7 +229,7 @@ class KmRequestFragment : Fragment() {
 
     private fun showAmbilConfirmation(request: PinjamRequest) {
         if (DateTimeUtils.isExpired(request.tokenExpiresAt)) {
-            Toast.makeText(context, "Token sudah expired, silakan hubungi guru", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Token sudah expired, silakan hubungi admin", Toast.LENGTH_LONG).show()
             return
         }
 
@@ -274,7 +283,7 @@ class KmRequestFragment : Fragment() {
         val selectedChip = when (currentFilter) {
             null -> chipAll
             "pending" -> chipPending
-            "guru_approved" -> chipApproved
+            "approved" -> chipApproved
             "taken" -> chipTaken
             "rejected" -> chipRejected
             "returned" -> chipReturned
@@ -292,7 +301,7 @@ class KmRequestFragment : Fragment() {
 
                 val list = when (currentFilter) {
                     null -> allRequests
-                    "guru_approved" -> allRequests.filter { it.status == "guru_approved" }
+                    "approved" -> allRequests.filter { it.status == "approved" }
                     "taken" -> allRequests.filter { it.status == "taken" }
                     "returned" -> allRequests.filter { it.status == "returned" }
                     else -> allRequests.filter { it.status == currentFilter }

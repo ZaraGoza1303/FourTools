@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.databinding.ActivityDashboardAdminBinding
 import com.example.fourtools.fragment.ProfileFragment
+import com.example.fourtools.fragment.AdminRequestFragment
 import com.example.fourtools.fragment.AdminStatsFragment
 import com.example.fourtools.fragment.AddBarangFragment
 import com.example.fourtools.fragment.EditBarangFragment
@@ -101,20 +102,20 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun setCategoryActive(activeCategory: String?) {
-        val categories = listOf(
-            Pair(binding.categoryElectronics, binding.labelElectronics),
-            Pair(binding.categorySports, binding.labelSports),
-            Pair(binding.categoryLab, binding.labelLab)
-        )
-        val categoryNames = listOf("Elektronik", "Olahraga", "Lab")
-
-        categories.forEachIndexed { index, (pill, label) ->
-            val isActive = categoryNames[index] == activeCategory
-            pill.isSelected = isActive
-            label.setTextColor(
-                if (isActive) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#334155")
-            )
+        listOf(binding.chipAll, binding.chipElektronik, binding.chipOlahraga, binding.chipLab).forEach { chip ->
+            chip.setBackgroundResource(R.drawable.bg_chip_unselected)
+            chip.setTextColor(android.graphics.Color.parseColor("#64748B"))
         }
+
+        val selectedChip = when (activeCategory) {
+            null, "All" -> binding.chipAll
+            "Elektronik" -> binding.chipElektronik
+            "Olahraga" -> binding.chipOlahraga
+            "Lab" -> binding.chipLab
+            else -> binding.chipAll
+        }
+        selectedChip.setBackgroundResource(R.drawable.bg_chip_selected)
+        selectedChip.setTextColor(android.graphics.Color.WHITE)
     }
 
     private fun setupListeners() {
@@ -122,15 +123,19 @@ class AdminActivity : AppCompatActivity() {
         binding.etSearch.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) loadSearchFragment() }
         binding.btnFilter.setOnClickListener { showFilterMenu() }
 
-        binding.categoryElectronics.setOnClickListener {
+        binding.chipAll.setOnClickListener {
+            setCategoryActive("All")
+            refreshDashboard()
+        }
+        binding.chipElektronik.setOnClickListener {
             setCategoryActive("Elektronik")
             filterByCategory("Elektronik")
         }
-        binding.categorySports.setOnClickListener {
+        binding.chipOlahraga.setOnClickListener {
             setCategoryActive("Olahraga")
             filterByCategory("Olahraga")
         }
-        binding.categoryLab.setOnClickListener {
+        binding.chipLab.setOnClickListener {
             setCategoryActive("Lab")
             filterByCategory("Lab")
         }
@@ -152,6 +157,7 @@ class AdminActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_inventory -> { loadFragment(InventoryFragment()); true }
+                R.id.nav_requests -> { loadFragment(AdminRequestFragment()); true }
                 R.id.nav_stats -> { loadFragment(AdminStatsFragment()); true }
                 R.id.nav_profile -> { loadFragment(ProfileFragment()); true }
                 else -> false
@@ -293,34 +299,31 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun showRequestDetail(request: PinjamRequest) {
-        lifecycleScope.launch {
-            val detailMessage = buildString {
-                appendLine("Barang: ${request.barangNama}")
-                appendLine("Peminjam: ${request.username}")
-                appendLine("Jurusan: ${request.jurisdictionPeminjam}")
-                appendLine("Jumlah: ${request.jumlah}")
-                appendLine("Tanggal Pinjam: ${request.tanggalPinjam}")
-                appendLine("Tanggal Kembali: ${request.tanggalKembali}")
-                appendLine("Status: ${request.status}")
-                appendLine("Alasan: ${request.alasan}")
-                
-                if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
+        val detailMessage = buildString {
+            appendLine("Barang: ${request.barangNama}")
+            appendLine("Peminjam: ${request.username}")
+            appendLine("Jurusan: ${request.jurisdictionPeminjam}")
+            appendLine("Jumlah: ${request.jumlah}")
+            appendLine("Tanggal Pinjam: ${request.tanggalPinjam}")
+            appendLine("Tanggal Kembali: ${request.tanggalKembali}")
+            appendLine("Status: ${request.status}")
+            appendLine("Alasan: ${request.alasan}")
+            
+            if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
+                if (request.statusDiambil == "sudah_ambil") {
                     appendLine("")
                     appendLine("=== Info Pengambilan ===")
-                    appendLine("Penanggung Jawab: ${request.penanggungJawab}")
-                    if (request.statusDiambil == "sudah_ambil") {
-                        appendLine("Tanggal Diambil: ${request.tanggalDiambil}")
-                    }
+                    appendLine("Tanggal Diambil: ${request.tanggalDiambil}")
                 }
             }
-
-            val dialog = android.app.AlertDialog.Builder(this@AdminActivity)
-                .setTitle("Detail Permintaan")
-                .setMessage(detailMessage)
-                .setPositiveButton("Tutup", null)
-                .create()
-                .show()
         }
+
+        val dialog = android.app.AlertDialog.Builder(this@AdminActivity)
+            .setTitle("Detail Permintaan")
+            .setMessage(detailMessage)
+            .setPositiveButton("Tutup", null)
+            .create()
+            .show()
     }
 
     private fun updateRequestStatus(requestId: String, status: String) {

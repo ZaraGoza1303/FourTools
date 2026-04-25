@@ -78,16 +78,6 @@ object PinjamRequestRepository {
         }
     }
 
-    suspend fun getRequestsByGuruId(guruId: String): List<PinjamRequest> = withContext(Dispatchers.IO) {
-        try {
-            supabase.from("pinjam_request").select {
-                filter { eq("guru_id", guruId) }
-            }.decodeList<PinjamRequest>()
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
     suspend fun getRequestByQrCode(qrCode: String): PinjamRequest? = withContext(Dispatchers.IO) {
         try {
             supabase.from("pinjam_request").select {
@@ -109,61 +99,50 @@ object PinjamRequestRepository {
         }
     }
 
-    suspend fun approveRequestWithGuru(requestId: String, penanggungJawab: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun approveRequest(requestId: String, qrCode: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val existing = supabase.from("pinjam_request").select { filter { eq("id", requestId) } }.decodeSingle<PinjamRequest>()
-            val updated = existing.copy(status = "guru_approved", penanggungJawab = penanggungJawab)
-            supabase.from("pinjam_request").update(updated) {
-                filter { eq("id", requestId) }
-            }
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
+            android.util.Log.d("APPROVE_ADMIN", "Approving request: $requestId")
 
-    suspend fun approveByAdminWithGuru(requestId: String, guruId: String, guruNama: String): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val existing = supabase.from("pinjam_request").select { filter { eq("id", requestId) } }.decodeSingle<PinjamRequest>()
-            val updated = existing.copy(
-                status = "admin_approved",
-                penanggungJawab = guruNama,
-                guruId = guruId,
-                guruNama = guruNama,
-                adminApproved = true
-            )
-            supabase.from("pinjam_request").update(updated) {
-                filter { eq("id", requestId) }
-            }
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    suspend fun approveByGuru(requestId: String, guruId: String, guruNama: String, qrCode: String): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            android.util.Log.d("APPROVE_GURU", "Attempting approve for requestId: $requestId, guruId: $guruId, guruNama: $guruNama")
-            
             val existing = supabase.from("pinjam_request").select {
                 filter { eq("id", requestId) }
             }.decodeSingle<PinjamRequest>()
-            
+
+            val expiryTime = java.time.Instant.now().plusSeconds(24 * 60 * 60)
+
             val updated = existing.copy(
-                status = "guru_approved",
-                guruApproved = true,
-                guruId = guruId,
-                guruNama = guruNama,
-                qrCode = qrCode
+                status = "approved",
+                qrCode = qrCode,
+                tokenExpiresAt = expiryTime.toString()
             )
-            
+
             supabase.from("pinjam_request").update(updated) {
                 filter { eq("id", requestId) }
             }
-            android.util.Log.d("APPROVE_GURU", "Success! Request approved: $requestId")
+            android.util.Log.d("APPROVE_ADMIN", "Success! Token expires at: ${expiryTime}")
             Result.success(Unit)
         } catch (e: Exception) {
-            android.util.Log.e("APPROVE_GURU_ERROR", "approveByGuru failed: ${e.message}", e)
+            android.util.Log.e("APPROVE_ADMIN_ERROR", "approveRequest failed: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun rejectRequest(requestId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            android.util.Log.d("REJECT_ADMIN", "Rejecting request: $requestId")
+
+            val existing = supabase.from("pinjam_request").select {
+                filter { eq("id", requestId) }
+            }.decodeSingle<PinjamRequest>()
+
+            val updated = existing.copy(status = "rejected")
+
+            supabase.from("pinjam_request").update(updated) {
+                filter { eq("id", requestId) }
+            }
+            android.util.Log.d("REJECT_ADMIN", "Success! Request rejected: $requestId")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("REJECT_ADMIN_ERROR", "rejectRequest failed: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -210,9 +189,7 @@ object PinjamRequestRepository {
         try {
             val result = supabase.from("pinjam_request").select().decodeList<PinjamRequest>()
             result.count {
-                it.status == "admin_approved" ||
-                it.status == "guru_approved" ||
-                it.status == "taken"
+                it.status == "approved" || it.status == "taken"
             }
         } catch (e: Exception) {
             0
@@ -221,11 +198,10 @@ object PinjamRequestRepository {
 
     suspend fun getApprovedRequestsByUserId(userId: String): List<PinjamRequest> = withContext(Dispatchers.IO) {
         try {
-            val now = java.time.Instant.now().toString()
             supabase.from("pinjam_request").select {
                 filter {
                     eq("user_id", userId)
-                    eq("status", "guru_approved")
+                    eq("status", "approved")
                 }
             }.decodeList<PinjamRequest>().filter { request ->
                 request.tokenExpiresAt == null || request.tokenExpiresAt.isNotEmpty()
@@ -233,36 +209,6 @@ object PinjamRequestRepository {
         } catch (e: Exception) {
             android.util.Log.e("PinjamRequestRepository", "Error getApprovedRequestsByUserId: ${e.message}")
             emptyList()
-        }
-    }
-
-    suspend fun approveByGuruWithToken(requestId: String, guruId: String, guruNama: String, qrCode: String): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            android.util.Log.d("APPROVE_GURU", "Approving with token for requestId: $requestId")
-            
-            val existing = supabase.from("pinjam_request").select {
-                filter { eq("id", requestId) }
-            }.decodeSingle<PinjamRequest>()
-            
-            val expiryTime = java.time.Instant.now().plusSeconds(24 * 60 * 60)
-            
-            val updated = existing.copy(
-                status = "guru_approved",
-                guruApproved = true,
-                guruId = guruId,
-                guruNama = guruNama,
-                qrCode = qrCode,
-                tokenExpiresAt = expiryTime.toString()
-            )
-            
-            supabase.from("pinjam_request").update(updated) {
-                filter { eq("id", requestId) }
-            }
-            android.util.Log.d("APPROVE_GURU", "Success! Token expires at: ${expiryTime}")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            android.util.Log.e("APPROVE_GURU_ERROR", "approveByGuruWithToken failed: ${e.message}", e)
-            Result.failure(e)
         }
     }
 
@@ -280,8 +226,8 @@ object PinjamRequestRepository {
                 return@withContext TakeResult.Error("Hanya peminta yang boleh mengambil barang ini")
             }
 
-            if (request.status != "guru_approved") {
-                return@withContext TakeResult.Error("Request belum disetujui guru")
+            if (request.status != "approved") {
+                return@withContext TakeResult.Error("Request belum disetujui admin")
             }
 
             if (request.tokenExpiresAt.isNullOrEmpty()) {

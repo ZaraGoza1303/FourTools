@@ -152,34 +152,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Guru Penanggung Jawab -->
-        <LinearLayout
-            android:id="@+id/layout_guru"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="130dp"
-                android:layout_height="wrap_content"
-                android:text="Guru"
-                android:textSize="13sp"
-                android:textColor="#94A3B8" />
-
-            <TextView
-                android:id="@+id/tv_detail_guru"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="-"
-                android:textSize="13sp"
-                android:textColor="#1E293B"
-                android:textStyle="bold" />
-        </LinearLayout>
-
         <!-- Tanggal Pinjam - Kembali -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -253,34 +225,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Penanggung Jawab (visible when available) -->
-        <LinearLayout
-            android:id="@+id/layout_penanggung_jawab"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="130dp"
-                android:layout_height="wrap_content"
-                android:text="Penanggung Jawab"
-                android:textSize="13sp"
-                android:textColor="#94A3B8" />
-
-            <TextView
-                android:id="@+id/tv_detail_pj"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="-"
-                android:textSize="13sp"
-                android:textColor="#1E293B"
-                android:textStyle="bold" />
-        </LinearLayout>
-
         <!-- Tanggal Diambil (visible when already taken) -->
         <LinearLayout
             android:id="@+id/layout_tanggal_diambil"
@@ -309,6 +253,42 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+    </LinearLayout>
+
+    <!-- Action Buttons (visible when pending) -->
+    <LinearLayout
+        android:id="@+id/layout_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_reject"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Tolak"
+            android:textSize="14sp"
+            app:backgroundTint="#FEE2E2"
+            app:cornerRadius="12dp"
+            android:textColor="#EF4444" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_approve"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Setuju"
+            android:textSize="14sp"
+            app:backgroundTint="#10B981"
+            app:cornerRadius="12dp"
+            android:textColor="#FFFFFF" />
     </LinearLayout>
 
 </LinearLayout>

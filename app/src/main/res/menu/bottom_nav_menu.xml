@@ -11,6 +11,11 @@
         android:icon="@drawable/ic_inventory" />
 
     <item
+        android:id="@+id/nav_requests"
+        android:title="Request"
+        android:icon="@drawable/ic_requests" />
+
+    <item
         android:id="@+id/nav_stats"
         android:title="Stats"
         android:icon="@drawable/ic_stats" />

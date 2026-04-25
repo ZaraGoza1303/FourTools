@@ -32,6 +32,7 @@ class InventoryFragment : Fragment() {
     private lateinit var tvEmpty: TextView
     private lateinit var chipAll: TextView
     private lateinit var chipElektronik: TextView
+    private lateinit var chipOlahraga: TextView
     private lateinit var chipLab: TextView
 
     private var currentFilterCategory: String? = null
@@ -61,6 +62,7 @@ class InventoryFragment : Fragment() {
         tvEmpty = view.findViewById(R.id.tv_empty)
         chipAll = view.findViewById(R.id.chip_all)
         chipElektronik = view.findViewById(R.id.chip_elektronik)
+        chipOlahraga = view.findViewById(R.id.chip_olahraga)
         chipLab = view.findViewById(R.id.chip_lab)
     }
 
@@ -88,7 +90,10 @@ class InventoryFragment : Fragment() {
 
         chipAll.setOnClickListener { setFilter(null) }
         chipElektronik.setOnClickListener { setFilter("Elektronik") }
+        chipOlahraga.setOnClickListener { setFilter("Olahraga") }
         chipLab.setOnClickListener { setFilter("Lab") }
+
+        updateChipUI(null)
     }
 
     private fun setFilter(category: String?) {
@@ -98,16 +103,20 @@ class InventoryFragment : Fragment() {
     }
 
     private fun updateChipUI(activeCategory: String?) {
-        val chips = mapOf(null to chipAll, "Elektronik" to chipElektronik, "Lab" to chipLab)
-        chips.forEach { (category, chip) ->
-            if (category == activeCategory) {
-                chip.setBackgroundResource(R.drawable.bg_chip_active)
-                chip.setTextColor(android.graphics.Color.WHITE)
-            } else {
-                chip.setBackgroundResource(R.drawable.bg_chip_inactive)
-                chip.setTextColor(android.graphics.Color.parseColor("#64748B"))
-            }
+        listOf(chipAll, chipElektronik, chipOlahraga, chipLab).forEach { chip ->
+            chip.setBackgroundResource(R.drawable.bg_chip_unselected)
+            chip.setTextColor(android.graphics.Color.parseColor("#64748B"))
         }
+
+        val selectedChip = when (activeCategory) {
+            null -> chipAll
+            "Elektronik" -> chipElektronik
+            "Olahraga" -> chipOlahraga
+            "Lab" -> chipLab
+            else -> chipAll
+        }
+        selectedChip.setBackgroundResource(R.drawable.bg_chip_selected)
+        selectedChip.setTextColor(android.graphics.Color.WHITE)
     }
 
     private fun loadData(query: String = "") {

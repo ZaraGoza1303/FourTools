@@ -14,7 +14,5 @@ data class Barang(
     @SerialName("status") val status: String = "",
     @SerialName("kategori") val kategori: String = "",
     @SerialName("deskripsi") val deskripsi: String? = null,
-    @SerialName("guru_id") val guruId: String? = null,
-    @SerialName("guru_nama") val guruNama: String? = null,
     @SerialName("created_at") val createdAt: String? = null
 )

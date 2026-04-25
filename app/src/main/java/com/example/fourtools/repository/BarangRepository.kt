@@ -28,9 +28,7 @@ object BarangRepository {
                 status = barang.status,
                 kategori = barang.kategori,
                 deskripsi = barang.deskripsi,
-                gambar = barang.gambar,
-                guruId = barang.guruId,
-                guruNama = barang.guruNama
+                gambar = barang.gambar
             )
             android.util.Log.d("BarangRepo", "Data ready, calling Supabase...")
             
@@ -143,9 +141,7 @@ object BarangRepository {
                 status = barang.status,
                 kategori = barang.kategori,
                 deskripsi = barang.deskripsi,
-                gambar = barang.gambar,
-                guruId = barang.guruId,
-                guruNama = barang.guruNama
+                gambar = barang.gambar
             )
             
             supabase.from("barang").update(updated) {

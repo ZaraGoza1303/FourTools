@@ -126,15 +126,20 @@ class AdminStatsFragment : Fragment() {
         if (rejected > 0) entries.add(PieEntry(rejected.toFloat(), "Rejected"))
 
         if (entries.isEmpty()) {
-            entries.add(PieEntry(1f, "No Data"))
+            binding.pieChart.visibility = View.GONE
+            binding.tvNoPieData.visibility = View.VISIBLE
+            return
         }
 
+        binding.pieChart.visibility = View.VISIBLE
+        binding.tvNoPieData.visibility = View.GONE
+
         val colors = ArrayList<Int>()
-        colors.add(ContextCompat.getColor(requireContext(), R.color.warning))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.success))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.primary))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.gray_500))
-        colors.add(ContextCompat.getColor(requireContext(), R.color.error))
+        colors.add(Color.parseColor("#F97316"))  // Pending - Orange
+        colors.add(Color.parseColor("#3B82F6"))  // Approved - Blue
+        colors.add(Color.parseColor("#22C55E"))  // Taken - Green
+        colors.add(Color.parseColor("#64748B"))  // Returned - Gray
+        colors.add(Color.parseColor("#EF4444"))  // Rejected - Red
 
         val dataSet = PieDataSet(entries, "Request Status").apply {
             setColors(colors)

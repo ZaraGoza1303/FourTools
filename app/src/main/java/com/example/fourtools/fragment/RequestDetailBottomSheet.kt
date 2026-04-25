@@ -12,21 +12,32 @@ import androidx.cardview.widget.CardView
 import coil.load
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
-import com.example.fourtools.util.ImageHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.button.MaterialButton
 
 class RequestDetailBottomSheet : BottomSheetDialogFragment() {
 
     private var pinjamRequest: PinjamRequest? = null
     private var barangGambar: String? = null
     private var lokasiAmbil: String? = null
+    private var isAdmin: Boolean = false
+    private var onApproveClick: ((PinjamRequest) -> Unit)? = null
+    private var onRejectClick: ((PinjamRequest) -> Unit)? = null
 
     companion object {
         private const val ARG_REQUEST = "request"
         private const val ARG_GAMBAR = "gambar"
         private const val ARG_LOKASI = "lokasi"
+        private const val ARG_IS_ADMIN = "is_admin"
 
-        fun newInstance(request: PinjamRequest, gambar: String?, lokasi: String?): RequestDetailBottomSheet {
+        fun newInstance(
+            request: PinjamRequest,
+            gambar: String?,
+            lokasi: String?,
+            isAdmin: Boolean = false,
+            onApprove: ((PinjamRequest) -> Unit)? = null,
+            onReject: ((PinjamRequest) -> Unit)? = null
+        ): RequestDetailBottomSheet {
             val fragment = RequestDetailBottomSheet()
             val args = Bundle().apply {
                 putString("id", request.id)
@@ -40,15 +51,16 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 putString("tgl_kembali", request.tanggalKembali)
                 putString("status", request.status)
                 putString("alasan", request.alasan)
-                putString("pj", request.penanggungJawab)
                 putString("tgl_diambil", request.tanggalDiambil)
                 putString("status_ambil", request.statusDiambil)
                 putString("qr_code", request.qrCode)
-                putString("guru_nama", request.guruNama)
                 putString(ARG_GAMBAR, gambar)
                 putString(ARG_LOKASI, lokasi)
+                putBoolean(ARG_IS_ADMIN, isAdmin)
             }
             fragment.arguments = args
+            fragment.onApproveClick = onApprove
+            fragment.onRejectClick = onReject
             return fragment
         }
     }
@@ -60,6 +72,7 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         arguments?.let { args ->
             barangGambar = args.getString(ARG_GAMBAR)
             lokasiAmbil = args.getString(ARG_LOKASI)
+            isAdmin = args.getBoolean(ARG_IS_ADMIN, false)
             
             pinjamRequest = PinjamRequest(
                 id = args.getString("id") ?: "",
@@ -73,11 +86,9 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 tanggalKembali = args.getString("tgl_kembali") ?: "",
                 status = args.getString("status") ?: "",
                 alasan = args.getString("alasan") ?: "",
-                penanggungJawab = args.getString("pj") ?: "",
                 tanggalDiambil = args.getString("tgl_diambil") ?: "",
                 statusDiambil = args.getString("status_ambil") ?: "belum_ambil",
-                qrCode = args.getString("qr_code") ?: "",
-                guruNama = args.getString("guru_nama") ?: ""
+                qrCode = args.getString("qr_code") ?: ""
             )
         }
     }
@@ -105,14 +116,13 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         val tvAlasan = view.findViewById<TextView>(R.id.tv_detail_alasan)
         val layoutLokasi = view.findViewById<LinearLayout>(R.id.layout_lokasi_ambil)
         val tvLokasi = view.findViewById<TextView>(R.id.tv_detail_lokasi)
-        val layoutPj = view.findViewById<LinearLayout>(R.id.layout_penanggung_jawab)
-        val tvPj = view.findViewById<TextView>(R.id.tv_detail_pj)
         val layoutTglDiambil = view.findViewById<LinearLayout>(R.id.layout_tanggal_diambil)
         val tvTglDiambil = view.findViewById<TextView>(R.id.tv_detail_tgl_diambil)
         val tvPeminjam = view.findViewById<TextView>(R.id.tv_detail_peminjam)
         val tvJurusan = view.findViewById<TextView>(R.id.tv_detail_jurusan)
-        val layoutGuru = view.findViewById<LinearLayout>(R.id.layout_guru)
-        val tvGuru = view.findViewById<TextView>(R.id.tv_detail_guru)
+        val layoutActions = view.findViewById<LinearLayout>(R.id.layout_actions)
+        val btnApprove = view.findViewById<MaterialButton>(R.id.btn_approve)
+        val btnReject = view.findViewById<MaterialButton>(R.id.btn_reject)
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
@@ -121,15 +131,9 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         tvPeminjam.text = request.username
         tvJurusan.text = request.jurisdictionPeminjam.ifEmpty { "-" }
 
-        if (!request.guruNama.isNullOrEmpty()) {
-            layoutGuru.visibility = View.VISIBLE
-            tvGuru.text = request.guruNama
-        }
-
         val (statusText, bgColor, textColor) = when (request.status) {
-            "pending" -> Triple("Pending", "#FEF3C7", "#92400E")
-            "admin_approved" -> Triple("Menunggu Guru", "#DBEAFE", "#1E40AF")
-            "guru_approved" -> Triple("QR Ready", "#D1FAE5", "#065F46")
+            "pending" -> Triple("Menunggu", "#FEF3C7", "#92400E")
+            "approved" -> Triple("Disetujui", "#D1FAE5", "#065F46")
             "taken" -> Triple("Diambil", "#3B82F6", "#FFFFFF")
             "rejected" -> Triple("Ditolak", "#FEE2E2", "#991B1B")
             "returned" -> Triple("Dikembalikan", "#10B981", "#FFFFFF")
@@ -140,21 +144,30 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         tvStatus.setTextColor(Color.parseColor(textColor))
         tvStatus.setBackgroundColor(Color.parseColor(bgColor))
 
-        if (request.status == "admin_approved" || request.status == "guru_approved" || request.status == "taken" || request.status == "returned") {
+        if (request.status == "approved" || request.status == "taken" || request.status == "returned") {
             if (!lokasiAmbil.isNullOrEmpty()) {
                 layoutLokasi.visibility = View.VISIBLE
                 tvLokasi.text = lokasiAmbil
-            }
-            
-            if (!request.penanggungJawab.isNullOrEmpty()) {
-                layoutPj.visibility = View.VISIBLE
-                tvPj.text = request.penanggungJawab
             }
         }
 
         if (request.statusDiambil == "sudah_ambil" && !request.tanggalDiambil.isNullOrEmpty()) {
             layoutTglDiambil.visibility = View.VISIBLE
             tvTglDiambil.text = request.tanggalDiambil
+        }
+
+        if (isAdmin && request.status.lowercase() == "pending") {
+            layoutActions.visibility = View.VISIBLE
+            btnApprove.setOnClickListener {
+                onApproveClick?.invoke(request)
+                dismiss()
+            }
+            btnReject.setOnClickListener {
+                onRejectClick?.invoke(request)
+                dismiss()
+            }
+        } else {
+            layoutActions.visibility = View.GONE
         }
 
         if (!barangGambar.isNullOrEmpty() && barangGambar != "null") {

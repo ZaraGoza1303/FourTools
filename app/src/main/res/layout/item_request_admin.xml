@@ -79,30 +79,6 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/layout_penanggung_jawab"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginEnd="8dp"
-                    android:src="@android:drawable/ic_menu_my_calendar"
-                    app:tint="#64748B" />
-
-                <TextView
-                    android:id="@+id/tv_penanggung_jawab"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Guru: Bpk. Hasan"
-                    android:textColor="#64748B"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"

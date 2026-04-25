@@ -6,7 +6,4 @@
     <item
         android:id="@+id/menu_delete"
         android:title="Hapus" />
-    <item
-        android:id="@+id/menu_view_requests"
-        android:title="Lihat Permintaan" />
 </menu>

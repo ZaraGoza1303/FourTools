@@ -15,9 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.fourtools.R
 import com.example.fourtools.databinding.FragmentAddBarangBinding
 import com.example.fourtools.model.Barang
-import com.example.fourtools.model.User
 import com.example.fourtools.repository.BarangRepository
-import com.example.fourtools.repository.UserRepository
 import com.example.fourtools.supabase.SupabaseImageManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -29,9 +27,6 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
     private var _binding: FragmentAddBarangBinding? = null
     private val binding get() = _binding!!
     private var selectedImageUri: Uri? = null
-    private var guruList: List<User> = emptyList()
-    private var selectedGuruId: String = ""
-    private var selectedGuruNama: String = ""
 
     private val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
@@ -88,7 +83,6 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupKategoriSpinner()
-        setupGuruSpinner()
         binding.btnSelectImage.setOnClickListener { getImage.launch("image/*") }
         binding.btnSimpan.setOnClickListener { saveBarang() }
     }
@@ -100,44 +94,12 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
         binding.spinnerKategori.setText(kategoriList[0], false)
     }
 
-    private fun setupGuruSpinner() {
-        lifecycleScope.launch {
-            try {
-                guruList = UserRepository.getAllGuru()
-                if (guruList.isEmpty()) {
-                    Toast.makeText(context, "Belum ada data guru.", Toast.LENGTH_LONG).show()
-                    binding.spinnerGuru.isEnabled = false
-                    return@launch
-                }
-
-                val guruNames = guruList.map { it.nama }
-                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, guruNames)
-                binding.spinnerGuru.setAdapter(adapter)
-
-                binding.spinnerGuru.setOnItemClickListener { _, _, position, _ ->
-                    val selectedGuru = guruList[position]
-                    selectedGuruId = selectedGuru.id
-                    selectedGuruNama = selectedGuru.nama
-                }
-
-                if (guruNames.isNotEmpty()) {
-                    binding.spinnerGuru.setText(guruNames[0], false)
-                    selectedGuruId = guruList[0].id
-                    selectedGuruNama = guruList[0].nama
-                }
-            } catch (e: Exception) {
-                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     private fun saveBarang() {
         val nama = binding.etNamaBarang.text.toString().trim()
         val jmlStr = binding.etJumlah.text.toString().trim()
         val lok = binding.etLokasi.text.toString().trim()
         val kategori = binding.spinnerKategori.text.toString()
         val deskripsi = binding.etDeskripsi.text.toString().trim()
-        val guruDipilih = binding.spinnerGuru.text.toString().trim()
 
         var isValid = true
 
@@ -162,13 +124,6 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
             binding.tilLokasi.error = null
         }
 
-        if (guruDipilih.isEmpty()) {
-            binding.tilGuru.error = "Guru harus dipilih"
-            isValid = false
-        } else {
-            binding.tilGuru.error = null
-        }
-
         if (!isValid) return
 
         lifecycleScope.launch {
@@ -189,9 +144,7 @@ class AddBarangFragment(private val onBarangAdded: () -> Unit) : BottomSheetDial
                     jumlahTersedia = jml,
                     status = "tersedia",
                     kategori = kategori,
-                    deskripsi = deskripsi,
-                    guruId = selectedGuruId,
-                    guruNama = selectedGuruNama
+                    deskripsi = deskripsi
                 )
 
                 val result = BarangRepository.insertBarang(barang)

@@ -106,15 +106,12 @@ class FormPinjamFragment : BottomSheetDialogFragment() {
                     tanggalKembali = null,
                     status = "pending",
                     statusDiambil = "belum_ambil",
-                    alasan = alasanInput,
-                    guruId = barang.guruId,
-                    guruNama = barang.guruNama,
-                    penanggungJawab = barang.guruNama
+                    alasan = alasanInput
                 )
 
                 val result = PinjamRequestRepository.insertPinjamRequest(request)
                 if (result.isSuccess) {
-                    Toast.makeText(requireContext(), "Dikirim ke ${barang.guruNama}!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Permintaan terkirim!", Toast.LENGTH_LONG).show()
                     dismiss()
                 } else {
                     Toast.makeText(requireContext(), "Gagal", Toast.LENGTH_SHORT).show()

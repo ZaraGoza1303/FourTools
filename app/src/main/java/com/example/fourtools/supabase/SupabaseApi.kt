@@ -119,13 +119,6 @@ interface SupabaseApi {
 
     @Headers("Accept-Profile: fourtools", "Content-Profile: fourtools")
     @GET("pinjam_request")
-    suspend fun getPinjamRequestsByGuruId(
-        @Query("guru_id") guruId: String,
-        @Query("select") select: String = "*"
-    ): Response<List<PinjamRequest>>
-
-    @Headers("Accept-Profile: fourtools", "Content-Profile: fourtools")
-    @GET("pinjam_request")
     suspend fun getRequestByQrCode(
         @Query("qr_code") qrCode: String,
         @Query("select") select: String = "*"
