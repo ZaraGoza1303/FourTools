@@ -37,7 +37,8 @@ class AdminRequestAdapter(
                 "approved" -> "Disetujui" to R.drawable.bg_status_approved
                 "rejected" -> "Ditolak" to R.drawable.bg_status_rejected
                 "taken" -> "Diambil" to R.drawable.bg_status_taken
-                "returned" -> "Dikembalikan" to R.drawable.bg_status_returned
+                "waiting_confirmation" -> "Waiting Confirmation" to R.drawable.bg_status_pending
+                "returned" -> "Returned" to R.drawable.bg_status_returned
                 else -> request.status.replaceFirstChar { it.uppercase() } to R.drawable.bg_status_pending
             }
 

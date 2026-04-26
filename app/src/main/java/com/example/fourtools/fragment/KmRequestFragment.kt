@@ -47,6 +47,7 @@ class KmRequestFragment : Fragment() {
     private lateinit var chipTaken: TextView
     private lateinit var chipRejected: TextView
     private lateinit var chipReturned: TextView
+    private lateinit var chipMenungguKonfirmasi: TextView
     private lateinit var btnScanQr: com.google.android.material.button.MaterialButton
 
     private var currentFilter: String? = null
@@ -78,6 +79,7 @@ class KmRequestFragment : Fragment() {
         chipTaken = view.findViewById(R.id.chip_taken)
         chipRejected = view.findViewById(R.id.chip_rejected)
         chipReturned = view.findViewById(R.id.chip_returned)
+        chipMenungguKonfirmasi = view.findViewById(R.id.chip_waiting_confirmation)
         btnScanQr = view.findViewById(R.id.btn_scan_qr)
         currentUserId = PreferenceHelper.getUser(requireContext()).id
     }
@@ -98,6 +100,13 @@ class KmRequestFragment : Fragment() {
                         Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
+            },
+            onKembalikanClick = { request ->
+                val bottomSheet = FormKembalikanBottomSheet.newInstance(request)
+                bottomSheet.onSubmitted = {
+                    loadData()
+                }
+                bottomSheet.show(parentFragmentManager, "FormKembalikanSheet")
             }
         )
         rvRequests.layoutManager = LinearLayoutManager(context)
@@ -121,6 +130,7 @@ class KmRequestFragment : Fragment() {
         chipTaken.setOnClickListener { setFilter("taken") }
         chipRejected.setOnClickListener { setFilter("rejected") }
         chipReturned.setOnClickListener { setFilter("returned") }
+        chipMenungguKonfirmasi.setOnClickListener { setFilter("waiting_confirmation") }
 
         btnScanQr.setOnClickListener {
             showScanDialog()
@@ -275,7 +285,7 @@ class KmRequestFragment : Fragment() {
         val selectedText = Color.WHITE
         val unselectedText = Color.parseColor("#475569")
 
-        listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected, chipReturned).forEach { chip ->
+        listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected, chipMenungguKonfirmasi, chipReturned).forEach { chip ->
             chip.setBackgroundColor(unselectedBg)
             chip.setTextColor(unselectedText)
         }
@@ -286,6 +296,7 @@ class KmRequestFragment : Fragment() {
             "approved" -> chipApproved
             "taken" -> chipTaken
             "rejected" -> chipRejected
+            "waiting_confirmation" -> chipMenungguKonfirmasi
             "returned" -> chipReturned
             else -> chipAll
         }
@@ -307,8 +318,11 @@ class KmRequestFragment : Fragment() {
 
                 val list = when (currentFilter) {
                     null -> allRequests
+                    "pending" -> allRequests.filter { it.status == "pending" }
                     "approved" -> allRequests.filter { it.status == "approved" }
                     "taken" -> allRequests.filter { it.status == "taken" }
+                    "rejected" -> allRequests.filter { it.status == "rejected" }
+                    "waiting_confirmation" -> allRequests.filter { it.status == "waiting_confirmation" }
                     "returned" -> allRequests.filter { it.status == "returned" }
                     else -> allRequests.filter { it.status == currentFilter }
                 }

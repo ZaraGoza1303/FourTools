@@ -32,6 +32,7 @@ class AdminRequestFragment : Fragment() {
     private lateinit var chipTaken: TextView
     private lateinit var chipRejected: TextView
     private lateinit var chipReturned: TextView
+    private lateinit var chipMenungguKonfirmasi: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +59,7 @@ class AdminRequestFragment : Fragment() {
         chipTaken = view.findViewById(R.id.chip_taken)
         chipRejected = view.findViewById(R.id.chip_rejected)
         chipReturned = view.findViewById(R.id.chip_returned)
+        chipMenungguKonfirmasi = view.findViewById(R.id.chip_waiting_confirmation)
     }
 
     private fun setupRecyclerView() {
@@ -80,6 +82,7 @@ class AdminRequestFragment : Fragment() {
         chipTaken.setOnClickListener { setFilter("taken") }
         chipRejected.setOnClickListener { setFilter("rejected") }
         chipReturned.setOnClickListener { setFilter("returned") }
+        chipMenungguKonfirmasi.setOnClickListener { setFilter("waiting_confirmation") }
     }
 
     private fun setupSelectionListeners() {
@@ -173,7 +176,7 @@ class AdminRequestFragment : Fragment() {
     }
 
     private fun updateChipUI() {
-        listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected, chipReturned).forEach { chip ->
+        listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected, chipMenungguKonfirmasi, chipReturned).forEach { chip ->
             chip.setBackgroundResource(R.drawable.bg_chip_unselected)
             chip.setTextColor(Color.parseColor("#64748B"))
         }
@@ -184,6 +187,7 @@ class AdminRequestFragment : Fragment() {
             "approved" -> chipApproved
             "taken" -> chipTaken
             "rejected" -> chipRejected
+            "waiting_confirmation" -> chipMenungguKonfirmasi
             "returned" -> chipReturned
             else -> chipAll
         }
@@ -208,6 +212,7 @@ class AdminRequestFragment : Fragment() {
                     "approved" -> allRequests.filter { it.status == "approved" }
                     "taken" -> allRequests.filter { it.status == "taken" }
                     "rejected" -> allRequests.filter { it.status == "rejected" }
+                    "waiting_confirmation" -> allRequests.filter { it.status == "waiting_confirmation" }
                     "returned" -> allRequests.filter { it.status == "returned" }
                     else -> allRequests
                 }
@@ -233,6 +238,11 @@ class AdminRequestFragment : Fragment() {
     }
 
     private fun showRequestDetail(request: PinjamRequest) {
+        if (request.status == "waiting_confirmation") {
+            showReturnProofDetail(request)
+            return
+        }
+
         lifecycleScope.launch {
             try {
                 val barang = BarangRepository.getBarangById(request.barangId)
@@ -256,6 +266,20 @@ class AdminRequestFragment : Fragment() {
                 }
                 )
                 bottomSheet.show(parentFragmentManager, "RequestDetail")
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun showReturnProofDetail(request: PinjamRequest) {
+        lifecycleScope.launch {
+            try {
+                val bottomSheet = BuktiPengembalianBottomSheet.newInstance(request)
+                bottomSheet.onConfirmed = {
+                    loadRequests()
+                }
+                bottomSheet.show(parentFragmentManager, "BuktiPengembalian")
             } catch (e: Exception) {
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }

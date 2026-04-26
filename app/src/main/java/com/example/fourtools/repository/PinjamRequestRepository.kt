@@ -1,5 +1,6 @@
 package com.example.fourtools.repository
 
+import com.example.fourtools.model.BuktiPengembalian
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.supabase.SupabaseClient
 import com.example.fourtools.util.DateTimeUtils
@@ -315,6 +316,92 @@ object PinjamRequestRepository {
         } catch (e: Exception) {
             android.util.Log.e("CONFIRM_RETURN_ERROR", "confirmReturn failed: ${e.message}", e)
             Result.failure(e)
+        }
+    }
+
+    suspend fun submitReturnProof(
+        requestId: String,
+        userId: String,
+        buktiFotoUrl: String,
+        kondisiBarang: String,
+        catatan: String?
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            android.util.Log.d("SUBMIT_RETURN_PROOF", "Submitting return proof for request: $requestId")
+
+            val bukti = BuktiPengembalian(
+                id = java.util.UUID.randomUUID().toString(),
+                requestId = requestId,
+                userId = userId,
+                buktiFotoUrl = buktiFotoUrl,
+                kondisiBarang = kondisiBarang,
+                catatanPengembalian = catatan
+            )
+            supabase.from("bukti_pengembalian").insert(bukti)
+
+            val existing = supabase.from("pinjam_request").select {
+                filter { eq("id", requestId) }
+            }.decodeSingle<PinjamRequest>()
+
+            val updated = existing.copy(status = "waiting_confirmation")
+            supabase.from("pinjam_request").update(updated) {
+                filter { eq("id", requestId) }
+            }
+
+            android.util.Log.d("SUBMIT_RETURN_PROOF", "Success!")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("SUBMIT_RETURN_PROOF_ERROR", "submitReturnProof failed: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun confirmReturnByAdmin(requestId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            android.util.Log.d("CONFIRM_RETURN_ADMIN", "Confirming return by admin for request: $requestId")
+
+            val request = supabase.from("pinjam_request").select {
+                filter { eq("id", requestId) }
+            }.decodeSingle<PinjamRequest>()
+
+            if (request.status != "waiting_confirmation") {
+                return@withContext Result.failure(Exception("Status bukan waiting_confirmation"))
+            }
+
+            val updated = request.copy(
+                status = "returned",
+                statusDiambil = "dikembalikan"
+            )
+            supabase.from("pinjam_request").update(updated) {
+                filter { eq("id", requestId) }
+            }
+
+            val barang = supabase.from("barang").select {
+                filter { eq("id", request.barangId) }
+            }.decodeSingle<com.example.fourtools.model.Barang>()
+
+            val restoredStock = barang.jumlahTersedia + request.jumlah
+            val updatedBarang = barang.copy(jumlahTersedia = restoredStock)
+            supabase.from("barang").update(updatedBarang) {
+                filter { eq("id", request.barangId) }
+            }
+
+            android.util.Log.d("CONFIRM_RETURN_ADMIN", "Success!")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("CONFIRM_RETURN_ADMIN_ERROR", "confirmReturnByAdmin failed: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getBuktiPengembalianByRequestId(requestId: String): BuktiPengembalian? = withContext(Dispatchers.IO) {
+        try {
+            supabase.from("bukti_pengembalian").select {
+                filter { eq("request_id", requestId) }
+            }.decodeSingleOrNull<BuktiPengembalian>()
+        } catch (e: Exception) {
+            android.util.Log.e("GET_BUKTI_ERROR", "getBuktiPengembalianByRequestId failed: ${e.message}", e)
+            null
         }
     }
 }

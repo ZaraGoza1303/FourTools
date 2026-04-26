@@ -116,6 +116,18 @@
                 android:foreground="?android:attr/selectableItemBackground" />
 
             <TextView
+                android:id="@+id/chip_waiting_confirmation"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:paddingHorizontal="16dp"
+                android:gravity="center"
+                android:text="Waiting Confirmation"
+                android:textSize="13sp"
+                android:background="@drawable/pill_selector_bg"
+                android:foreground="?android:attr/selectableItemBackground" />
+
+            <TextView
                 android:id="@+id/chip_returned"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"

@@ -15,7 +15,8 @@ import com.example.fourtools.util.DateTimeUtils
 class KmRequestAdapter(
     private var requestList: List<PinjamRequest>,
     private var lokasiMap: Map<String, String>,
-    private val onItemClick: (PinjamRequest) -> Unit
+    private val onItemClick: (PinjamRequest) -> Unit,
+    private val onKembalikanClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<KmRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -34,6 +35,7 @@ class KmRequestAdapter(
         val layoutQrKm: LinearLayout = itemView.findViewById(R.id.layout_qr_km)
         val btnShowQr: CardView = itemView.findViewById(R.id.btn_show_qr)
         val btnAmbilBarang: CardView = itemView.findViewById(R.id.btn_ambil_barang)
+        val btnKembalikan: CardView = itemView.findViewById(R.id.btn_kembalikan)
 
         fun bind(request: PinjamRequest) {
             tvBarangNama.text = request.barangNama
@@ -50,8 +52,9 @@ class KmRequestAdapter(
                     else "Siap Diambil"
                 }
                 "taken" -> "Diambil"
+                "waiting_confirmation" -> "Menunggu Konfirmasi"
+                "returned" -> "Returned"
                 "rejected" -> "Ditolak"
-                "returned" -> "Dikembalikan"
                 else -> request.status
             }
             tvStatus.text = statusText
@@ -65,7 +68,8 @@ class KmRequestAdapter(
                 }
                 "rejected" -> Pair("#FEE2E2", "#991B1B")
                 "taken" -> Pair("#3B82F6", "#FFFFFF")
-                "returned" -> Pair("#10B981", "#FFFFFF")
+                "waiting_confirmation" -> Pair("#FCD34D", "#92400E")
+                "returned" -> Pair("#8B5CF6", "#FFFFFF")
                 else -> Pair("#F1F5F9", "#64748B")
             }
 
@@ -84,6 +88,7 @@ class KmRequestAdapter(
 
             layoutQrKm.visibility = View.GONE
             btnAmbilBarang.visibility = View.GONE
+            btnKembalikan.visibility = View.GONE
             
             if (request.status == "approved" && 
                 !request.tokenExpiresAt.isNullOrEmpty() && 
@@ -101,6 +106,11 @@ class KmRequestAdapter(
                         child.setTextColor(Color.parseColor("#92400E"))
                     }
                 }
+            }
+
+            if (request.status == "taken") {
+                btnKembalikan.visibility = View.VISIBLE
+                btnKembalikan.setOnClickListener { onKembalikanClick(request) }
             }
 
             itemView.setOnClickListener { onItemClick(request) }
