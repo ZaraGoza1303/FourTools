@@ -104,10 +104,19 @@ class KmActivity : AppCompatActivity() {
     }
 
     private fun loadRecentItems() {
+        val shimmerRecent = binding.root.findViewById<com.facebook.shimmer.ShimmerFrameLayout>(R.id.shimmer_recent_items)
+        shimmerRecent?.visibility = View.VISIBLE
+        shimmerRecent?.startShimmer()
+        binding.rvRecentItems.visibility = View.GONE
+        binding.emptyStateDashboard.visibility = View.GONE
+
         lifecycleScope.launch {
             try {
                 val allItems = BarangRepository.getAllBarang()
                 val recentItems = allItems.take(10)
+
+                shimmerRecent?.stopShimmer()
+                shimmerRecent?.visibility = View.GONE
 
                 recentItemsAdapter.updateList(recentItems)
 
@@ -119,23 +128,39 @@ class KmActivity : AppCompatActivity() {
                     binding.emptyStateDashboard.visibility = View.GONE
                 }
             } catch (e: Exception) {
+                shimmerRecent?.stopShimmer()
+                shimmerRecent?.visibility = View.GONE
+                binding.rvRecentItems.visibility = View.VISIBLE
                 Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun loadStatistics() {
+        val shimmerStats = binding.root.findViewById<com.facebook.shimmer.ShimmerFrameLayout>(R.id.shimmer_stats_km)
+        val layoutStats = binding.root.findViewById<android.widget.LinearLayout>(R.id.layout_stats_content)
+        
+        shimmerStats?.visibility = View.VISIBLE
+        shimmerStats?.startShimmer()
+        layoutStats?.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 val approvedRequests = PinjamRequestRepository.getApprovedRequestsCount()
                 val pendingRequests = PinjamRequestRepository.getPendingRequestsCount()
-                val allRequests = PinjamRequestRepository.getAllPinjamRequests()
                 val totalBarang = BarangRepository.getAllBarang().size
 
                 binding.tvActiveCount.text = approvedRequests.toString()
                 binding.tvPendingCount.text = pendingRequests.toString()
                 binding.tvTersediaCount.text = totalBarang.toString()
+                
+                shimmerStats?.stopShimmer()
+                shimmerStats?.visibility = View.GONE
+                layoutStats?.visibility = View.VISIBLE
             } catch (e: Exception) {
+                shimmerStats?.stopShimmer()
+                shimmerStats?.visibility = View.GONE
+                layoutStats?.visibility = View.VISIBLE
                 Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }

@@ -294,6 +294,12 @@ class KmRequestFragment : Fragment() {
     }
 
     private fun loadData() {
+        val shimmerRequests = view?.findViewById<com.facebook.shimmer.ShimmerFrameLayout>(R.id.shimmer_requests_km)
+        shimmerRequests?.visibility = View.VISIBLE
+        shimmerRequests?.startShimmer()
+        rvRequests.visibility = View.GONE
+        llEmptyState.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 val allRequests = PinjamRequestRepository.getPinjamRequestsByUserId(currentUserId)
@@ -307,6 +313,9 @@ class KmRequestFragment : Fragment() {
                     else -> allRequests.filter { it.status == currentFilter }
                 }
 
+                shimmerRequests?.stopShimmer()
+                shimmerRequests?.visibility = View.GONE
+
                 adapter.updateList(list)
 
                 if (list.isEmpty()) {
@@ -317,6 +326,9 @@ class KmRequestFragment : Fragment() {
                     llEmptyState.visibility = View.GONE
                 }
             } catch (e: Exception) {
+                shimmerRequests?.stopShimmer()
+                shimmerRequests?.visibility = View.GONE
+                rvRequests.visibility = View.VISIBLE
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }

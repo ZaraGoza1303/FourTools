@@ -67,6 +67,12 @@ class KmInventoryFragment : Fragment() {
     }
 
     private fun loadData(query: String = "") {
+        val shimmerKm = view?.findViewById<com.facebook.shimmer.ShimmerFrameLayout>(R.id.shimmer_barang_km)
+        shimmerKm?.visibility = View.VISIBLE
+        shimmerKm?.startShimmer()
+        rvBarang.visibility = View.GONE
+        llEmptyState.visibility = View.GONE
+
         lifecycleScope.launch {
             try {
                 var list = if (query.isEmpty()) {
@@ -83,6 +89,9 @@ class KmInventoryFragment : Fragment() {
                     list = list.filter { it.kategori.equals(currentCategory, ignoreCase = true) }
                 }
 
+                shimmerKm?.stopShimmer()
+                shimmerKm?.visibility = View.GONE
+
                 adapter.updateList(list)
 
                 if (list.isEmpty()) {
@@ -93,6 +102,9 @@ class KmInventoryFragment : Fragment() {
                     llEmptyState.visibility = View.GONE
                 }
             } catch (e: Exception) {
+                shimmerKm?.stopShimmer()
+                shimmerKm?.visibility = View.GONE
+                rvBarang.visibility = View.VISIBLE
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
