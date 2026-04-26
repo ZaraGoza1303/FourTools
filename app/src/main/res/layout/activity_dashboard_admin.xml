@@ -153,105 +153,152 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Stats Row -->
-            <LinearLayout
+            <!-- Stats Row Container -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
+                android:layout_marginTop="16dp">
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <!-- Stats Shimmer -->
+                <com.facebook.shimmer.ShimmerFrameLayout
+                    android:id="@+id/shimmer_stats"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/stat_card_bg"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    app:shimmer_auto_start="true">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="TOTAL"
-                        android:textColor="#515C64"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.1"
-                        android:fontFamily="@font/inter_18pt_medium" />
+                        android:orientation="horizontal"
+                        android:weightSum="3">
 
-                    <TextView
-                        android:id="@+id/tv_total_items"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="24"
-                        android:textColor="#2563EB"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/inter_24pt_black"/>
-                </LinearLayout>
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="100dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/stat_card_bg"
+                            android:backgroundTint="#E2E8F0" />
 
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="100dp"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/stat_card_bg"
+                            android:backgroundTint="#E2E8F0" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="100dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/stat_card_bg"
+                            android:backgroundTint="#E2E8F0" />
+                    </LinearLayout>
+                </com.facebook.shimmer.ShimmerFrameLayout>
+
+                <!-- Stats Row Actual Content -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/layout_stats_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/stat_card_bg"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    android:weightSum="3">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="PENDING"
-                        android:textColor="#515C64"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.1"
-                        android:fontFamily="@font/inter_18pt_medium"/>
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/stat_card_bg"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tv_pending_requests"
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="TOTAL"
+                            android:textColor="#515C64"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.1"
+                            android:fontFamily="@font/inter_18pt_medium" />
+
+                        <TextView
+                            android:id="@+id/tv_total_items"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="24"
+                            android:textColor="#2563EB"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/inter_24pt_black"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="12"
-                        android:textColor="#0F172A"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        fontfamily="@font/inter_24pt_black"/>
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/stat_card_bg"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PENDING"
+                            android:textColor="#515C64"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.1"
+                            android:fontFamily="@font/inter_18pt_medium"/>
+
+                        <TextView
+                            android:id="@+id/tv_pending_requests"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="12"
+                            android:textColor="#0F172A"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            fontfamily="@font/inter_24pt_black"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/stat_card_bg"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="APPROVED"
+                            android:textColor="#515C64"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.1"
+                            android:fontFamily="@font/inter_18pt_medium"/>
+
+                        <TextView
+                            android:id="@+id/tv_approved"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="36"
+                            android:textColor="#60f05b"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/inter_24pt_black"/>
+                    </LinearLayout>
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/stat_card_bg"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="APPROVED"
-                        android:textColor="#515C64"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.1"
-                        android:fontFamily="@font/inter_18pt_medium"/>
-
-                    <TextView
-                        android:id="@+id/tv_approved"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="36"
-                        android:textColor="#60f05b"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/inter_24pt_black"/>
-                </LinearLayout>
-            </LinearLayout>
+            </FrameLayout>
 
             <!-- Categories Section -->
             <LinearLayout
@@ -381,14 +428,37 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_barang"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="14dp"
-                android:orientation="vertical"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                android:layout_marginTop="14dp">
+
+                <com.facebook.shimmer.ShimmerFrameLayout
+                    android:id="@+id/shimmer_barang"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:shimmer_auto_start="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <include layout="@layout/item_barang_skeleton" />
+                        <include layout="@layout/item_barang_skeleton" />
+                        <include layout="@layout/item_barang_skeleton" />
+                    </LinearLayout>
+                </com.facebook.shimmer.ShimmerFrameLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_barang"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:orientation="vertical"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            </FrameLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

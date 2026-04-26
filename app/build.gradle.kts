@@ -60,6 +60,7 @@ dependencies {
     implementation("com.google.zxing:core:3.4.1")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("com.facebook.shimmer:shimmer:0.5.0")
     implementation(libs.coil)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)

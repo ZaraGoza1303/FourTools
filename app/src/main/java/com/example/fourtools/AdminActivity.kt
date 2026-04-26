@@ -75,6 +75,10 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun loadStatistics() {
+        binding.shimmerStats.visibility = View.VISIBLE
+        binding.shimmerStats.startShimmer()
+        binding.layoutStatsContent.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 val totalBarang = BarangRepository.getTotalBarangCount()
@@ -84,18 +88,36 @@ class AdminActivity : AppCompatActivity() {
                 binding.tvTotalItems.text = totalBarang.toString()
                 binding.tvPendingRequests.text = pendingRequests.toString()
                 binding.tvApproved.text = approvedRequests.toString()
+                
+                binding.shimmerStats.stopShimmer()
+                binding.shimmerStats.visibility = View.GONE
+                binding.layoutStatsContent.visibility = View.VISIBLE
             } catch (e: Exception) {
+                binding.shimmerStats.stopShimmer()
+                binding.shimmerStats.visibility = View.GONE
+                binding.layoutStatsContent.visibility = View.VISIBLE
                 Toast.makeText(this@AdminActivity, "Error loading stats: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun loadRecentBarang() {
+        binding.shimmerBarang.visibility = View.VISIBLE
+        binding.shimmerBarang.startShimmer()
+        binding.rvBarang.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 val recentBarang = BarangRepository.getAllBarang().take(5)
                 barangAdapter.updateList(recentBarang)
+                
+                binding.shimmerBarang.stopShimmer()
+                binding.shimmerBarang.visibility = View.GONE
+                binding.rvBarang.visibility = View.VISIBLE
             } catch (e: Exception) {
+                binding.shimmerBarang.stopShimmer()
+                binding.shimmerBarang.visibility = View.GONE
+                binding.rvBarang.visibility = View.VISIBLE
                 Toast.makeText(this@AdminActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }

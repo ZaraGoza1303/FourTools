@@ -97,6 +97,10 @@ class AdminStatsFragment : Fragment() {
     }
 
     private fun loadStatistics() {
+        binding.shimmerStats.visibility = View.VISIBLE
+        binding.shimmerStats.startShimmer()
+        binding.layoutStatsContent.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 val totalBarang = BarangRepository.getTotalBarangCount()
@@ -111,7 +115,14 @@ class AdminStatsFragment : Fragment() {
 
                 updatePieChart(pendingRequests, approvedRequests, takenRequests, returnedRequests, rejectedRequests)
                 updateBarChart()
+                
+                binding.shimmerStats.stopShimmer()
+                binding.shimmerStats.visibility = View.GONE
+                binding.layoutStatsContent.visibility = View.VISIBLE
             } catch (e: Exception) {
+                binding.shimmerStats.stopShimmer()
+                binding.shimmerStats.visibility = View.GONE
+                binding.layoutStatsContent.visibility = View.VISIBLE
                 e.printStackTrace()
             }
         }

@@ -192,6 +192,11 @@ class AdminRequestFragment : Fragment() {
     }
 
     private fun loadRequests() {
+        binding.shimmerRequests.visibility = View.VISIBLE
+        binding.shimmerRequests.startShimmer()
+        binding.rvRequests.visibility = View.GONE
+        binding.tvEmpty.visibility = View.GONE
+        
         lifecycleScope.launch {
             try {
                 allRequests = PinjamRequestRepository.getAllPinjamRequests()
@@ -207,6 +212,9 @@ class AdminRequestFragment : Fragment() {
                     else -> allRequests
                 }
 
+                binding.shimmerRequests.stopShimmer()
+                binding.shimmerRequests.visibility = View.GONE
+
                 if (filteredList.isEmpty()) {
                     binding.rvRequests.visibility = View.GONE
                     binding.tvEmpty.visibility = View.VISIBLE
@@ -216,6 +224,9 @@ class AdminRequestFragment : Fragment() {
                     adapter.updateList(filteredList)
                 }
             } catch (e: Exception) {
+                binding.shimmerRequests.stopShimmer()
+                binding.shimmerRequests.visibility = View.GONE
+                binding.rvRequests.visibility = View.VISIBLE
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }

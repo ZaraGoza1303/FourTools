@@ -120,6 +120,12 @@ class InventoryFragment : Fragment() {
     }
 
     private fun loadData(query: String = "") {
+        val shimmer = view?.findViewById<com.facebook.shimmer.ShimmerFrameLayout>(R.id.shimmer_barang)
+        shimmer?.visibility = View.VISIBLE
+        shimmer?.startShimmer()
+        rvBarang.visibility = View.GONE
+        tvEmpty.visibility = View.GONE
+
         lifecycleScope.launch {
             try {
                 var list = if (query.isEmpty()) {
@@ -132,9 +138,15 @@ class InventoryFragment : Fragment() {
                     list = list.filter { it.kategori.equals(currentFilterCategory, ignoreCase = true) }
                 }
 
+                shimmer?.stopShimmer()
+                shimmer?.visibility = View.GONE
+
                 adapter.updateList(list)
                 checkEmptyState(list, currentFilterCategory, query)
             } catch (e: Exception) {
+                shimmer?.stopShimmer()
+                shimmer?.visibility = View.GONE
+                rvBarang.visibility = View.VISIBLE
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
