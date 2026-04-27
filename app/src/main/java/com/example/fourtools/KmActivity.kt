@@ -1,12 +1,18 @@
 package com.example.fourtools
 
+import android.Manifest
+import android.app.AlertDialog
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.fourtools.databinding.ActivityDashboardKetuaBinding
 import com.example.fourtools.fragment.BarangDetailBottomSheet
 import com.example.fourtools.fragment.KmHistoryFragment
@@ -14,15 +20,40 @@ import com.example.fourtools.fragment.KmInventoryFragment
 import com.example.fourtools.fragment.KmRequestFragment
 import com.example.fourtools.fragment.ProfileFragment
 import com.example.fourtools.adapter.KmBarangAdapter
+import com.example.fourtools.adapter.RequestSelectionAdapter
 import com.example.fourtools.fragment.FormPinjamFragment
 import com.example.fourtools.fragment.SearchFragment
+import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.repository.BarangRepository
 import com.example.fourtools.repository.PinjamRequestRepository
+import com.example.fourtools.repository.TakeResult
+import com.example.fourtools.util.DateTimeUtils
+import com.example.fourtools.util.PreferenceHelper
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.journeyapps.barcodescanner.BarcodeCallback
+import com.journeyapps.barcodescanner.BarcodeResult
+import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import kotlinx.coroutines.launch
 
 class KmActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDashboardKetuaBinding
     private lateinit var recentItemsAdapter: KmBarangAdapter
+    private var barcodeView: DecoratedBarcodeView? = null
+    private var currentUserId: String = ""
+    
+    companion object {
+        const val QR_TRIGGER = "FOURTOOLS-AMBIL"
+    }
+    
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            showScanDialog()
+        } else {
+            Toast.makeText(this, "Camera permission diperlukan", Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,8 +81,11 @@ class KmActivity : AppCompatActivity() {
             or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         )
         
+        currentUserId = PreferenceHelper.getUser(this).id
         setupRecentItemsRecyclerView()
         setCategoryActive(null)
+        
+        binding.bottomNavigationKetua.menu.getItem(2).isEnabled = false
     }
 
     private fun setCategoryActive(activeCategory: String?) {
@@ -170,6 +204,10 @@ class KmActivity : AppCompatActivity() {
     private fun setupListeners() {
         binding.etSearch.setOnClickListener { openSearchFragment() }
         binding.etSearch.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) openSearchFragment() }
+        
+        binding.fabScan.setOnClickListener {
+            showScanDialog()
+        }
 
         binding.categoryAll.setOnClickListener {
             binding.etSearch.text?.clear()
@@ -272,6 +310,135 @@ class KmActivity : AppCompatActivity() {
 
                 if (results.isEmpty()) {
                     Toast.makeText(this@KmActivity, "Tidak ada barang di kategori $kategori", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun showScanDialog() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) 
+            == PackageManager.PERMISSION_GRANTED) {
+            startScanDialogWithScanner()
+        } else {
+            requestPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun startScanDialogWithScanner() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_qr_scanner, null)
+        barcodeView = dialogView.findViewById(R.id.barcode_view)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        startScanner(dialog) { scanned ->
+            dialog.dismiss()
+            handleQrScan(scanned)
+        }
+
+        dialog.setOnDismissListener {
+            barcodeView?.pause()
+        }
+
+        dialog.show()
+    }
+
+    private fun startScanner(dialog: AlertDialog, onResult: (String) -> Unit) {
+        if (barcodeView == null) return
+        
+        barcodeView?.resume()
+        barcodeView?.decodeSingle(object : BarcodeCallback {
+            override fun barcodeResult(result: BarcodeResult?) {
+                result?.let {
+                    onResult(it.text)
+                    barcodeView?.pause()
+                }
+            }
+
+            override fun possibleResultPoints(resultPoints: MutableList<com.google.zxing.ResultPoint>?) {}
+        })
+    }
+
+    private fun handleQrScan(scanned: String) {
+        if (scanned == QR_TRIGGER || scanned.startsWith("FOURTOOLS")) {
+            lifecycleScope.launch {
+                try {
+                    val allBarang = BarangRepository.getAllBarang()
+                    val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
+                    
+                    val requests = PinjamRequestRepository.getPinjamRequestsByUserId(currentUserId)
+                        .filter { 
+                            it.status == "approved" && 
+                            !it.tokenExpiresAt.isNullOrEmpty() && 
+                            !DateTimeUtils.isExpired(it.tokenExpiresAt) 
+                        }
+
+                    if (requests.isEmpty()) {
+                        Toast.makeText(this@KmActivity, "Tidak ada request yang siap diambil", Toast.LENGTH_LONG).show()
+                        return@launch
+                    }
+
+                    showRequestSelectionDialog(requests, gambarMap)
+                } catch (e: Exception) {
+                    Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        } else {
+            Toast.makeText(this, "QR tidak valid", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showRequestSelectionDialog(requests: List<PinjamRequest>, gambarMap: Map<String, String>) {
+        val bottomSheetView = layoutInflater.inflate(R.layout.bottom_sheet_request_selection, null)
+        val rvSelection = bottomSheetView.findViewById<RecyclerView>(R.id.rv_request_selection)
+        
+        val dialog = BottomSheetDialog(this)
+        dialog.setContentView(bottomSheetView)
+        
+        val adapter = RequestSelectionAdapter(requests, gambarMap) { request ->
+            dialog.dismiss()
+            showAmbilConfirmation(request)
+        }
+        
+        rvSelection.layoutManager = LinearLayoutManager(this)
+        rvSelection.adapter = adapter
+        
+        dialog.show()
+    }
+
+    private fun showAmbilConfirmation(request: PinjamRequest) {
+        if (DateTimeUtils.isExpired(request.tokenExpiresAt)) {
+            Toast.makeText(this, "Token sudah expired, silakan hubungi admin", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Konfirmasi Pengambilan")
+            .setMessage("Barang: ${request.barangNama}\nJumlah: ${request.jumlah} Unit\n\nApakah Anda yakin ingin mengambil barang ini?")
+            .setPositiveButton("Ya, Ambil") { _, _ ->
+                prosesAmbil(request)
+            }
+            .setNegativeButton("Batal") { d, _ -> d.dismiss() }
+            .show()
+    }
+
+    private fun prosesAmbil(request: PinjamRequest) {
+        lifecycleScope.launch {
+            try {
+                val result = PinjamRequestRepository.validateAndTake(request.id, currentUserId)
+                
+                when (result) {
+                    is TakeResult.Success -> {
+                        Toast.makeText(this@KmActivity, "Berhasil diambil!", Toast.LENGTH_SHORT).show()
+                        loadStatistics()
+                    }
+                    is TakeResult.Error -> {
+                        Toast.makeText(this@KmActivity, result.message, Toast.LENGTH_LONG).show()
+                    }
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@KmActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()

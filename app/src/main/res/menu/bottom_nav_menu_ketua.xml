@@ -13,6 +13,11 @@
         android:icon="@drawable/ic_requests" />
 
     <item
+        android:id="@+id/placeholder"
+        android:title=""
+        android:enabled="false" />
+
+    <item
         android:id="@+id/nav_history_section"
         android:title="History"
         android:titleTextAppearance="@style/InterFont"

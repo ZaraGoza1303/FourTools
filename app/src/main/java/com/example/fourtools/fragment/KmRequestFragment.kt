@@ -46,7 +46,6 @@ class KmRequestFragment : Fragment() {
     private lateinit var chipApproved: TextView
     private lateinit var chipTaken: TextView
     private lateinit var chipMenungguKonfirmasi: TextView
-    private lateinit var btnScanQr: com.google.android.material.button.MaterialButton
 
     private var currentFilter: String? = null
     private var barcodeView: DecoratedBarcodeView? = null
@@ -77,7 +76,6 @@ class KmRequestFragment : Fragment() {
         chipApproved = view.findViewById(R.id.chip_approved)
         chipTaken = view.findViewById(R.id.chip_taken)
         chipMenungguKonfirmasi = view.findViewById(R.id.chip_waiting_confirmation)
-        btnScanQr = view.findViewById(R.id.btn_scan_qr)
         currentUserId = PreferenceHelper.getUser(requireContext()).id
     }
 
@@ -136,10 +134,6 @@ class KmRequestFragment : Fragment() {
         chipApproved.setOnClickListener { setFilter("approved") }
         chipTaken.setOnClickListener { setFilter("taken") }
         chipMenungguKonfirmasi.setOnClickListener { setFilter("waiting_confirmation") }
-
-        btnScanQr.setOnClickListener {
-            showScanDialog()
-        }
     }
 
     private fun showScanDialog() {

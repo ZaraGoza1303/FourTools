@@ -46,21 +46,6 @@
                     android:textColor="#E0E7FF"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_scan_qr"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Scan QR"
-                android:textAllCaps="false"
-                android:textColor="#3B82F6"
-                android:fontFamily="@font/inter_18pt_medium"
-                app:backgroundTint="#FFFFFF"
-                app:cornerRadius="12dp"
-                app:icon="@android:drawable/ic_menu_camera"
-                app:iconTint="#3B82F6"
-                android:paddingStart="12dp"
-                android:paddingEnd="16dp" />
         </LinearLayout>
     </LinearLayout>
 
