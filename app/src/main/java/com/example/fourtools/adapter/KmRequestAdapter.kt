@@ -24,7 +24,8 @@ class KmRequestAdapter(
         val tvUsername: TextView = itemView.findViewById(R.id.tv_username)
         val tvJurusan: TextView = itemView.findViewById(R.id.tv_jurusan)
         val tvJumlah: TextView = itemView.findViewById(R.id.tv_jumlah)
-        val tvTanggal: TextView = itemView.findViewById(R.id.tv_tanggal)
+        val tvTanggalPinjam: TextView = itemView.findViewById(R.id.tv_tanggal_pinjam)
+        val tvTanggalKembali: TextView = itemView.findViewById(R.id.tv_tanggal_kembali)
         val tvStatus: TextView = itemView.findViewById(R.id.tv_status)
         val cardStatus: CardView = itemView.findViewById(R.id.card_status)
         val layoutLokasiAmbil: LinearLayout = itemView.findViewById(R.id.layout_lokasi_ambil)
@@ -42,7 +43,8 @@ class KmRequestAdapter(
             tvUsername.text = request.username
             tvJurusan.text = request.jurisdictionPeminjam
             tvJumlah.text = "${request.jumlah} Unit"
-            tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali}"
+            tvTanggalPinjam.text = request.tanggalPinjam
+            tvTanggalKembali.text = request.tanggalKembali ?: "-"
 
             val statusText = when (request.status) {
                 "pending" -> "Menunggu"

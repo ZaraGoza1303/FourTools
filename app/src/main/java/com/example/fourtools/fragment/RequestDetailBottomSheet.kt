@@ -115,7 +115,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         val tvNama = view.findViewById<TextView>(R.id.tv_detail_nama)
         val tvJumlah = view.findViewById<TextView>(R.id.tv_detail_jumlah)
         val tvStatus = view.findViewById<TextView>(R.id.tv_detail_status)
-        val tvTanggal = view.findViewById<TextView>(R.id.tv_detail_tanggal)
+        val tvTanggalPinjam = view.findViewById<TextView>(R.id.tv_detail_tanggal_pinjam)
+        val tvTanggalKembali = view.findViewById<TextView>(R.id.tv_detail_tanggal_kembali)
         val tvAlasan = view.findViewById<TextView>(R.id.tv_detail_alasan)
         val layoutLokasi = view.findViewById<LinearLayout>(R.id.layout_lokasi_ambil)
         val tvLokasi = view.findViewById<TextView>(R.id.tv_detail_lokasi)
@@ -131,7 +132,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
-        tvTanggal.text = "${request.tanggalPinjam} - ${request.tanggalKembali ?: "-"}"
+        tvTanggalPinjam.text = request.tanggalPinjam
+        tvTanggalKembali.text = request.tanggalKembali ?: "-"
         tvAlasan.text = request.alasan ?: "-"
         tvPeminjam.text = request.username
         tvJurusan.text = request.jurisdictionPeminjam.ifEmpty { "-" }

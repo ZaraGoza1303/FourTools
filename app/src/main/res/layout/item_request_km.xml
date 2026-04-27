@@ -126,7 +126,7 @@
                     android:textColor="#1E293B" />
             </LinearLayout>
 
-            <!-- Tanggal -->
+            <!-- Tanggal Pinjam -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -136,16 +136,40 @@
                 <TextView
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
-                    android:text="Tanggal"
+                    android:text="Tgl Pinjam"
                     android:textSize="13sp"
                     android:textColor="#94A3B8" />
 
                 <TextView
-                    android:id="@+id/tv_tanggal"
+                    android:id="@+id/tv_tanggal_pinjam"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="2024-01-15 - 2024-01-20"
+                    android:text="-"
+                    android:textSize="13sp"
+                    android:textColor="#1E293B" />
+            </LinearLayout>
+
+            <!-- Tanggal Kembali -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="6dp">
+
+                <TextView
+                    android:layout_width="100dp"
+                    android:layout_height="wrap_content"
+                    android:text="Tgl Kembali"
+                    android:textSize="13sp"
+                    android:textColor="#94A3B8" />
+
+                <TextView
+                    android:id="@+id/tv_tanggal_kembali"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="-"
                     android:textSize="13sp"
                     android:textColor="#1E293B" />
             </LinearLayout>

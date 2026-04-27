@@ -235,8 +235,8 @@ object PinjamRequestRepository {
                 return@withContext TakeResult.Error("Token tidak valid")
             }
 
-            val expiryInstant = DateTimeUtils.parseInstant(request.tokenExpiresAt)
             val now = java.time.Instant.now()
+            val expiryInstant = DateTimeUtils.parseInstant(request.tokenExpiresAt)
             if (now.isAfter(expiryInstant)) {
                 return@withContext TakeResult.Error("Token sudah expired")
             }
@@ -257,13 +257,14 @@ object PinjamRequestRepository {
                 return@withContext TakeResult.Error("Stok tidak cukup. Tersedia: ${barang.jumlahTersedia}")
             }
 
-            val takenTime = java.time.Instant.now().toString()
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val formattedDate = sdf.format(java.util.Date.from(now))
             val updated = request.copy(
                 status = "taken",
                 statusDiambil = "sudah_ambil",
-                takenAt = takenTime,
+                takenAt = now.toString(),
                 takenBy = userId,
-                tanggalDiambil = takenTime.substringBefore("T")
+                tanggalDiambil = formattedDate
             )
             supabase.from("pinjam_request").update(updated) {
                 filter { eq("id", requestId) }
@@ -276,7 +277,7 @@ object PinjamRequestRepository {
             }
 
             android.util.Log.d("VALIDATE_TAKE", "Success! Request taken: $requestId")
-            TakeResult.Success(takenTime)
+            TakeResult.Success(now.toString())
         } catch (e: Exception) {
             android.util.Log.e("VALIDATE_TAKE_ERROR", "validateAndTake failed: ${e.message}", e)
             TakeResult.Error(e.message ?: "Terjadi kesalahan")
@@ -368,9 +369,13 @@ object PinjamRequestRepository {
                 return@withContext Result.failure(Exception("Status bukan waiting_confirmation"))
             }
 
+            val now = java.time.Instant.now()
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val formattedDate = sdf.format(java.util.Date.from(now))
             val updated = request.copy(
                 status = "returned",
-                statusDiambil = "dikembalikan"
+                statusDiambil = "dikembalikan",
+                tanggalKembali = formattedDate
             )
             supabase.from("pinjam_request").update(updated) {
                 filter { eq("id", requestId) }
