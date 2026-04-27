@@ -340,4 +340,27 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
+    <!-- Cancel Button (visible for KM when pending) -->
+    <LinearLayout
+        android:id="@+id/layout_cancel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_cancel"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="Batalkan Pengajuan"
+            android:textSize="14sp"
+            app:backgroundTint="#EF4444"
+            app:cornerRadius="12dp"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
 </LinearLayout>

@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fourtools.databinding.ActivityDashboardKetuaBinding
 import com.example.fourtools.fragment.BarangDetailBottomSheet
+import com.example.fourtools.fragment.KmHistoryFragment
 import com.example.fourtools.fragment.KmInventoryFragment
 import com.example.fourtools.fragment.KmRequestFragment
 import com.example.fourtools.fragment.ProfileFragment
@@ -210,6 +211,7 @@ class KmActivity : AppCompatActivity() {
                         true
                     }
                     R.id.nav_history -> { loadFragment(KmRequestFragment()); true }
+                    R.id.nav_history_section -> { loadFragment(KmHistoryFragment()); true }
                     R.id.nav_profile -> { loadFragment(ProfileFragment()); true }
                     else -> false
                 }

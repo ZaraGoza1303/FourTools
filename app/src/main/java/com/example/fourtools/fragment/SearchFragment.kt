@@ -20,7 +20,7 @@ import com.example.fourtools.adapter.BarangAdapter
 import com.example.fourtools.adapter.KmBarangAdapter
 import com.example.fourtools.model.Barang
 import com.example.fourtools.repository.BarangRepository
-import com.example.fourtools.supabase.SupabaseImageManager
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.launch
 
 class SearchFragment : Fragment() {
@@ -103,6 +103,36 @@ class SearchFragment : Fragment() {
             } else false
         }
         etSearch.requestFocus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideBottomNavigation()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        showBottomNavigation()
+    }
+
+    private fun hideBottomNavigation() {
+        val activity = requireActivity()
+        val bottomNav = if (isKmMode) {
+            activity.findViewById<BottomNavigationView>(R.id.bottom_navigation_ketua)
+        } else {
+            activity.findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        }
+        bottomNav?.visibility = View.GONE
+    }
+
+    private fun showBottomNavigation() {
+        val activity = requireActivity()
+        val bottomNav = if (isKmMode) {
+            activity.findViewById<BottomNavigationView>(R.id.bottom_navigation_ketua)
+        } else {
+            activity.findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        }
+        bottomNav?.visibility = View.VISIBLE
     }
 
     private fun performSearch() {

@@ -21,24 +21,29 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
     private var barangGambar: String? = null
     private var lokasiAmbil: String? = null
     private var isAdmin: Boolean = false
+    private var isKmMode: Boolean = false
     private var onApproveClick: ((PinjamRequest) -> Unit)? = null
     private var onRejectClick: ((PinjamRequest) -> Unit)? = null
     private var onDeleteClick: ((PinjamRequest) -> Unit)? = null
+    private var onCancelClick: ((PinjamRequest) -> Unit)? = null
 
     companion object {
         private const val ARG_REQUEST = "request"
         private const val ARG_GAMBAR = "gambar"
         private const val ARG_LOKASI = "lokasi"
         private const val ARG_IS_ADMIN = "is_admin"
+        private const val ARG_IS_KM_MODE = "is_km_mode"
 
         fun newInstance(
             request: PinjamRequest,
             gambar: String?,
             lokasi: String?,
             isAdmin: Boolean = false,
+            isKmMode: Boolean = false,
             onApprove: ((PinjamRequest) -> Unit)? = null,
             onReject: ((PinjamRequest) -> Unit)? = null,
-            onDelete: ((PinjamRequest) -> Unit)? = null
+            onDelete: ((PinjamRequest) -> Unit)? = null,
+            onCancel: ((PinjamRequest) -> Unit)? = null
         ): RequestDetailBottomSheet {
             val fragment = RequestDetailBottomSheet()
             val args = Bundle().apply {
@@ -59,11 +64,13 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
                 putString(ARG_GAMBAR, gambar)
                 putString(ARG_LOKASI, lokasi)
                 putBoolean(ARG_IS_ADMIN, isAdmin)
+                putBoolean(ARG_IS_KM_MODE, isKmMode)
             }
             fragment.arguments = args
             fragment.onApproveClick = onApprove
             fragment.onRejectClick = onReject
             fragment.onDeleteClick = onDelete
+            fragment.onCancelClick = onCancel
             return fragment
         }
     }
@@ -76,6 +83,7 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             barangGambar = args.getString(ARG_GAMBAR)
             lokasiAmbil = args.getString(ARG_LOKASI)
             isAdmin = args.getBoolean(ARG_IS_ADMIN, false)
+            isKmMode = args.getBoolean(ARG_IS_KM_MODE, false)
             
             pinjamRequest = PinjamRequest(
                 id = args.getString("id") ?: "",
@@ -129,6 +137,8 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
         val btnReject = view.findViewById<MaterialButton>(R.id.btn_reject)
         val layoutDelete = view.findViewById<LinearLayout>(R.id.layout_delete)
         val btnDelete = view.findViewById<MaterialButton>(R.id.btn_delete)
+        val layoutCancel = view.findViewById<LinearLayout>(R.id.layout_cancel)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.btn_cancel)
 
         tvNama.text = request.barangNama
         tvJumlah.text = "${request.jumlah} Unit"
@@ -185,6 +195,16 @@ class RequestDetailBottomSheet : BottomSheetDialogFragment() {
             }
         } else {
             layoutDelete.visibility = View.GONE
+        }
+
+        if (isKmMode && request.status == "pending") {
+            layoutCancel.visibility = View.VISIBLE
+            btnCancel.setOnClickListener {
+                onCancelClick?.invoke(request)
+                dismiss()
+            }
+        } else {
+            layoutCancel.visibility = View.GONE
         }
 
         if (!barangGambar.isNullOrEmpty() && barangGambar != "null") {

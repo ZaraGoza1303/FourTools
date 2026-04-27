@@ -45,8 +45,6 @@ class KmRequestFragment : Fragment() {
     private lateinit var chipPending: TextView
     private lateinit var chipApproved: TextView
     private lateinit var chipTaken: TextView
-    private lateinit var chipRejected: TextView
-    private lateinit var chipReturned: TextView
     private lateinit var chipMenungguKonfirmasi: TextView
     private lateinit var btnScanQr: com.google.android.material.button.MaterialButton
 
@@ -66,6 +64,7 @@ class KmRequestFragment : Fragment() {
         initViews(view)
         setupRecyclerView()
         setupListeners()
+        updateChipUI()
         loadData()
         return view
     }
@@ -77,8 +76,6 @@ class KmRequestFragment : Fragment() {
         chipPending = view.findViewById(R.id.chip_pending)
         chipApproved = view.findViewById(R.id.chip_approved)
         chipTaken = view.findViewById(R.id.chip_taken)
-        chipRejected = view.findViewById(R.id.chip_rejected)
-        chipReturned = view.findViewById(R.id.chip_returned)
         chipMenungguKonfirmasi = view.findViewById(R.id.chip_waiting_confirmation)
         btnScanQr = view.findViewById(R.id.btn_scan_qr)
         currentUserId = PreferenceHelper.getUser(requireContext()).id
@@ -88,13 +85,21 @@ class KmRequestFragment : Fragment() {
         adapter = KmRequestAdapter(
             requestList = emptyList(),
             lokasiMap = emptyMap(),
+            gambarMap = emptyMap(),
             onItemClick = { request ->
                 lifecycleScope.launch {
                     try {
                         val allBarang = BarangRepository.getAllBarang()
                         val lokasiMap = allBarang.associate { it.id to it.lokasi }
                         val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
-                        val bottomSheet = RequestDetailBottomSheet.newInstance(request, gambarMap[request.barangId], lokasiMap[request.barangId])
+                        val bottomSheet = RequestDetailBottomSheet.newInstance(
+                            request = request,
+                            gambar = gambarMap[request.barangId],
+                            lokasi = lokasiMap[request.barangId],
+                            isAdmin = false,
+                            isKmMode = true,
+                            onCancel = { req -> showCancelConfirmation(req) }
+                        )
                         bottomSheet.show(parentFragmentManager, "RequestDetailSheet")
                     } catch (e: Exception) {
                         Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -116,7 +121,9 @@ class KmRequestFragment : Fragment() {
             try {
                 val allBarang = BarangRepository.getAllBarang()
                 val lokasiMap = allBarang.associate { it.id to it.lokasi }
+                val gambarMap = allBarang.associate { it.id to (it.gambar ?: "") }
                 adapter.updateLokasiMap(lokasiMap)
+                adapter.updateGambarMap(gambarMap)
             } catch (e: Exception) {
                 // Handle silently
             }
@@ -128,8 +135,6 @@ class KmRequestFragment : Fragment() {
         chipPending.setOnClickListener { setFilter("pending") }
         chipApproved.setOnClickListener { setFilter("approved") }
         chipTaken.setOnClickListener { setFilter("taken") }
-        chipRejected.setOnClickListener { setFilter("rejected") }
-        chipReturned.setOnClickListener { setFilter("returned") }
         chipMenungguKonfirmasi.setOnClickListener { setFilter("waiting_confirmation") }
 
         btnScanQr.setOnClickListener {
@@ -273,6 +278,33 @@ class KmRequestFragment : Fragment() {
         }
     }
 
+    private fun showCancelConfirmation(request: PinjamRequest) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Batalkan Pengajuan")
+            .setMessage("Apakah Anda yakin ingin membatalkan pengajuan ini?\n\nBarang: ${request.barangNama}\nJumlah: ${request.jumlah} Unit")
+            .setPositiveButton("Ya, Batalkan") { _, _ ->
+                cancelRequest(request.id)
+            }
+            .setNegativeButton("Tidak") { d, _ -> d.dismiss() }
+            .show()
+    }
+
+    private fun cancelRequest(requestId: String) {
+        lifecycleScope.launch {
+            try {
+                val result = PinjamRequestRepository.deletePinjamRequest(requestId)
+                if (result.isSuccess) {
+                    Toast.makeText(context, "Pengajuan berhasil dibatalkan", Toast.LENGTH_SHORT).show()
+                    loadData()
+                } else {
+                    Toast.makeText(context, "Gagal membatalkan pengajuan", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun setFilter(status: String?) {
         currentFilter = status
         updateChipUI()
@@ -285,7 +317,7 @@ class KmRequestFragment : Fragment() {
         val selectedText = Color.WHITE
         val unselectedText = Color.parseColor("#475569")
 
-        listOf(chipAll, chipPending, chipApproved, chipTaken, chipRejected, chipMenungguKonfirmasi, chipReturned).forEach { chip ->
+        listOf(chipAll, chipPending, chipApproved, chipTaken, chipMenungguKonfirmasi).forEach { chip ->
             chip.setBackgroundColor(unselectedBg)
             chip.setTextColor(unselectedText)
         }
@@ -295,9 +327,7 @@ class KmRequestFragment : Fragment() {
             "pending" -> chipPending
             "approved" -> chipApproved
             "taken" -> chipTaken
-            "rejected" -> chipRejected
             "waiting_confirmation" -> chipMenungguKonfirmasi
-            "returned" -> chipReturned
             else -> chipAll
         }
         selectedChip.setBackgroundColor(selectedBg)
@@ -317,13 +347,11 @@ class KmRequestFragment : Fragment() {
                     .sortedByDescending { it.createdAt }
 
                 val list = when (currentFilter) {
-                    null -> allRequests
+                    null -> allRequests.filter { it.status != "rejected" && it.status != "returned" }
                     "pending" -> allRequests.filter { it.status == "pending" }
                     "approved" -> allRequests.filter { it.status == "approved" }
                     "taken" -> allRequests.filter { it.status == "taken" }
-                    "rejected" -> allRequests.filter { it.status == "rejected" }
                     "waiting_confirmation" -> allRequests.filter { it.status == "waiting_confirmation" }
-                    "returned" -> allRequests.filter { it.status == "returned" }
                     else -> allRequests.filter { it.status == currentFilter }
                 }
 

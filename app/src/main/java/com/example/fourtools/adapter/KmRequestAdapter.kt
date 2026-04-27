@@ -4,10 +4,13 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import coil.transform.RoundedCornersTransformation
 import com.example.fourtools.R
 import com.example.fourtools.model.PinjamRequest
 import com.example.fourtools.util.DateTimeUtils
@@ -15,11 +18,13 @@ import com.example.fourtools.util.DateTimeUtils
 class KmRequestAdapter(
     private var requestList: List<PinjamRequest>,
     private var lokasiMap: Map<String, String>,
+    private var gambarMap: Map<String, String>,
     private val onItemClick: (PinjamRequest) -> Unit,
     private val onKembalikanClick: (PinjamRequest) -> Unit
 ) : RecyclerView.Adapter<KmRequestAdapter.RequestViewHolder>() {
 
     inner class RequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val ivBarangGambar: ImageView = itemView.findViewById(R.id.iv_barang_gambar)
         val tvBarangNama: TextView = itemView.findViewById(R.id.tv_barang_nama)
         val tvUsername: TextView = itemView.findViewById(R.id.tv_username)
         val tvJurusan: TextView = itemView.findViewById(R.id.tv_jurusan)
@@ -39,6 +44,18 @@ class KmRequestAdapter(
         val btnKembalikan: CardView = itemView.findViewById(R.id.btn_kembalikan)
 
         fun bind(request: PinjamRequest) {
+            val gambarUrl = gambarMap[request.barangId] ?: ""
+            if (gambarUrl.isNotEmpty()) {
+                ivBarangGambar.load(gambarUrl) {
+                    crossfade(true)
+                    placeholder(R.drawable.ic_barang_placeholder)
+                    error(R.drawable.ic_barang_placeholder)
+                    transformations(RoundedCornersTransformation(24f))
+                }
+            } else {
+                ivBarangGambar.setImageResource(R.drawable.ic_barang_placeholder)
+            }
+
             tvBarangNama.text = request.barangNama
             tvUsername.text = request.username
             tvJurusan.text = request.jurisdictionPeminjam
@@ -137,6 +154,11 @@ class KmRequestAdapter(
 
     fun updateLokasiMap(newLokasiMap: Map<String, String>) {
         lokasiMap = newLokasiMap
+        notifyDataSetChanged()
+    }
+
+    fun updateGambarMap(newGambarMap: Map<String, String>) {
+        gambarMap = newGambarMap
         notifyDataSetChanged()
     }
 }

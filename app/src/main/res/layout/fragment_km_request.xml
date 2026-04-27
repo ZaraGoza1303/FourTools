@@ -137,38 +137,10 @@
                 android:layout_marginEnd="8dp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/chip_rejected"
-                android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:text="Ditolak"
-                android:textAllCaps="false"
-                android:textColor="#64748B"
-                android:fontFamily="@font/inter_18pt_medium"
-                app:backgroundTint="#E2E8F0"
-                app:cornerRadius="8dp"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:layout_marginEnd="8dp" />
-
-            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chip_waiting_confirmation"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
-                android:text="Waiting Confirmation"
-                android:textAllCaps="false"
-                android:textColor="#64748B"
-                android:fontFamily="@font/inter_18pt_medium"
-                app:backgroundTint="#E2E8F0"
-                app:cornerRadius="8dp"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:layout_marginEnd="8dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/chip_returned"
-                android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:text="Dikembalikan"
+                android:text="Konfirmasi"
                 android:textAllCaps="false"
                 android:textColor="#64748B"
                 android:fontFamily="@font/inter_18pt_medium"
@@ -189,7 +161,7 @@
         <com.facebook.shimmer.ShimmerFrameLayout
             android:id="@+id/shimmer_requests_km"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             app:shimmer_auto_start="true">
 
             <LinearLayout
@@ -197,7 +169,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp">
-
                 <include layout="@layout/item_request_skeleton" />
                 <include layout="@layout/item_request_skeleton" />
                 <include layout="@layout/item_request_skeleton" />
@@ -211,41 +182,33 @@
             android:padding="16dp"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:visibility="gone"
-            android:nestedScrollingEnabled="true" />
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/tv_empty_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tidak ada permintaan"
+                android:textSize="16sp"
+                android:fontFamily="@font/inter_18pt_bold"
+                android:textColor="#94A3B8" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Belum ada permintaan peminjaman"
+                android:textSize="14sp"
+                android:textColor="#94A3B8"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
     </FrameLayout>
 
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/tv_empty_state"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="gone">
-
-        <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:src="@android:drawable/ic_menu_agenda"
-            app:tint="#CBD5E1"
-            android:alpha="0.5" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Tidak ada permintaan"
-            android:textSize="16sp"
-            android:textColor="#64748B"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Belum ada permintaan peminjaman"
-            android:textSize="14sp"
-            android:textColor="#94A3B8"
-            android:layout_marginTop="4dp" />
-    </LinearLayout>
 </LinearLayout>
