@@ -52,6 +52,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".PinVerifyActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden" />
+
+        <activity
             android:name=".GuruActivity"
             android:windowSoftInputMode="adjustPan|stateHidden"
             android:exported="false" />

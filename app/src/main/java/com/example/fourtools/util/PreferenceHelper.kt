@@ -2,6 +2,7 @@ package com.example.fourtools.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.example.fourtools.model.User
 
 object PreferenceHelper {
@@ -11,6 +12,8 @@ object PreferenceHelper {
     private const val KEY_NAMA = "nama"
     private const val KEY_ROLE = "role"
     private const val KEY_JURUSAN = "jurusan"
+    private const val KEY_FOTO = "foto"
+    private const val KEY_PIN = "pin"
 
     private const val KEY_IS_REMEMBERED = "is_remember"
 
@@ -23,28 +26,19 @@ object PreferenceHelper {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
-// Fungsi Ambil Data user
     fun getUser(context: Context): User {
         val sharedPref = getPreferences(context)
-
-        val userId = try {
-            sharedPref.getString(KEY_ID, "") ?: ""
-        } catch (e: ClassCastException) {
-            sharedPref.getInt(KEY_ID, 0).toString()
-        }
-
-        val dataUser = User(
-            id = userId,
+        return User(
+            id = sharedPref.getString(KEY_ID, "") ?: "",
             nama = sharedPref.getString(KEY_NAMA, "") ?: "",
             nis = sharedPref.getString(KEY_NIS, "") ?: "",
             role = sharedPref.getString(KEY_ROLE, "") ?: "",
-            jurisdiction = sharedPref.getString(KEY_JURUSAN, "") ?: ""
+            jurisdiction = sharedPref.getString(KEY_JURUSAN, "") ?: "",
+            foto = sharedPref.getString(KEY_FOTO, null),
+            pin = sharedPref.getString(KEY_PIN, null)
         )
-
-        return dataUser
     }
 
-    // Fungsi Simpan Data user
     fun saveUser(context: Context, user: User, rememberMe: Boolean) {
         val editor = getEditorPreferences(context)
         editor.putString(KEY_ID, user.id)
@@ -52,17 +46,21 @@ object PreferenceHelper {
         editor.putString(KEY_NIS, user.nis)
         editor.putString(KEY_ROLE, user.role)
         editor.putString(KEY_JURUSAN, user.jurisdiction)
+        editor.putString(KEY_FOTO, user.foto)
+        editor.putString(KEY_PIN, user.pin)
         editor.putBoolean(KEY_IS_REMEMBERED, rememberMe)
         editor.apply()
     }
 
-    // remember me
     fun isRemembered(context: Context): Boolean {
-        val sharedPref = getPreferences(context)
-        return sharedPref.getBoolean(KEY_IS_REMEMBERED, false)
+        return getPreferences(context).getBoolean(KEY_IS_REMEMBERED, false)
     }
-    // Fungsi Logout
+
     fun logout(context: Context) {
         getEditorPreferences(context).clear().apply()
+    }
+
+    fun hasPin(context: Context): Boolean {
+        return !getUser(context).pin.isNullOrEmpty()
     }
 }

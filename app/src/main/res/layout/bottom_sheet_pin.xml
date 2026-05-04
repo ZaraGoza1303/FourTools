@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="32dp">
+
+    <!-- Handle bar -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="@color/gray_300" />
+
+    <!-- Icon lock -->
+    <FrameLayout
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_circle_light_blue">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_lock"
+            app:tint="@color/primary_blue" />
+    </FrameLayout>
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tv_pin_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:fontFamily="sans-serif-medium"
+        android:text="Buat PIN"
+        android:textColor="@color/text_black"
+        android:textSize="22sp" />
+
+    <!-- Subtitle -->
+    <TextView
+        android:id="@+id/tv_pin_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="32dp"
+        android:gravity="center"
+        android:text="Masukkan 4 digit PIN Anda"
+        android:textColor="@color/text_grey"
+        android:textSize="14sp" />
+
+    <!-- PIN Dots -->
+    <LinearLayout
+        android:id="@+id/ll_pin_dots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/dot_1"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot_2"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot_3"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot_4"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:background="@drawable/bg_pin_dot_empty" />
+
+    </LinearLayout>
+
+    <!-- Numpad Row 1: 1 2 3 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_1"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="1"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_2"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="2"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_3"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="3"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+    </LinearLayout>
+
+    <!-- Numpad Row 2: 4 5 6 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_4"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="4"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_5"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="5"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_6"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="6"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+    </LinearLayout>
+
+    <!-- Numpad Row 3: 7 8 9 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_7"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="7"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_8"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="8"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/btn_9"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="9"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+    </LinearLayout>
+
+    <!-- Numpad Row 4: empty 0 backspace -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <!-- Empty placeholder -->
+        <View
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp" />
+
+        <TextView
+            android:id="@+id/btn_0"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_pin_key"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="0"
+            android:textColor="@color/text_black"
+            android:textSize="24sp" />
+
+        <ImageView
+            android:id="@+id/btn_backspace"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_pin_key"
+            android:padding="20dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/text_black" />
+
+    </LinearLayout>
+
+</LinearLayout>

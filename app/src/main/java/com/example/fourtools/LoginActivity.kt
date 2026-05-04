@@ -83,10 +83,22 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun moveByRole(role: String?) {
-        val intent = when (role) {
-            "admin" -> Intent(this, AdminActivity::class.java)
-            else -> Intent(this, KmActivity::class.java)
+        val hasPin = PreferenceHelper.hasPin(this)
+        android.util.Log.d("LoginActivity", "moveByRole: role=$role, hasPin=$hasPin")
+
+        val intent = if (hasPin) {
+            // Ada PIN — verifikasi dulu
+            Intent(this, PinVerifyActivity::class.java).apply {
+                putExtra(PinVerifyActivity.EXTRA_ROLE, role)
+            }
+        } else {
+            // Tidak ada PIN — langsung masuk dashboard
+            when (role) {
+                "admin" -> Intent(this, AdminActivity::class.java)
+                else -> Intent(this, KmActivity::class.java)
+            }
         }
+
         startActivity(intent)
         finish()
     }
@@ -95,7 +107,7 @@ class LoginActivity : AppCompatActivity() {
         val savedUser = PreferenceHelper.getUser(this)
         val isRememberMe = PreferenceHelper.isRemembered(this)
 
-        if (isRememberMe) {
+        if (isRememberMe && savedUser.id.isNotEmpty()) {
             moveByRole(savedUser.role)
             return
         }
